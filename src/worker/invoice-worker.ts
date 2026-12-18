@@ -40,6 +40,22 @@ export class DisposableQueue {
  *   starts fresh child for same operation ID with distinct delivery ID, permits ack and verifies invoices.
  * - Bounded timeout and cleanup so tests never hang.
  */
+export function safeChildEnv(): NodeJS.ProcessEnv {
+  const allowlist = ['PATH', 'Path', 'PATHEXT', 'SystemRoot', 'windir', 'ComSpec', 'TEMP', 'TMP', 'HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA'];
+  const env: NodeJS.ProcessEnv = {};
+  for (const key of allowlist) {
+    if (process.env[key] !== undefined) {
+      env[key] = process.env[key];
+    }
+  }
+  for (const key of Object.keys(process.env)) {
+    if (key.startsWith('DQ_')) {
+      env[key] = process.env[key];
+    }
+  }
+  return env;
+}
+
 export async function runWorkerJob(
   job: Job,
   ledger: ReceiverLedger,
@@ -67,7 +83,8 @@ export async function runWorkerJob(
   return new Promise((resolve, reject) => {
     const child = child_process.fork(workerPath, [], {
       execArgv: ['--import', 'tsx'],
-      serialization: 'json'
+      serialization: 'json',
+      env: safeChildEnv()
     });
 
     let settled = false;

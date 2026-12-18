@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import { ReceiverLedger } from '../src/receiver/ledger.js';
-import { DisposableQueue, runWorkerJob } from '../src/worker/invoice-worker.js';
+import { DisposableQueue, runWorkerJob, safeChildEnv } from '../src/worker/invoice-worker.js';
 
 test('T01 normal delivery: 1 correct invoice and completed job', async () => {
   const dbPath = '.private/test-t01.db';
@@ -156,3 +156,30 @@ test('T05 lost_reply fault test', async () => {
 
   ledger.close();
 });
+
+test('safeChildEnv keeps PATH and DQ_ variables but drops GEMINI_API_KEY', () => {
+  const origPath = process.env.PATH;
+  const origKey = process.env.GEMINI_API_KEY;
+  const origDq = process.env.DQ_TEST_VAR;
+
+  try {
+    process.env.PATH = '/usr/bin';
+    process.env.GEMINI_API_KEY = 'secret123';
+    process.env.DQ_TEST_VAR = 'allowed_value';
+
+    const env = safeChildEnv();
+    assert.strictEqual(env.PATH, '/usr/bin');
+    assert.strictEqual(env.DQ_TEST_VAR, 'allowed_value');
+    assert.strictEqual(env.GEMINI_API_KEY, undefined);
+  } finally {
+    if (origPath !== undefined) process.env.PATH = origPath;
+    else delete process.env.PATH;
+
+    if (origKey !== undefined) process.env.GEMINI_API_KEY = origKey;
+    else delete process.env.GEMINI_API_KEY;
+
+    if (origDq !== undefined) process.env.DQ_TEST_VAR = origDq;
+    else delete process.env.DQ_TEST_VAR;
+  }
+});
+
