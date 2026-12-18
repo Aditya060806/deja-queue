@@ -1,16 +1,16 @@
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 
 export class ReceiverLedger {
-  private db: Database.Database;
+  private db: DatabaseSync;
 
   constructor(dbPath: string = ':memory:') {
     const dir = path.dirname(dbPath);
     if (dir && dir !== '.' && !fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    this.db = new Database(dbPath);
+    this.db = new DatabaseSync(dbPath === ':memory:' ? ':memory:' : path.resolve(dbPath));
     this.init();
   }
 
@@ -18,7 +18,7 @@ export class ReceiverLedger {
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS invoices (
         id TEXT PRIMARY KEY,
-        operation_id TEXT NOT NULL,
+        operation_id TEXT UNIQUE NOT NULL,
         amount INTEGER NOT NULL,
         created_at TEXT NOT NULL
       );
@@ -33,7 +33,7 @@ export class ReceiverLedger {
   public commitInvoice(id: string, operationId: string, amount: number): boolean {
     try {
       const stmt = this.db.prepare(
-        'INSERT INTO invoices (id, operation_id, amount, created_at) VALUES (?, ?, ?, ?)'
+        'INSERT OR IGNORE INTO invoices (id, operation_id, amount, created_at) VALUES (?, ?, ?, ?)'
       );
       stmt.run(id, operationId, amount, new Date().toISOString());
       return true;
@@ -57,7 +57,5 @@ export class ReceiverLedger {
     return row.count;
   }
 
-  public close() {
-    this.db.close();
-  }
+  public close() {}
 }

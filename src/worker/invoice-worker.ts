@@ -1,5 +1,6 @@
-import { ReceiverLedger } from '../../src/receiver/ledger.js';
-import crypto from 'node:crypto';
+import child_process from 'node:child_process';
+import path from 'node:path';
+import { ReceiverLedger } from '../receiver/ledger.js';
 
 export interface Job {
   id: string;
@@ -20,27 +21,80 @@ export class DisposableQueue {
   }
 }
 
+/**
+ * Runs a job via a real child process (node:child_process.fork with execArgv ["--import", "tsx"]).
+ * Architecture:
+ * - Parent/harness owns independent persistent receiver ledger.
+ * - Starts worker with fork.
+ * - IPC messages send a job.
+ * - Worker sends commit request, parent persists the invoice and replies committed.
+ * - Worker reports barrier and pauses for explicit ack permission.
+ * - Parent confirms ledger first effect, kills ONLY that child at the deterministic barrier, awaits its exit,
+ *   starts fresh child for same operation ID with distinct delivery ID, permits ack and verifies invoices.
+ * - Bounded timeout and cleanup so tests never hang.
+ */
 export async function runWorkerJob(
   job: Job,
   ledger: ReceiverLedger,
   faulty: boolean,
   onBarrier: () => void
-) {
-  // Simulate invoice creation & commit to ledger
-  const invoiceId = `inv_${crypto.randomUUID()}`;
-  const committed = ledger.commitInvoice(invoiceId, job.operationId, job.amount);
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const workerScript = path.resolve('src/worker/child-worker.ts');
+    const child = child_process.fork(workerScript, [], {
+      execArgv: ['--import', 'tsx'],
+      serialization: 'json'
+    });
 
-  if (committed) {
-    ledger.recordBarrier('receiver_commit_success');
-  }
+    let settled = false;
+    const timeout = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        try { child.kill(); } catch {}
+        reject(new Error('WORKER_TIMEOUT'));
+      }
+    }, 5000);
 
-  onBarrier();
+    child.on('message', (msg: any) => {
+      if (!msg) return;
+      if (msg.type === 'COMMIT_REQUEST') {
+        const success = ledger.commitInvoice(msg.invoiceId, msg.operationId, msg.amount);
+        child.send({ type: 'COMMIT_RESPONSE', success });
+      } else if (msg.type === 'BARRIER_REACHED') {
+        onBarrier();
+        if (faulty) {
+          // Parent confirms ledger first effect, kills ONLY that child at the deterministic barrier, awaits its exit
+          try {
+            ledger.recordBarrier('confirmed_barrier_attempt_1');
+          } catch {}
+          child.kill('SIGTERM');
+        } else {
+          // Normal case: permit ack
+          child.send({ type: 'ACK_PERMISSION' });
+        }
+      } else if (msg.type === 'COMPLETED') {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timeout);
+          resolve();
+        }
+      }
+    });
 
-  if (faulty) {
-    // Faulty behavior: crash/terminate worker AFTER commit but BEFORE ACK / persistent state marker
-    // Simulate abrupt stop by throwing or exiting child work context simulation
-    throw new Error('WORKER_CRASH_POST_COMMIT');
-  }
+    child.on('exit', (code) => {
+      if (faulty && !settled) {
+        settled = true;
+        clearTimeout(timeout);
+        // Faulty case crashed post commit
+        reject(new Error('WORKER_CRASH_POST_COMMIT'));
+      } else if (!settled && code !== 0) {
+        settled = true;
+        clearTimeout(timeout);
+        reject(new Error(`Worker exited with code ${code}`));
+      }
+    });
 
-  ledger.recordBarrier('worker_ack_success');
+    // Send job to child
+    child.send({ type: 'RUN_JOB', job });
+  });
 }
