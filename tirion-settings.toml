@@ -1,5 +1,6 @@
 # Workspace rules for Tirion in this repository and in every candidate checkout made from it.
-# The supervisor commits verified work. Tirion never commits, pushes or reads secrets.
+# The supervisor commits verified work. Tirion never commits, pushes, rewrites history,
+# discards uncommitted work or reads secrets.
 [permissions]
 deny = [
   "Bash(git commit*)",
@@ -8,6 +9,14 @@ deny = [
   "Bash(*git push*)",
   "Bash(git reset*)",
   "Bash(*git reset*)",
+  "Bash(git checkout*)",
+  "Bash(*git checkout*)",
+  "Bash(git restore*)",
+  "Bash(*git restore*)",
+  "Bash(git clean*)",
+  "Bash(*git clean*)",
+  "Bash(git stash*)",
+  "Bash(*git stash*)",
   "Read(.env)",
   "Read(.env.*)",
 ]

@@ -1,0 +1,39 @@
+export interface ComposeRepairTaskInput {
+  caseId: string;
+  title: string;
+  seed: number;
+  facts: string[];
+  failingChecks: string[];
+  repairerNotes: string;
+  feedback?: string[];
+}
+
+export function composeRepairTask(input: ComposeRepairTaskInput): string {
+  const bulletFacts = input.facts.map(f => `   - ${f}`).join('\n');
+  const bulletFailing = input.failingChecks.map(c => `   - ${c}`).join('\n');
+
+  let feedbackSection = '';
+  if (input.feedback && input.feedback.length > 0) {
+    const feedbackItems = input.feedback.map(item => `   - ${item}`).join('\n');
+    feedbackSection = `\nYour previous attempt failed verification:\n${feedbackItems}`;
+  }
+
+  return `Edit only: src/worker/child-worker.ts
+Do not run commands, character files, or edit tests, the receiver or the harness.
+   - Case ID: ${input.caseId}
+   - Title: ${input.title}
+   - Seed: ${input.seed}
+   - Facts:
+${bulletFacts}
+   - Failing checks:
+${bulletFailing}
+
+this receiver contract: the worker sends \`COMMIT_REQUEST { invoiceId, operationId, amount, idempotencyKey? }\` over IPC; with a key, the receiver keeps the first invoice for that key atomically, answers \`replayed\` with the first invoiceId for the same operationId and amount, and answers \`conflict\` without creating an invoice for a different payload;
+
+these rules: a retry of the same logical operation must not create a second invoice; a different operation must still get its own invoice; a first attempt that stopped before writing must still produce exactly one invoice; never suppress or skip retries and keep no local done state; never use the delivery id \`job.id\` as the key; keep the IPC message types unchanged; use only erasable TypeScript syntax and Node built-ins;
+
+Repairer notes:
+${input.repairerNotes}${feedbackSection}
+
+Finish with two sentences: what you changed and why.`;
+}

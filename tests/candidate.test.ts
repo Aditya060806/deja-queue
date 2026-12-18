@@ -70,3 +70,49 @@ test('candidate management and inspection workflow', () => {
     }
   }
 });
+
+test('candidate management respects DQ_CANDIDATE_ROOT env var', () => {
+  const rand = Math.random().toString(36).substring(2, 8);
+  const tmpRepo = path.resolve('.private', `tmp-git-env-${rand}`);
+  const customRoot = path.resolve('.private', `tmp-candidates-${rand}`);
+  fs.mkdirSync(tmpRepo, { recursive: true });
+
+  const oldEnv = process.env.DQ_CANDIDATE_ROOT;
+  process.env.DQ_CANDIDATE_ROOT = customRoot;
+
+  try {
+    execFileSync('git', ['init'], { cwd: tmpRepo, encoding: 'utf8' });
+    execFileSync('git', ['config', 'user.name', 'test'], { cwd: tmpRepo, encoding: 'utf8' });
+    execFileSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: tmpRepo, encoding: 'utf8' });
+
+    fs.mkdirSync(path.join(tmpRepo, 'src', 'worker'), { recursive: true });
+    fs.writeFileSync(path.join(tmpRepo, 'src', 'worker', 'child-worker.ts'), '// initial worker\n');
+    execFileSync('git', ['add', '.'], { cwd: tmpRepo, encoding: 'utf8' });
+    execFileSync('git', ['commit', '-m', 'initial commit'], { cwd: tmpRepo, encoding: 'utf8' });
+
+    const baseRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: tmpRepo, encoding: 'utf8' }).trim();
+    const candidateId = `cand-custom-${rand}`;
+
+    const cand = createCandidate({ repoRoot: tmpRepo, baseRevision, candidateId });
+    assert.strictEqual(cand.worktreePath.startsWith(customRoot), true);
+    assert.strictEqual(fs.existsSync(cand.worktreePath), true);
+
+    removeCandidate(tmpRepo, cand.worktreePath);
+  } finally {
+    if (oldEnv === undefined) {
+      delete process.env.DQ_CANDIDATE_ROOT;
+    } else {
+      process.env.DQ_CANDIDATE_ROOT = oldEnv;
+    }
+    if (fs.existsSync(tmpRepo)) {
+      try {
+        fs.rmSync(tmpRepo, { recursive: true, force: true });
+      } catch {}
+    }
+    if (fs.existsSync(customRoot)) {
+      try {
+        fs.rmSync(customRoot, { recursive: true, force: true });
+      } catch {}
+    }
+  }
+});

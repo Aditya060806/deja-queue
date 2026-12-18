@@ -1,0 +1,176 @@
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { buildTirionArgs, runTirionRepair } from '../src/repair/tirion-worker.js';
+import { composeRepairTask } from '../src/repair/repair-task.js';
+
+test('buildTirionArgs includes required flags', () => {
+  const args = buildTirionArgs({ requestId: 'req-123', worktreePath: '/some/path' }, '/some/result.json');
+  assert.ok(args.includes('--deny-tool'));
+  assert.ok(args.includes('shell'));
+  assert.ok(args.includes('--prompt'));
+  assert.ok(args.includes('-'));
+  assert.ok(args.includes('--in-process'));
+  assert.ok(args.includes('--session-id'));
+  assert.ok(args.includes('dq-req-123'));
+  assert.ok(args.includes('--cd'));
+  assert.ok(args.includes('/some/path'));
+});
+
+test('composeRepairTask includes allowed path, facts and feedback items', () => {
+  const taskText = composeRepairTask({
+    caseId: 'T04',
+    title: 'pre_write fault test',
+    seed: 42,
+    facts: ['fact one', 'fact two'],
+    failingChecks: ['check one'],
+    repairerNotes: 'fix the child worker',
+    feedback: ['feedback item A', 'feedback item B']
+  });
+
+  assert.ok(taskText.includes('Edit only: src/worker/child-worker.ts'));
+  assert.ok(taskText.includes('fact one'));
+  assert.ok(taskText.includes('fact two'));
+  assert.ok(taskText.includes('check one'));
+  assert.ok(taskText.includes('fix the child worker'));
+  assert.ok(taskText.includes('Your previous attempt failed verification:'));
+  assert.ok(taskText.includes('feedback item A'));
+  assert.ok(taskText.includes('feedback item B'));
+});
+
+test('runTirionRepair with fake-tirion: success, reuse, indeterminate, env isolation', async () => {
+  const rand = Math.random().toString(36).substring(2, 8);
+  const tmpDir = path.resolve('.private', `tmp-tirion-test-${rand}`);
+  const worktreePath = path.join(tmpDir, 'worktree');
+  const evidenceDir = path.join(tmpDir, 'evidence');
+  const storePath = path.join(evidenceDir, 'subagent-sessions.json');
+  const fakePath = path.resolve('tests/fixtures/fake-tirion.mjs');
+
+  fs.mkdirSync(worktreePath, { recursive: true });
+  fs.mkdirSync(evidenceDir, { recursive: true });
+  fs.mkdirSync(path.join(worktreePath, 'src', 'worker'), { recursive: true });
+  fs.writeFileSync(path.join(worktreePath, 'src', 'worker', 'child-worker.ts'), '// initial worker\n', 'utf8');
+
+  const requestId = 'reqABC_123';
+  const task = composeRepairTask({
+    caseId: 'T04',
+    title: 'test fake',
+    seed: 123,
+    facts: ['fact A'],
+    failingChecks: ['check A'],
+    repairerNotes: 'notes'
+  });
+
+  // 1. First run is succeeded, writes receipt and changed the worker file
+  const outcome1 = await runTirionRepair(
+    {
+      requestId,
+      worktreePath,
+      task,
+      evidenceDir,
+      storePath
+    },
+    {
+      command: process.execPath,
+      argsPrefix: [fakePath]
+    }
+  );
+
+  assert.strictEqual(outcome1.status, 'succeeded');
+  assert.strictEqual(fs.existsSync(outcome1.receiptPath), true);
+  const workerContent = fs.readFileSync(path.join(worktreePath, 'src', 'worker', 'child-worker.ts'), 'utf8');
+  assert.ok(workerContent.includes('repaired by fake'));
+
+  // 2. Second call with the same requestId is reused and fake-calls.log still has one line
+  const callsLogPath = path.join(worktreePath, 'fake-calls.log');
+  const callsBefore = fs.readFileSync(callsLogPath, 'utf8').trim().split('\n').length;
+
+  const outcome2 = await runTirionRepair(
+    {
+      requestId,
+      worktreePath,
+      task,
+      evidenceDir,
+      storePath
+    },
+    {
+      command: process.execPath,
+      argsPrefix: [fakePath]
+    }
+  );
+
+  assert.strictEqual(outcome2.status, 'reused');
+  assert.strictEqual(outcome2.previousStatus, 'succeeded');
+  const callsAfter = fs.readFileSync(callsLogPath, 'utf8').trim().split('\n').length;
+  assert.strictEqual(callsAfter, callsBefore);
+
+  // 3. A receipt left at started with no session and no result file gives indeterminate without calling the fake
+  const indRequestId = 'reqIndeterminate';
+  const indReceiptPath = path.join(evidenceDir, `repair-${indRequestId}.json`);
+  fs.writeFileSync(
+    indReceiptPath,
+    JSON.stringify({
+      requestId: indRequestId,
+      status: 'started',
+      startedAt: new Date().toISOString(),
+      receiptPath: indReceiptPath
+    }),
+    'utf8'
+  );
+
+  const callsCountBeforeInd = fs.readFileSync(callsLogPath, 'utf8').trim().split('\n').length;
+  const outcomeInd = await runTirionRepair(
+    {
+      requestId: indRequestId,
+      worktreePath,
+      task,
+      evidenceDir,
+      storePath
+    },
+    {
+      command: process.execPath,
+      argsPrefix: [fakePath]
+    }
+  );
+
+  assert.strictEqual(outcomeInd.status, 'indeterminate');
+  const callsCountAfterInd = fs.readFileSync(callsLogPath, 'utf8').trim().split('\n').length;
+  assert.strictEqual(callsCountAfterInd, callsCountBeforeInd);
+
+  // 4. With process.env.GEMINI_API_KEY set to not-a-real-key during the call, fake-env.txt does not list GEMINI_API_KEY. Restore variable afterwards.
+  const oldApiKey = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = 'not-a-real-key';
+  try {
+    const envRequestId = 'reqEnvTest';
+    const outcomeEnv = await runTirionRepair(
+      {
+        requestId: envRequestId,
+        worktreePath,
+        task,
+        evidenceDir,
+        storePath
+      },
+      {
+        command: process.execPath,
+        argsPrefix: [fakePath]
+      }
+    );
+    assert.strictEqual(outcomeEnv.status, 'succeeded');
+    const envTxt = fs.readFileSync(path.join(worktreePath, 'fake-env.txt'), 'utf8');
+    assert.strictEqual(envTxt.includes('GEMINI_API_KEY'), false);
+  } finally {
+    if (oldApiKey === undefined) {
+      delete process.env.GEMINI_API_KEY;
+    } else {
+      process.env.GEMINI_API_KEY = oldApiKey;
+    }
+  }
+
+  // Cleanup tmp dir
+  if (fs.existsSync(tmpDir)) {
+    try {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    } catch {}
+  }
+});

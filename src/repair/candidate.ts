@@ -9,7 +9,8 @@ export function createCandidate(options: { repoRoot: string; baseRevision: strin
     throw new Error(`Invalid candidateId: ${candidateId}`);
   }
 
-  const worktreePath = path.resolve(repoRoot, '.private', 'candidates', candidateId);
+  const candidatesRoot = process.env.DQ_CANDIDATE_ROOT || path.resolve(repoRoot, '.private', 'candidates');
+  const worktreePath = path.resolve(candidatesRoot, candidateId);
   const gitDir = path.join(worktreePath, '.git');
   if (fs.existsSync(gitDir)) {
     return { worktreePath, baseRevision, reused: true };
