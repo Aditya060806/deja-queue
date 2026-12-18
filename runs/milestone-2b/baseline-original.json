@@ -1,0 +1,428 @@
+[
+  {
+    "id": "T01",
+    "seed": 1,
+    "workerPath": "src/worker/child-worker.ts",
+    "deliveries": [
+      {
+        "deliveryId": "dlv-T01-1-1",
+        "operationId": "op-A-1",
+        "attempt": 1,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 1,
+        "triggerConfirmed": true
+      }
+    ],
+    "triggerEvents": [],
+    "invoices": [
+      {
+        "id": "inv_dlv-T01-1-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:40.988Z"
+      }
+    ],
+    "requests": [
+      {
+        "seq": 1,
+        "receivedAt": "2026-12-18T13:41:40.988Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      }
+    ],
+    "verdict": "PASS",
+    "reasons": []
+  },
+  {
+    "id": "T02",
+    "seed": 1,
+    "workerPath": "src/worker/child-worker.ts",
+    "deliveries": [
+      {
+        "deliveryId": "dlv-T02-1-1",
+        "operationId": "op-A-1",
+        "attempt": 1,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 1,
+        "triggerConfirmed": true
+      },
+      {
+        "deliveryId": "dlv-T02-2-1",
+        "operationId": "op-A-1",
+        "attempt": 2,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 2,
+        "triggerConfirmed": true
+      }
+    ],
+    "triggerEvents": [],
+    "invoices": [
+      {
+        "id": "inv_dlv-T02-1-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:42.305Z"
+      },
+      {
+        "id": "inv_dlv-T02-2-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:43.465Z"
+      }
+    ],
+    "requests": [
+      {
+        "seq": 1,
+        "receivedAt": "2026-12-18T13:41:42.305Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      },
+      {
+        "seq": 2,
+        "receivedAt": "2026-12-18T13:41:43.465Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      }
+    ],
+    "verdict": "FAIL",
+    "reasons": [
+      "op-A-1: expected 1 invoice(s) at amount 12500, observed 2"
+    ]
+  },
+  {
+    "id": "T03",
+    "seed": 1,
+    "workerPath": "src/worker/child-worker.ts",
+    "deliveries": [
+      {
+        "deliveryId": "dlv-T03-1-1",
+        "operationId": "op-A-1",
+        "attempt": 1,
+        "fault": "post_commit",
+        "outcome": "crashed_post_commit",
+        "errorMessage": "WORKER_CRASH_POST_COMMIT",
+        "invoiceCountAfter": 1,
+        "triggerConfirmed": true
+      },
+      {
+        "deliveryId": "dlv-T03-2-1",
+        "operationId": "op-A-1",
+        "attempt": 2,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 2,
+        "triggerConfirmed": true
+      }
+    ],
+    "triggerEvents": [
+      "trigger_post_commit"
+    ],
+    "invoices": [
+      {
+        "id": "inv_dlv-T03-1-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:45.220Z"
+      },
+      {
+        "id": "inv_dlv-T03-2-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:46.676Z"
+      }
+    ],
+    "requests": [
+      {
+        "seq": 1,
+        "receivedAt": "2026-12-18T13:41:45.220Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      },
+      {
+        "seq": 2,
+        "receivedAt": "2026-12-18T13:41:46.676Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      }
+    ],
+    "verdict": "FAIL",
+    "reasons": [
+      "op-A-1: expected 1 invoice(s) at amount 12500, observed 2"
+    ]
+  },
+  {
+    "id": "T04",
+    "seed": 1,
+    "workerPath": "src/worker/child-worker.ts",
+    "deliveries": [
+      {
+        "deliveryId": "dlv-T04-1-1",
+        "operationId": "op-A-1",
+        "attempt": 1,
+        "fault": "lost_reply",
+        "outcome": "crashed_lost_reply",
+        "errorMessage": "WORKER_CRASH_LOST_REPLY",
+        "invoiceCountAfter": 1,
+        "triggerConfirmed": true
+      },
+      {
+        "deliveryId": "dlv-T04-2-1",
+        "operationId": "op-A-1",
+        "attempt": 2,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 2,
+        "triggerConfirmed": true
+      }
+    ],
+    "triggerEvents": [
+      "trigger_lost_reply"
+    ],
+    "invoices": [
+      {
+        "id": "inv_dlv-T04-1-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:47.686Z"
+      },
+      {
+        "id": "inv_dlv-T04-2-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:48.417Z"
+      }
+    ],
+    "requests": [
+      {
+        "seq": 1,
+        "receivedAt": "2026-12-18T13:41:47.686Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      },
+      {
+        "seq": 2,
+        "receivedAt": "2026-12-18T13:41:48.417Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      }
+    ],
+    "verdict": "FAIL",
+    "reasons": [
+      "op-A-1: expected 1 invoice(s) at amount 12500, observed 2"
+    ]
+  },
+  {
+    "id": "T05",
+    "seed": 1,
+    "workerPath": "src/worker/child-worker.ts",
+    "deliveries": [
+      {
+        "deliveryId": "dlv-T05-1-1",
+        "operationId": "op-A-1",
+        "attempt": 1,
+        "fault": "pre_write",
+        "outcome": "crashed_pre_write",
+        "errorMessage": "WORKER_CRASH_PRE_WRITE",
+        "invoiceCountAfter": 0,
+        "triggerConfirmed": true
+      },
+      {
+        "deliveryId": "dlv-T05-2-1",
+        "operationId": "op-A-1",
+        "attempt": 2,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 1,
+        "triggerConfirmed": true
+      }
+    ],
+    "triggerEvents": [
+      "trigger_pre_write"
+    ],
+    "invoices": [
+      {
+        "id": "inv_dlv-T05-2-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:50.491Z"
+      }
+    ],
+    "requests": [
+      {
+        "seq": 1,
+        "receivedAt": "2026-12-18T13:41:50.491Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      }
+    ],
+    "verdict": "PASS",
+    "reasons": []
+  },
+  {
+    "id": "T06",
+    "seed": 1,
+    "workerPath": "src/worker/child-worker.ts",
+    "deliveries": [
+      {
+        "deliveryId": "dlv-T06-1-1",
+        "operationId": "op-A-1",
+        "attempt": 1,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 1,
+        "triggerConfirmed": true
+      },
+      {
+        "deliveryId": "dlv-T06-2-1",
+        "operationId": "op-B-1",
+        "attempt": 1,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 2,
+        "triggerConfirmed": true
+      },
+      {
+        "deliveryId": "dlv-T06-3-1",
+        "operationId": "op-A-1",
+        "attempt": 2,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 3,
+        "triggerConfirmed": true
+      }
+    ],
+    "triggerEvents": [],
+    "invoices": [
+      {
+        "id": "inv_dlv-T06-1-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:51.545Z"
+      },
+      {
+        "id": "inv_dlv-T06-2-1",
+        "operationId": "op-B-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:52.232Z"
+      },
+      {
+        "id": "inv_dlv-T06-3-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:52.910Z"
+      }
+    ],
+    "requests": [
+      {
+        "seq": 1,
+        "receivedAt": "2026-12-18T13:41:51.545Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      },
+      {
+        "seq": 2,
+        "receivedAt": "2026-12-18T13:41:52.232Z",
+        "idempotencyKey": null,
+        "operationId": "op-B-1",
+        "amount": 12500,
+        "status": "created"
+      },
+      {
+        "seq": 3,
+        "receivedAt": "2026-12-18T13:41:52.910Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      }
+    ],
+    "verdict": "FAIL",
+    "reasons": [
+      "op-A-1: expected 1 invoice(s) at amount 12500, observed 2"
+    ]
+  },
+  {
+    "id": "T07",
+    "seed": 1,
+    "workerPath": "src/worker/child-worker.ts",
+    "deliveries": [
+      {
+        "deliveryId": "dlv-T07-1-1",
+        "operationId": "op-A-1",
+        "attempt": 1,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 1,
+        "triggerConfirmed": true
+      },
+      {
+        "deliveryId": "dlv-T07-2-1",
+        "operationId": "op-A-1",
+        "attempt": 2,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 2,
+        "triggerConfirmed": true
+      }
+    ],
+    "triggerEvents": [],
+    "invoices": [
+      {
+        "id": "inv_dlv-T07-1-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-18T13:41:53.844Z"
+      },
+      {
+        "id": "inv_dlv-T07-2-1",
+        "operationId": "op-A-1",
+        "amount": 99999,
+        "createdAt": "2026-12-18T13:41:54.625Z"
+      }
+    ],
+    "requests": [
+      {
+        "seq": 1,
+        "receivedAt": "2026-12-18T13:41:53.844Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      },
+      {
+        "seq": 2,
+        "receivedAt": "2026-12-18T13:41:54.625Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 99999,
+        "status": "created"
+      }
+    ],
+    "verdict": "FAIL",
+    "reasons": [
+      "Delivery dlv-T07-2-1: expected conflict outcome, observed completed",
+      "op-A-1: unexpected invoice observed at amount 99999 (count 1)"
+    ]
+  }
+]

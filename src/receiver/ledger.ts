@@ -137,6 +137,11 @@ export class ReceiverLedger {
     stmt.run(event, new Date().toISOString());
   }
 
+  public getBarriers(): Array<{ id: number; event: string; timestamp: string }> {
+    const stmt = this.db.prepare('SELECT * FROM barrier_log');
+    return stmt.all() as any;
+  }
+
   public getInvoices() {
     const stmt = this.db.prepare('SELECT * FROM invoices');
     return stmt.all() as Array<{ id: string; operation_id: string; amount: number; created_at: string }>;

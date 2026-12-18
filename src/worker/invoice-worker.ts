@@ -7,7 +7,6 @@ export interface Job {
   operationId: string;
   amount: number;
   attempt: number;
-  idempotencyKey?: string;
 }
 
 export type FaultType = 'none' | 'post_commit' | 'lost_reply' | 'pre_write';
@@ -47,7 +46,7 @@ export async function runWorkerJob(
   faultyOrOptions?: boolean | RunOptions,
   onBarrier: () => void = () => {}
 ): Promise<void> {
-  let workerPath = path.resolve('src/worker/child-worker.ts');
+  let workerPath = process.env.DQ_WORKER_PATH ? path.resolve(process.env.DQ_WORKER_PATH) : path.resolve('src/worker/child-worker.ts');
   let fault: FaultType = 'none';
 
   if (typeof faultyOrOptions === 'boolean') {
@@ -78,13 +77,14 @@ export async function runWorkerJob(
     let exitCode: number | null = null;
     let exitSignal: string | null = null;
 
+    const timeoutMs = process.env.DQ_WORKER_TIMEOUT_MS ? parseInt(process.env.DQ_WORKER_TIMEOUT_MS, 10) : 30000;
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;
         try { child.kill(); } catch {}
         reject(new Error('WORKER_TIMEOUT'));
       }
-    }, 5000);
+    }, timeoutMs);
 
     const checkSettle = () => {
       if (settled || !exitReceived) return;

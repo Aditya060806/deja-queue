@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "reproduce": "node --import tsx sample/worker/faulty-reproduce.ts",
     "omega:smoke": "node --import tsx src/cli/omega-cli.ts smoke",
-    "omega:resume": "node --import tsx src/cli/omega-cli.ts resume"
+    "omega:resume": "node --import tsx src/cli/omega-cli.ts resume",
+    "baseline": "node --import tsx src/cli/baseline.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
