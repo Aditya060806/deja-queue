@@ -1,0 +1,50 @@
+{
+  "kind": "short development smoke run",
+  "campaignId": "smoke-20261218-072858",
+  "model": "google:gemini-3.5-flash-lite",
+  "startedAt": "2026-12-18T07:29:07.458Z",
+  "endedAt": "2026-12-18T07:29:10.699Z",
+  "sourceBase": "7e34075",
+  "checkpointPhase": "finished",
+  "completedStages": [
+    "input",
+    "investigate",
+    "experiment",
+    "verify",
+    "final"
+  ],
+  "checkpointCount": 6,
+  "investigator": "```json\n{\n  \"scenario\": \"post_commit\",\n  \"rationale\": \"In the post_commit scenario, the primary operation or transaction has already been successfully committed to the system of record before the acknowledgement is sent back to the client. If this acknowledgement is lost in transit, the client (assuming the operation failed due to the missing response) will retry the request. Because the original action was already committed, the retry will execute the action a second time, resulting in a duplicate action.\"\n}\n```",
+  "experiment": {
+    "scenario": "post_commit",
+    "crashed": true,
+    "invoiceCount": 2,
+    "invoices": [
+      {
+        "id": "inv_job_faulty_smoke-20261218-072858_1",
+        "operation_id": "op_smoke-20261218-072858_post_commit",
+        "amount": 20000,
+        "created_at": "2026-12-18T07:29:09.361Z"
+      },
+      {
+        "id": "inv_job_faulty_smoke-20261218-072858_2",
+        "operation_id": "op_smoke-20261218-072858_post_commit",
+        "amount": 20000,
+        "created_at": "2026-12-18T07:29:09.577Z"
+      }
+    ],
+    "barrierCount": 2,
+    "verdict": "BUG_CONFIRMED"
+  },
+  "verifierAdvisory": "```json\n{\n  \"verified_experiment\": {\n    \"scenario\": \"post_commit\",\n    \"crashed\": true,\n    \"invoiceCount\": 2,\n    \"barrierCount\": 2,\n    \"verdict\": \"BUG_CONFIRMED\"\n  },\n  \"rationale\": \"In the post_commit scenario, the primary operation or transaction has already been successfully committed to the system of record before the acknowledgement is sent back to the client. If this acknowledgement is lost in transit, the client (assuming the operation failed due to the missing response) will retry the request. Because the original action was already committed, the retry will execute the action a second time, resulting in duplicate invoices (invoiceCount: 2).\",\n  \"verdict\": \"BUG_CONFIRMED\"\n}\n```",
+  "finishedResumeExit": 1,
+  "duplicateStartExit": 1,
+  "checkpointUnchanged": true,
+  "limitations": [
+    "Not the six-hour run",
+    "No repair was attempted",
+    "No SonarQube analysis",
+    "Controller crash/restart test pending",
+    "Omega warns in-flight tool calls may rerun without a durable tool journal"
+  ]
+}

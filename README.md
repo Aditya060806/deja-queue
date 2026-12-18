@@ -36,10 +36,22 @@ Expected: the typecheck succeeds and npm test passes both tests. npm run reprodu
 
 ## Remaining work
 
-Omega agent orchestration, durable campaign checkpoints, runtime Tirion repair, SonarQube integration, independent acceptance of candidate changes, the morning report, the controller recovery drill and the six-hour run remain to be implemented. The current sample is IPC-based and supports only the normal and post-commit crash scenarios. No claim is made about concurrent delivery or exactly-once behavior.
+A first Omega workflow now runs an investigator, the deterministic experiment and a verifier, with real workflow checkpoints. Runtime Tirion repair, SonarQube integration, independent acceptance of candidate changes, the morning report, the controller recovery drill and the six-hour run remain to be implemented. The current sample is IPC-based and supports only the normal and post-commit crash scenarios. No claim is made about concurrent delivery or exactly-once behavior.
 
 ## Development and AI disclosure
 
-Tirion authored the application code through Gemini, including the real child-worker reproduction and corrections. OpenAI Codex assisted with planning, dependency setup, test verification, and repository documentation. Kiro Crew assisted with the initial Git, tool setup and Tirion orchestration. The planned runtime uses Omega; its official packages are installed but agent integration is pending.
+Tirion authored the application code through Gemini, including the real child-worker reproduction and corrections. OpenAI Codex assisted with planning, dependency setup, test verification, and repository documentation. Kiro Crew assisted with the initial Git, tool setup and Tirion orchestration. The runtime uses the official Omega SDK for the initial agent handoff and checkpoint persistence. The complete autonomous repair workflow is still in development.
 
 Do not place API keys in the repository. Use protected provider configuration or environment variables. License: MIT. This project was created for the [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift).
+## Omega workflow (milestone 2A)
+
+After configuring a valid Gemini key locally, run from the repository root:
+
+    npm run omega:smoke -- my-first-run
+
+Use a new ID each time. The workflow runs the investigator, the real local experiment and the verifier. It persists checkpoints under .private/omega-run/. The actual short run with Gemini 3.5 Flash Lite completed, recorded a confirmed worker crash and two invoices, and reported BUG_CONFIRMED. The separate finished-run checks refused duplicate starts and resume without changing the stored checkpoint.
+
+- [Observed run summary](runs/milestone-2a/summary.json)
+- [Sanitized Omega events](runs/milestone-2a/events.jsonl)
+
+The resume command exists, but the controller crash/restart test and durable tool-journal verification are pending. These files are short development evidence only.
