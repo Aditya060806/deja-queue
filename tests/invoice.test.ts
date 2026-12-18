@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import { ReceiverLedger } from '../src/receiver/ledger.js';
+import { DisposableQueue, runWorkerJob } from '../src/worker/invoice-worker.js';
+
+test('T01 normal delivery: 1 correct invoice and completed job', async () => {
+  const dbPath = '.private/test-t01.db';
+  if (fs.existsSync(dbPath)) fs.unlinkSync(dbPath);
+
+  const ledger = new ReceiverLedger(dbPath);
+  const queue = new DisposableQueue();
+
+  queue.enqueue({
+    id: 'job_1',
+    operationId: 'op_A',
+    amount: 12500,
+    attempt: 1,
+  });
+
+  const job = queue.dequeue()!;
+  let barrierReached = false;
+
+  await runWorkerJob(job, ledger, false, () => {
+    barrierReached = true;
+    ledger.recordBarrier('barrier_reached');
+  });
+
+  assert.strictEqual(barrierReached, true);
+  assert.strictEqual(ledger.getInvoiceCount(), 1);
+  const invoices = ledger.getInvoices();
+  assert.strictEqual(invoices[0].amount, 12500);
+  assert.strictEqual(invoices[0].operation_id, 'op_A');
+
+  ledger.close();
+});
+
+test('T03 post-commit termination/redelivery: actual duplicate from original faulty sample', async () => {
+  const dbPath = '.private/test-t03.db';
+  if (fs.existsSync(dbPath)) fs.unlinkSync(dbPath);
+
+  const ledger = new ReceiverLedger(dbPath);
+  const queue = new DisposableQueue();
+
+  const logicalOpId = 'op_faulty_A';
+  queue.enqueue({
+    id: 'job_faulty_1',
+    operationId: logicalOpId,
+    amount: 12500,
+    attempt: 1,
+  });
+
+  const job1 = queue.dequeue()!;
+
+  // First attempt: faulty worker crashes after commit
+  let crashed = false;
+  try {
+    await runWorkerJob(job1, ledger, true, () => {
+      ledger.recordBarrier('confirmed_barrier_attempt_1');
+    });
+  } catch (err: any) {
+    if (err.message === 'WORKER_CRASH_POST_COMMIT') {
+      crashed = true;
+    }
+  }
+
+  assert.strictEqual(crashed, true);
+  // Verify ledger committed the first effect despite worker crash
+  assert.strictEqual(ledger.getInvoiceCount(), 1);
+
+  // Redelivery: queue sees un-acked job, redelivers same logical operation (simulating faulty behavior without guard)
+  queue.enqueue({
+    id: 'job_faulty_2',
+    operationId: logicalOpId,
+    amount: 12500,
+    attempt: 2,
+  });
+
+  const job2 = queue.dequeue()!;
+  await runWorkerJob(job2, ledger, false, () => {
+    ledger.recordBarrier('confirmed_barrier_attempt_2');
+  });
+
+  // Proof of duplicate due to lack of idempotency/deduplication in faulty sample
+  assert.strictEqual(ledger.getInvoiceCount(), 2);
+  const invoices = ledger.getInvoices();
+  assert.strictEqual(invoices[0].operation_id, logicalOpId);
+  assert.strictEqual(invoices[1].operation_id, logicalOpId);
+
+  ledger.close();
+});

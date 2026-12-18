@@ -1,0 +1,22 @@
+{
+  "name": "deja-queue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test --import tsx tests/invoice.test.ts",
+    "typecheck": "tsc --noEmit",
+    "reproduce": "node --import tsx sample/worker/faulty-reproduce.ts"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.5.0",
+    "@future-agi/omega-memory": "1.5.0",
+    "@future-agi/omega-sdk": "1.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2"
+  }
+}
