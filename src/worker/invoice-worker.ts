@@ -47,6 +47,9 @@ export async function runWorkerJob(
     });
 
     let settled = false;
+    let barrierObserved = false;
+    let killAttemptedAndReturnedTrue = false;
+    let ackSuccess = false;
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;
@@ -59,20 +62,31 @@ export async function runWorkerJob(
       if (!msg) return;
       if (msg.type === 'COMMIT_REQUEST') {
         const success = ledger.commitInvoice(msg.invoiceId, msg.operationId, msg.amount);
+        if (!success) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timeout);
+            try { child.kill(); } catch {}
+            reject(new Error('LEDGER_COMMIT_FAILED'));
+          }
+          return;
+        }
         child.send({ type: 'COMMIT_RESPONSE', success });
       } else if (msg.type === 'BARRIER_REACHED') {
+        barrierObserved = true;
         onBarrier();
         if (faulty) {
           // Parent confirms ledger first effect, kills ONLY that child at the deterministic barrier, awaits its exit
           try {
             ledger.recordBarrier('confirmed_barrier_attempt_1');
           } catch {}
-          child.kill('SIGTERM');
+          killAttemptedAndReturnedTrue = child.kill('SIGTERM');
         } else {
           // Normal case: permit ack
           child.send({ type: 'ACK_PERMISSION' });
         }
       } else if (msg.type === 'COMPLETED') {
+        ackSuccess = true;
         if (!settled) {
           settled = true;
           clearTimeout(timeout);
@@ -82,15 +96,14 @@ export async function runWorkerJob(
     });
 
     child.on('exit', (code) => {
-      if (faulty && !settled) {
+      if (!settled) {
         settled = true;
         clearTimeout(timeout);
-        // Faulty case crashed post commit
-        reject(new Error('WORKER_CRASH_POST_COMMIT'));
-      } else if (!settled && code !== 0) {
-        settled = true;
-        clearTimeout(timeout);
-        reject(new Error(`Worker exited with code ${code}`));
+        if (faulty && barrierObserved && killAttemptedAndReturnedTrue) {
+          reject(new Error('WORKER_CRASH_POST_COMMIT'));
+        } else {
+          reject(new Error(`Worker exited with code ${code}`));
+        }
       }
     });
 

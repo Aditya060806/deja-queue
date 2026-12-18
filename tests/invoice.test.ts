@@ -35,7 +35,7 @@ test('T01 normal delivery: 1 correct invoice and completed job', async () => {
   ledger.close();
 });
 
-test('T03 post-commit termination/redelivery: idempotency prevents duplicate invoice (count == 1)', async () => {
+test('T03 post-commit termination/redelivery: two invoices observed after real post-commit termination', async () => {
   const dbPath = '.private/test-t03.db';
   if (fs.existsSync(dbPath)) fs.unlinkSync(dbPath);
 
@@ -81,10 +81,11 @@ test('T03 post-commit termination/redelivery: idempotency prevents duplicate inv
     ledger.recordBarrier('confirmed_barrier_attempt_2');
   });
 
-  // Idempotency prevents duplicates, so invoice count remains exactly 1!
-  assert.strictEqual(ledger.getInvoiceCount(), 1);
+  // Duplicates are produced due to lack of idempotency/uniqueness, so invoice count is 2!
+  assert.strictEqual(ledger.getInvoiceCount(), 2);
   const invoices = ledger.getInvoices();
   assert.strictEqual(invoices[0].operation_id, logicalOpId);
+  assert.strictEqual(invoices[1].operation_id, logicalOpId);
 
   ledger.close();
 });

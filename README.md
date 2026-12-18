@@ -1,59 +1,45 @@
 # Déjà Queue
 
-A resilient parent-worker message processing queue demonstrating exact-once delivery semantics, idempotency, and durable local ledger persistence using Node.js built-in `node:sqlite` (`DatabaseSync`) and child process IPC (`node:child_process.fork`).
+**One order. Two invoices. What happened between them?**
 
-## Requirements & Architecture
-- Node.js 24+ (`node:sqlite` built-in database).
-- TypeScript with `compilerOptions.types = ["node"]`.
-- Independent parent-owned persistent receiver ledger (`ReceiverLedger`).
-- Real child process worker (`child_process.fork` with `execArgv ["--import", "tsx"]`).
-- IPC messaging for job submission, commit request, barrier synchronization, and graceful termination.
+A Night Shift hackathon project investigating software that repeats or loses work after crash and retry. The intended overnight crew uses Omega to coordinate experiments, Tirion to propose repairs, and independent verification plus SonarQube to decide what is ready for human review.
 
-## Commands
+## Current status
 
-### Run Tests
-```bash
-npm test
-```
-Expected output: T01 and T03 tests pass successfully.
+Milestone 1 is a deliberately faulty local sample, not a complete autonomous agent or a production reliability guarantee. The parent owns a persistent SQLite ledger and an in-memory disposable job queue. A real child worker uses IPC to request an invoice commit and report the post-commit barrier. The parent terminates that worker before acknowledgement and waits for its exit, then redelivers the same logical operation to a fresh worker. The original sample has no deduplication, so two invoice rows are possible.
 
-### Run Reproduction Script
-```bash
-npm run reproduce
-```
-Expected output: Prints actual invoice count (`Reproduction invoice count: 1`).
+The verified T01 and T03 harness tests passed. The independent ledger showed one invoice for the normal case and two invoices with the same logical operation ID after the controlled crash and redelivery. The separate regression assertion deliberately fails on the faulty baseline because it expects one invoice.
 
-### Type Check
-```bash
+## Setup and replay
+
+Use Node.js 24 or later (the sample uses built-in node:sqlite) and npm. From the repository root:
+
+~~~powershell
+npm ci
 npm run typecheck
-```
+npm test
+npm run reproduce
+~~~
 
+Expected: the typecheck succeeds and npm test passes both tests. npm run reproduce prints Reproduction invoice count: 2 and exits with assertion failure (2 !== 1). That failure is intentional and proves the baseline bug. No actual payment or external service is involved. Tests use disposable files under .private/.
 
-## First Milestone Implementation
+[Actual milestone 1 verification log](runs/milestone-1/verification.log) includes observed command exits and independently queried SQLite invoice rows. It is a short development verification and is not the required six-hour unattended campaign.
 
-This repository contains the first milestone implementation for Déjà Queue, a Night Shift hackathon entry.
+## Project documents
 
-### Setup and Requirements
-- Node.js 22.18+ and npm installed.
-- Dependencies are pre-installed.
+- [Product requirements](PRD.md)
+- [Design](DESIGN.md)
+- [Technical rules](TECH-RULES.md)
+- [Verification plan](TEST-PLAN.md)
+- [Implementation checklist](todo.md)
+- [Submission guide](SUBMISSION.md)
 
-### Commands
+## Remaining work
 
-- **Run Tests**:
-  ```powershell
-  npm test
-  ```
-- **Run Typecheck**:
-  ```powershell
-  npm run typecheck
-  ```
-- **Run Faulty Reproduction / Regression Assertion**:
-  ```powershell
-  npm run reproduce
-  ```
+Omega agent orchestration, durable campaign checkpoints, runtime Tirion repair, SonarQube integration, independent acceptance of candidate changes, the morning report, the controller recovery drill and the six-hour run remain to be implemented. The current sample is IPC-based and supports only the normal and post-commit crash scenarios. No claim is made about concurrent delivery or exactly-once behavior.
 
-### Disclosure
-- Planning assistance came from OpenAI Codex.
-- Setup assistance came from Kiro.
-- Primary development by Tirion.
-- License: MIT.
+## Development and AI disclosure
+
+Tirion authored the application code through Gemini, including the real child-worker reproduction and corrections. OpenAI Codex assisted with planning, dependency setup, test verification, and repository documentation. Kiro Crew assisted with the initial Git, tool setup and Tirion orchestration. The planned runtime uses Omega; its official packages are installed but agent integration is pending.
+
+Do not place API keys in the repository. Use protected provider configuration or environment variables. License: MIT. This project was created for the [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift).

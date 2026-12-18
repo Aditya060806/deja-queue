@@ -18,7 +18,7 @@ export class ReceiverLedger {
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS invoices (
         id TEXT PRIMARY KEY,
-        operation_id TEXT UNIQUE NOT NULL,
+        operation_id TEXT NOT NULL,
         amount INTEGER NOT NULL,
         created_at TEXT NOT NULL
       );
@@ -33,7 +33,7 @@ export class ReceiverLedger {
   public commitInvoice(id: string, operationId: string, amount: number): boolean {
     try {
       const stmt = this.db.prepare(
-        'INSERT OR IGNORE INTO invoices (id, operation_id, amount, created_at) VALUES (?, ?, ?, ?)'
+        'INSERT INTO invoices (id, operation_id, amount, created_at) VALUES (?, ?, ?, ?)'
       );
       stmt.run(id, operationId, amount, new Date().toISOString());
       return true;
@@ -57,5 +57,7 @@ export class ReceiverLedger {
     return row.count;
   }
 
-  public close() {}
+  public close() {
+    this.db.close();
+  }
 }

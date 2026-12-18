@@ -5,8 +5,8 @@
 ## Friday 18 December · Get one real failure
 
 - [ ] Register each member at [Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Use one team of one to four people. Read the [rules](https://www.wemakedevs.org/hackathons/nightshift/rules).
-- [ ] Open the folder containing this file. Run git status. If using an extracted ZIP without Git history, run git init -b main. Keep the project separate from any parent repository.
-- [ ] Select an open-source license, add LICENSE and review .gitignore. Check staged files for secrets. Commit the plan. Create a new empty public GitHub repo, connect its remote and push main. Check the actual public URL.
+- [x] Open the folder containing this file. Run git status. If using an extracted ZIP without Git history, run git init -b main. Keep the project separate from any parent repository.
+- [x] Select an open-source license, add LICENSE and review .gitignore. Check staged files for secrets. Commit the plan. Create a new empty public GitHub repo, connect its remote and push main. Check the actual public URL.
 - [ ] Import the GitHub project into [SonarQube Cloud](https://www.sonarsource.com/products/sonarqube/cloud/signup-free/). Check which event gate applies. Keep it unchanged. Confirm how to obtain analysis for a specific candidate revision.
 - [ ] Install [Tirion](https://tirioncode.com/docs/) using its Windows instructions and choose a model. Record real development sessions from the first change. Capture only non-secret parts of the screen.
 - [ ] Confirm Node 22.18+ and npm. Follow the [event setup](https://www.wemakedevs.org/hackathons/nightshift#get-started). Use the global CLI for setup. Let Tirion initialize the local package in this existing folder and install the three libraries once.
@@ -23,6 +23,7 @@ omega setup
 > Read README.md, PRD.md, DESIGN.md, TECH-RULES.md, TEST-PLAN.md, todo.md and SUBMISSION.md. Preserve these files. Plan the first milestone, then implement it here with strict TypeScript, npm and a lockfile. Install @future-agi/omega-core, @future-agi/omega-sdk and @future-agi/omega-memory. Avoid the @omega scope. Review the official Omega examples before using its APIs. Create a local invoice worker, disposable queue, independent receiver ledger and deterministic barrier after commit. Implement T01 and T03. Save actual evidence and a regression test that fails on the original sample for the duplicate invoice reason. Keep the faulty sample clearly labelled and isolated from the normal passing test suite. Add .env.example with names only. Document the exact commands. Stop after showing the observed results and unresolved risks.
 
 - [ ] Verify the receiver committed before termination. Inspect the actual invoice rows. Capture the normal and interrupted paths. Commit this milestone and inspect SonarQube findings on substantive code.
+  - Verified the normal and faulted worker paths, typecheck, both harness tests and intentional regression failure (18 Dec). Evidence: [verification.log](runs/milestone-1/verification.log). Final commit and SonarQube connection remain pending.
 - [ ] Prove a minimal Omega handoff, restart and a bounded headless Tirion invocation in an isolated copy. Check the installed CLI help and permission behavior. Resolve any unexpected prompt before the overnight campaign.
 
 **Exit condition** — A reviewer can reproduce the duplicate from a clean checkout and identify the precise interruption.

@@ -1,0 +1,68 @@
+Development verification recorded 2026-12-18T06:40:45.1569711Z UTC. This is a short test run, not the six-hour unattended campaign.
+Source: current working tree atop 614827f; uncommitted changes present.
+
+npm run typecheck
+EXIT=0
+
+> deja-queue@0.1.0 typecheck
+> tsc --noEmit
+
+
+npm run test
+EXIT=0
+
+> deja-queue@0.1.0 test
+> node --test --import tsx tests/invoice.test.ts
+
+✔ T01 normal delivery: 1 correct invoice and completed job (177.9743ms)
+✔ T03 post-commit termination/redelivery: two invoices observed after real post-commit termination (272.4245ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 740.5271
+
+npm run reproduce
+EXIT=1
+
+> deja-queue@0.1.0 reproduce
+> node --import tsx sample/worker/faulty-reproduce.ts
+
+Reproduction invoice count: 2
+✖ REGRESSION REPRODUCTION: prints count and fails with assertion count != 1 on faulty behavior (274.4198ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 335.6478
+
+✖ failing tests:
+
+test at sample\worker\faulty-reproduce.ts:1:219
+✖ REGRESSION REPRODUCTION: prints count and fails with assertion count != 1 on faulty behavior (274.4198ms)
+  AssertionError [ERR_ASSERTION]: Expected invoice count to be 1, but got 2 (duplicate detected)
+
+  2 !== 1
+
+      at TestContext.<anonymous> (<project>\sample\worker\faulty-reproduce.ts:28:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+Independent read of actual SQLite ledgers:
+{"fixture":"test-t01","invoices":[{"id":"inv_job_1","operation_id":"op_A","amount":12500,"created_at":"2026-12-18T06:40:46.948Z"}],"barriers":[{"event":"barrier_reached","timestamp":"2026-12-18T06:40:46.952Z"}]}
+{"fixture":"test-t03","invoices":[{"id":"inv_job_faulty_1","operation_id":"op_faulty_A","amount":12500,"created_at":"2026-12-18T06:40:47.076Z"},{"id":"inv_job_faulty_2","operation_id":"op_faulty_A","amount":12500,"created_at":"2026-12-18T06:40:47.222Z"}],"barriers":[{"event":"confirmed_barrier_attempt_1","timestamp":"2026-12-18T06:40:47.079Z"},{"event":"confirmed_barrier_attempt_1","timestamp":"2026-12-18T06:40:47.081Z"},{"event":"confirmed_barrier_attempt_2","timestamp":"2026-12-18T06:40:47.225Z"}]}
+{"fixture":"regression","invoices":[{"id":"inv_j1","operation_id":"op_reg_1","amount":1000,"created_at":"2026-12-18T06:40:48.309Z"},{"id":"inv_j2","operation_id":"op_reg_1","amount":1000,"created_at":"2026-12-18T06:40:48.432Z"}],"barriers":[{"event":"confirmed_barrier_attempt_1","timestamp":"2026-12-18T06:40:48.313Z"}]}

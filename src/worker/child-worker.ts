@@ -1,5 +1,3 @@
-import { parentPort } from 'node:worker_threads';
-
 // Child worker script for IPC handling
 process.on('message', async (msg: any) => {
   if (!msg || msg.type !== 'RUN_JOB') return;
