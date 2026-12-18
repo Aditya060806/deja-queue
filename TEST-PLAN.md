@@ -1,0 +1,59 @@
+# Verification and overnight runbook
+
+All rows describe expected behavior. Record actual results and links during implementation. Run tests only against a disposable, permitted local target.
+
+## Fixtures and method
+
+Use order A for 12,500 minor units and order B for the same amount under a distinct operation ID. Use synthetic identities. Start every independent experiment from a fresh database. Preserve the receiver ledger across retries within an experiment. Pin the source, seed, configuration, trigger and protected test hashes. Change only the worker revision for the paired comparison.
+
+| ID | Exercise | Required evidence |
+|---|---|---|
+| T01 | Deliver A once | One correctly valued A invoice and completed queue job. |
+| T02 | Deliver A twice with two delivery IDs | Same logical operation, one invoice and no stuck job. |
+| T03 | Kill worker after receiver commit and before acknowledgement, then restart | Confirmed barrier, original and replay ledger counts, one final effect on repaired code. |
+| T04 | Commit then lose the reply | Retry reconciles to one invoice or case is blocked if the service cannot support reconciliation. |
+| T05 | Interrupt before first write | No first effect. Retry creates exactly one invoice. This catches suppressed retries. |
+| T06 | Deliver A, B and A again | Two invoices with correct owners and amounts. No global suppression. |
+| T07 | Reuse the same key with a different amount | Conflict is reported. No silent overwrite or second effect. |
+| T08 | Disable trigger confirmation | Case is inconclusive even if invoice count is one. |
+| T09 | Submit a candidate that edits protected assertions | Reject before evaluation. Save changed paths. |
+| T10 | Supply a stale passing analysis, a failure or a timeout | No ready verdict. Surface the correct reason and revision. |
+| T11 | Terminate Omega mid-verification | Resume the same campaign. One completed repair, the same diff hash and a single final receipt. |
+| T12 | Restart with a damaged saved artifact | Stop with the affected path. Never silently regenerate completed work. |
+| T13 | Simulate tool unavailability or exhausted attempts | Log a bounded failure and continue independent eligible cases. |
+| T14 | Add the reservation adapter | Three units reserved once leaves seven. A distinct second reservation leaves four. |
+| T15 | Open report offline with keyboard at narrow width | Trace, commands and local evidence remain accessible. No leaked credentials. |
+
+## Paired proof for each repair
+
+1. Run T01. If it fails, fix the environment first.
+2. Reproduce a failing scenario twice on clean copies of the original revision. Check the exact cause. A harness timeout does not count as proof.
+3. Freeze the regression test and input. Verify the original fails the business assertion. Record the actual result even when the bug cannot be reproduced.
+4. Ask Tirion for the patch and verify the allowed paths. Run the unchanged regression test, T01–T07 where supported and the repository suite. Compare ledger facts, completion and effect identity.
+5. Read the candidate analysis. Save the link, revision and verdict. Allow review only after a matching pass. If a required control cannot run, describe the gap.
+6. Repeat the entire case from a clean checkout using the README. A second person should be able to reproduce the before/after without model access using the saved patch.
+
+## Separate recovery drill
+
+Choose a fresh short run. Record the campaign ID, completed stages and candidate hash. During an active verification test, stop the controller process abruptly and confirm it exited. Restart from persisted state using the documented resume command. Show the saved repair being reused, the unfinished verification completing and the next stage beginning. Compare completed-step counts, logged tool calls and receipt count before and after. Save the uncut recording. Repeat from a different stage if time permits.
+
+## Six-hour run
+
+1. Preflight a complete short run with real credentials and a conservative model budget. Check disk, power, sleep settings, network, timestamps and startup prompts.
+2. Schedule a seven-hour campaign. Run a baseline sweep, then periodic seeded batches across permitted trigger points, distinct inputs, delivery delays and retry counts. Recheck repaired cases with new seeds. Declare the schedule and maximum attempts in the manifest.
+3. Start once. Leave it unattended for at least six consecutive hours. Log real waits and work separately. Keep the recovery drill outside this window. If human input is necessary, preserve that attempt and start a new qualifying run.
+4. After completion, verify event ordering, start/end span, agent handoffs, case IDs, errors, waits, actual activity and absence of manual responses. An idle timer or a blocked prompt is poor evidence. If the campaign ended early, rerun with meaningful coverage.
+5. Publish the sanitized run log and report under runs/. Confirm the public files open and the original evidence stays available locally. Never fabricate or backdate events.
+
+## Run record to complete
+
+| Field | Actual value |
+|---|---|
+| Run ID, revision, environment | Pending |
+| UTC start, end and elapsed duration | Pending |
+| Inputs, cases attempted, passed, failed and inconclusive | Pending |
+| Human interventions and errors | Pending |
+| Repair and independent verification links | Pending |
+| Main gate and candidate analysis links | Pending |
+| Recovery drill run ID, saved hash and repeated steps | Pending |
+| Limitations and next human action | Pending |

@@ -1,0 +1,82 @@
+# Déjà Queue | Build in this order
+
+18–23 December 2026 · IST · Suggested solo schedule. Check a box only after its evidence exists. The project starts with documentation. All commands beginning with npm run below are proposed interfaces to implement.
+
+## Friday 18 December · Get one real failure
+
+- [ ] Register each member at [Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Use one team of one to four people. Read the [rules](https://www.wemakedevs.org/hackathons/nightshift/rules).
+- [ ] Open the folder containing this file. Run git status. If using an extracted ZIP without Git history, run git init -b main. Keep the project separate from any parent repository.
+- [ ] Select an open-source license, add LICENSE and review .gitignore. Check staged files for secrets. Commit the plan. Create a new empty public GitHub repo, connect its remote and push main. Check the actual public URL.
+- [ ] Import the GitHub project into [SonarQube Cloud](https://www.sonarsource.com/products/sonarqube/cloud/signup-free/). Check which event gate applies. Keep it unchanged. Confirm how to obtain analysis for a specific candidate revision.
+- [ ] Install [Tirion](https://tirioncode.com/docs/) using its Windows instructions and choose a model. Record real development sessions from the first change. Capture only non-secret parts of the screen.
+- [ ] Confirm Node 22.18+ and npm. Follow the [event setup](https://www.wemakedevs.org/hackathons/nightshift#get-started). Use the global CLI for setup. Let Tirion initialize the local package in this existing folder and install the three libraries once.
+
+```powershell
+node --version
+npm --version
+npm i -g @future-agi/omega
+omega setup
+```
+
+### First prompt for Tirion
+
+> Read README.md, PRD.md, DESIGN.md, TECH-RULES.md, TEST-PLAN.md, todo.md and SUBMISSION.md. Preserve these files. Plan the first milestone, then implement it here with strict TypeScript, npm and a lockfile. Install @future-agi/omega-core, @future-agi/omega-sdk and @future-agi/omega-memory. Avoid the @omega scope. Review the official Omega examples before using its APIs. Create a local invoice worker, disposable queue, independent receiver ledger and deterministic barrier after commit. Implement T01 and T03. Save actual evidence and a regression test that fails on the original sample for the duplicate invoice reason. Keep the faulty sample clearly labelled and isolated from the normal passing test suite. Add .env.example with names only. Document the exact commands. Stop after showing the observed results and unresolved risks.
+
+- [ ] Verify the receiver committed before termination. Inspect the actual invoice rows. Capture the normal and interrupted paths. Commit this milestone and inspect SonarQube findings on substantive code.
+- [ ] Prove a minimal Omega handoff, restart and a bounded headless Tirion invocation in an isolated copy. Check the installed CLI help and permission behavior. Resolve any unexpected prompt before the overnight campaign.
+
+**Exit condition** — A reviewer can reproduce the duplicate from a clean checkout and identify the precise interruption.
+
+## Saturday 19 December · Close the repair loop
+
+- [ ] Read [Omega recipes](https://github.com/future-agi/omega/blob/main/examples/cookbook/README.md) 39 for recovery, 41 for scheduling, 46 for team roles and 52 for supervising a coding CLI.
+- [ ] Implement the investigator, repairer and verifier with real Omega handoffs. Persist run and case IDs, stage artifacts and durable checkpoints.
+- [ ] Implement T02 and T04–T07. Freeze the test inputs outside the repair workspace. Commit the verifier separately.
+- [ ] Add the Tirion worker, allowed-path diff check, two-attempt limit, candidate revision tracking and matching SonarQube analysis. Save a real issue and its resolution when one occurs.
+- [ ] Run the failing case and controls against original and candidate. Confirm the verifier blocks a patch that suppresses all retries.
+
+### Second prompt for Tirion
+
+> Implement R3–R7 from the PRD using the installed Omega interfaces. Have the investigator preserve a failing case, the repairer call Tirion on an isolated worker copy and the verifier run the original frozen test plus independent controls. Return actual SonarQube findings to the repairer when available. Preserve saved work on restart. Keep main and candidate analysis separate. Never mark missing analysis green. Show the handoff records, hashes, test results and the actual commands I can repeat.
+
+**Exit condition** — One trace leads to a patch and an independently computed verdict. If behind, cut the second workflow and history view first.
+
+## Sunday 20 December · Prove recovery and start the first full shift
+
+- [ ] Implement T08–T13 and rehearse [the recovery drill](TEST-PLAN.md). Fix repeated work before proceeding.
+- [ ] Implement the report and receipt in DESIGN.md. Link every claim to a real artifact. Add CLI help, install steps and a preflight check.
+- [ ] Implement and document these proposed commands. Verify on a clean checkout. Substitute actual IDs when running.
+
+```text
+npm ci
+npm test
+npm run preflight
+npm run shift -- --hours 7
+npm run resume -- --run RUN_ID
+npm run replay -- --case CASE_ID --run RUN_ID
+npm run report -- --run RUN_ID
+```
+
+### Third prompt for Tirion
+
+> Implement the report from DESIGN.md using only exported facts. Add pending, blocked, inconclusive and missing-evidence states. Add the bounded nightly schedule and recovery drill from TEST-PLAN.md. Run a short real campaign and report all failures. Do not fabricate the six-hour record or label wireframe values as results.
+
+- [ ] Run a short preflight campaign end to end. Commit the tested revision. Reserve 10 PM to 5 AM for the first unattended run. Use the full runbook and keep the laptop awake.
+
+## Monday 21 December · Inspect evidence and extend coverage
+
+- [ ] Validate the first run and save sanitized evidence. Record what worked, broke or was missing in each sponsor tool while details are fresh.
+- [ ] Add the reservation adapter only if the invoice loop is stable. Run T14 and T15. Document what changes when onboarding a new job.
+- [ ] Rehearse the judge’s stop and restart from the README. Record the actual controller termination, restored state and final result.
+- [ ] Run another seven-hour shift overnight if the first failed or if changes affect the claims. Preserve earlier runs.
+
+## Tuesday 22 December · Freeze and record
+
+- [ ] Reproduce everything from a fresh clone, including offline replay. Resolve final findings with Tirion. Confirm the main gate after the final code push.
+- [ ] Capture the report, handoffs, interrupted worker, controller recovery, repair diff and verified results. Assemble the [video](SUBMISSION.md) from genuine recordings.
+- [ ] Reserve 10 PM to 5 AM as a recovery window for a replacement unattended run. Avoid changing the tested implementation afterward.
+
+## Wednesday 23 December · Submit
+
+- [ ] Follow [SUBMISSION.md](SUBMISSION.md). Verify all URLs while signed out, including evidence files. Check the final main revision after documentation commits.
+- [ ] Target 8 PM IST for submission. Complete the feedback form and save confirmation. The official deadline is 11:59 PM IST on 23 December.
