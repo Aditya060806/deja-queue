@@ -7,6 +7,14 @@ export interface Job {
   operationId: string;
   amount: number;
   attempt: number;
+  idempotencyKey?: string;
+}
+
+export type FaultType = 'none' | 'post_commit' | 'lost_reply' | 'pre_write';
+
+export interface RunOptions {
+  workerPath?: string;
+  fault?: FaultType;
 }
 
 export class DisposableQueue {
@@ -36,20 +44,40 @@ export class DisposableQueue {
 export async function runWorkerJob(
   job: Job,
   ledger: ReceiverLedger,
-  faulty: boolean,
-  onBarrier: () => void
+  faultyOrOptions?: boolean | RunOptions,
+  onBarrier: () => void = () => {}
 ): Promise<void> {
+  let workerPath = path.resolve('src/worker/child-worker.ts');
+  let fault: FaultType = 'none';
+
+  if (typeof faultyOrOptions === 'boolean') {
+    fault = faultyOrOptions ? 'post_commit' : 'none';
+  } else if (faultyOrOptions && typeof faultyOrOptions === 'object') {
+    if (faultyOrOptions.workerPath) {
+      workerPath = path.resolve(faultyOrOptions.workerPath);
+    }
+    if (faultyOrOptions.fault) {
+      fault = faultyOrOptions.fault;
+    } else {
+      fault = 'none';
+    }
+  } else {
+    fault = 'none';
+  }
+
   return new Promise((resolve, reject) => {
-    const workerScript = path.resolve('src/worker/child-worker.ts');
-    const child = child_process.fork(workerScript, [], {
+    const child = child_process.fork(workerPath, [], {
       execArgv: ['--import', 'tsx'],
       serialization: 'json'
     });
 
     let settled = false;
     let barrierObserved = false;
-    let killAttemptedAndReturnedTrue = false;
-    let ackSuccess = false;
+    let killed = false;
+    let exitReceived = false;
+    let exitCode: number | null = null;
+    let exitSignal: string | null = null;
+
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;
@@ -58,53 +86,106 @@ export async function runWorkerJob(
       }
     }, 5000);
 
+    const checkSettle = () => {
+      if (settled || !exitReceived) return;
+      settled = true;
+      clearTimeout(timeout);
+
+      if (fault === 'pre_write') {
+        if (barrierObserved && killed) {
+          reject(new Error('WORKER_CRASH_PRE_WRITE'));
+        } else {
+          reject(new Error(`Worker exited with code ${exitCode}` + (exitSignal ? ` signal ${exitSignal}` : '')));
+        }
+      } else if (fault === 'lost_reply') {
+        if (barrierObserved && killed) {
+          reject(new Error('WORKER_CRASH_LOST_REPLY'));
+        } else {
+          reject(new Error(`Worker exited with code ${exitCode}` + (exitSignal ? ` signal ${exitSignal}` : '')));
+        }
+      } else if (fault === 'post_commit') {
+        if (barrierObserved && killed) {
+          reject(new Error('WORKER_CRASH_POST_COMMIT'));
+        } else {
+          reject(new Error(`Worker exited with code ${exitCode}` + (exitSignal ? ` signal ${exitSignal}` : '')));
+        }
+      } else {
+        if (exitCode === 0) {
+          resolve();
+        } else {
+          reject(new Error(`Worker exited with code ${exitCode}`));
+        }
+      }
+    };
+
     child.on('message', (msg: any) => {
       if (!msg) return;
       if (msg.type === 'COMMIT_REQUEST') {
-        const success = ledger.commitInvoice(msg.invoiceId, msg.operationId, msg.amount);
-        if (!success) {
+        if (fault === 'pre_write') {
+          // Do not touch ledger, record barrier event trigger_pre_write, kill worker
+          barrierObserved = true;
+          onBarrier();
+          try {
+            ledger.recordBarrier('trigger_pre_write');
+          } catch {}
+          killed = child.kill('SIGTERM');
+          return;
+        }
+
+        const res = ledger.createInvoice({
+          invoiceId: msg.invoiceId,
+          operationId: msg.operationId,
+          amount: msg.amount,
+          idempotencyKey: msg.idempotencyKey
+        });
+        if (res.status === 'conflict') {
           if (!settled) {
             settled = true;
             clearTimeout(timeout);
             try { child.kill(); } catch {}
-            reject(new Error('LEDGER_COMMIT_FAILED'));
+            reject(new Error('RECEIVER_CONFLICT'));
           }
           return;
         }
-        child.send({ type: 'COMMIT_RESPONSE', success });
+
+        if (fault === 'lost_reply') {
+          barrierObserved = true;
+          onBarrier();
+          try {
+            ledger.recordBarrier('trigger_lost_reply');
+          } catch {}
+          killed = child.kill('SIGTERM');
+          return;
+        }
+
+        child.send({ type: 'COMMIT_RESPONSE', status: res.status, invoiceId: res.invoiceId });
       } else if (msg.type === 'BARRIER_REACHED') {
         barrierObserved = true;
         onBarrier();
-        if (faulty) {
-          // Parent confirms ledger first effect, kills ONLY that child at the deterministic barrier, awaits its exit
+        if (fault === 'post_commit') {
           try {
-            ledger.recordBarrier('confirmed_barrier_attempt_1');
+            ledger.recordBarrier('trigger_post_commit');
           } catch {}
-          killAttemptedAndReturnedTrue = child.kill('SIGTERM');
-        } else {
-          // Normal case: permit ack
+          killed = child.kill('SIGTERM');
+        } else if (fault === 'none') {
           child.send({ type: 'ACK_PERMISSION' });
+        } else {
+          if (!killed) {
+            killed = child.kill('SIGTERM');
+          }
         }
       } else if (msg.type === 'COMPLETED') {
-        ackSuccess = true;
-        if (!settled) {
-          settled = true;
-          clearTimeout(timeout);
-          resolve();
+        if (!settled && fault === 'none') {
+          // Will resolve on exit or completion
         }
       }
     });
 
-    child.on('exit', (code) => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timeout);
-        if (faulty && barrierObserved && killAttemptedAndReturnedTrue) {
-          reject(new Error('WORKER_CRASH_POST_COMMIT'));
-        } else {
-          reject(new Error(`Worker exited with code ${code}`));
-        }
-      }
+    child.on('exit', (code, signal) => {
+      exitReceived = true;
+      exitCode = code;
+      exitSignal = signal;
+      checkSettle();
     });
 
     // Send job to child

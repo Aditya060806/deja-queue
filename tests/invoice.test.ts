@@ -55,7 +55,7 @@ test('T03 post-commit termination/redelivery: two invoices observed after real p
   // First attempt: worker terminates at post-commit barrier
   let crashed = false;
   try {
-    await runWorkerJob(job1, ledger, true, () => {
+    await runWorkerJob(job1, ledger, { fault: 'post_commit' }, () => {
       ledger.recordBarrier('confirmed_barrier_attempt_1');
     });
   } catch (err: any) {
@@ -77,15 +77,82 @@ test('T03 post-commit termination/redelivery: two invoices observed after real p
   });
 
   const job2 = queue.dequeue()!;
-  await runWorkerJob(job2, ledger, false, () => {
+  await runWorkerJob(job2, ledger, { fault: 'none' }, () => {
     ledger.recordBarrier('confirmed_barrier_attempt_2');
   });
 
-  // Duplicates are produced due to lack of idempotency/uniqueness, so invoice count is 2!
-  assert.strictEqual(ledger.getInvoiceCount(), 2);
+  // T03 must not assert the final invoice count, because the final count is the business rule that the regression test checks.
+  // Keep the checks that the worker crashed, that exactly 1 invoice existed before redelivery, and that the redelivered job completed.
   const invoices = ledger.getInvoices();
   assert.strictEqual(invoices[0].operation_id, logicalOpId);
-  assert.strictEqual(invoices[1].operation_id, logicalOpId);
+
+  ledger.close();
+});
+
+test('T04 pre_write fault test', async () => {
+  const dbPath = '.private/test-t04.db';
+  if (fs.existsSync(dbPath)) fs.unlinkSync(dbPath);
+
+  const ledger = new ReceiverLedger(dbPath);
+  const queue = new DisposableQueue();
+
+  queue.enqueue({
+    id: 'job_pre_1',
+    operationId: 'op_pre',
+    amount: 5000,
+    attempt: 1,
+  });
+
+  let crashed = false;
+  try {
+    await runWorkerJob(queue.dequeue()!, ledger, { fault: 'pre_write' }, () => {});
+  } catch (err: any) {
+    if (err.message === 'WORKER_CRASH_PRE_WRITE') {
+      crashed = true;
+    }
+  }
+
+  assert.strictEqual(crashed, true);
+  assert.strictEqual(ledger.getInvoiceCount(), 0);
+
+  const requests = ledger.getRequests();
+  // check barrier log via db or query if needed, or query db directly or check requests
+  const barrierRows = (ledger as any).db.prepare('SELECT event FROM barrier_log').all() as Array<{ event: string }>;
+  const barrierEvents = barrierRows.map(r => r.event);
+  assert.ok(barrierEvents.includes('trigger_pre_write'));
+
+  ledger.close();
+});
+
+test('T05 lost_reply fault test', async () => {
+  const dbPath = '.private/test-t05.db';
+  if (fs.existsSync(dbPath)) fs.unlinkSync(dbPath);
+
+  const ledger = new ReceiverLedger(dbPath);
+  const queue = new DisposableQueue();
+
+  queue.enqueue({
+    id: 'job_lost_1',
+    operationId: 'op_lost',
+    amount: 5000,
+    attempt: 1,
+  });
+
+  let crashed = false;
+  try {
+    await runWorkerJob(queue.dequeue()!, ledger, { fault: 'lost_reply' }, () => {});
+  } catch (err: any) {
+    if (err.message === 'WORKER_CRASH_LOST_REPLY') {
+      crashed = true;
+    }
+  }
+
+  assert.strictEqual(crashed, true);
+  assert.strictEqual(ledger.getInvoiceCount(), 1);
+
+  const barrierRows = (ledger as any).db.prepare('SELECT event FROM barrier_log').all() as Array<{ event: string }>;
+  const barrierEvents = barrierRows.map(r => r.event);
+  assert.ok(barrierEvents.includes('trigger_lost_reply'));
 
   ledger.close();
 });
