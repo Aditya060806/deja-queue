@@ -172,8 +172,6 @@ export async function runScenario(
   let workerPathUsed = options.workerPath || process.env.DQ_WORKER_PATH || 'src/worker/child-worker.ts';
   workerPathUsed = path.relative(process.cwd(), path.resolve(workerPathUsed)).split(path.sep).join('/');
 
-  const barriersBefore = ledger.getBarriers().length;
-
   for (const delivery of def.deliveries) {
     let outcome: DeliveryObservation['outcome'] = 'completed';
     let errorMessage: string | undefined;
