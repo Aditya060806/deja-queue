@@ -39,8 +39,9 @@ Never imply the demo drill is the qualifying unattended run. Keep the uncut orig
 ## Feedback for the sponsors (from this build)
 
 **Tirion**
-- Worked: headless `--prompt` with `--result-file`, caller-chosen `--session-id`, `--resume` and `--max-model-requests` made it practical to supervise Tirion as a subagent. Deny rules in `tirion-settings.toml` refused every `git commit` Tirion attempted during development. `tirion permissions check` explained a denial exactly, down to the rule and its source.
+- Worked: headless `--prompt` with `--result-file`, caller-chosen `--session-id`, `--resume` and `--max-model-requests` made it practical to supervise Tirion as a subagent. Deny rules in `tirion-settings.toml` refused every `git commit` Tirion attempted during development, and on 19 December also a `git checkout` and a `git reset --hard HEAD` that would have discarded the supervisor's uncommitted acceptance tests. `tirion permissions check` explained a denial exactly, down to the rule and its source.
 - Friction: in a workspace whose path has non-ASCII characters (`D:\...\Déjà Queue`), Tirion resolved the path to a different spelling and treated every file as outside the workspace. Impact: the first live repair stopped after one model request under `fail-on-ask`; we moved candidate checkouts to an ASCII folder. Also, Local settings belong to the repository, so a deny rule meant for the main checkout also blocked edits in every linked worktree.
+- Friction: a session that reached `--max-model-requests` in the middle of a multi-file change stopped with the build broken (lost imports, duplicate exports); once it rewrote a 600-line file with `write_file` and dropped its comments. Inside the session's restricted-token sandbox, creating a directory junction failed with `EPERM`, so two of our tests failed there and passed outside it; the session called them pre-existing failures.
 - Missing: per-checkout settings for linked worktrees, and pacing for free-tier per-minute token limits (long sessions resend their context on every request and hit 250,000 input tokens per minute).
 
 **Omega**

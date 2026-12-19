@@ -74,7 +74,8 @@ Verdicts: `READY_FOR_REVIEW` (everything passed, including the quality gate; a h
 - Each batch is an Omega `AgentWorkflowRunner` run. Every checkpoint is written to disk atomically before the next superstep starts, as in Omega's crash-safe recipe.
 - Tool steps go through Omega's file tool journal, and every stage function returns what it saved, so a resumed step cannot repeat a finished effect. A Tirion call interrupted mid-flight is reconciled from its saved session and result files, or marked indeterminate and blocked rather than repeated.
 - One controller owns a run through Omega's `withFileLock`; a lock left by a controller that died is taken over and logged as `owner.reclaimed`.
-- Every step, wait, failure and resume is appended to `runs/<run>/events.jsonl` with ids, kinds and statuses only.
+- A shift resumes an interrupted batch in its next slot. A batch that fails on two resumes (a damaged checkpoint, for example) is abandoned with its last error, logged as `batch.abandoned`, and the shift moves on.
+- Every step, wait, failure and resume is appended to `runs/<run>/events.jsonl` with ids, kinds, statuses and short notes. A note that names a local path, such as an error message, is published with the path replaced.
 
 ## Run it yourself
 
@@ -83,7 +84,7 @@ Requirements: Node.js 24 (the receiver uses `node:sqlite`), git, and npm. Live r
 ```powershell
 npm ci
 npm run typecheck
-npm test                  # 90 unit tests; no network, no model
+npm test                  # 100 unit tests; no network, no model
 npm run test:integration  # campaign stages and the Omega workflow with a fake Tirion and a scripted crew (about 10 minutes)
 npm run reproduce         # the labelled faulty sample: prints "Reproduction invoice count: 2" and exits 1 on main
 npm run replay -- --run t03-live-20261219b --case T03-s1   # rebuilds the recorded before and after from runs/, no model

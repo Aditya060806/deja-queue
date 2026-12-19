@@ -80,6 +80,7 @@ npm run report -- --run RUN_ID
   - 19 Dec: T15 is a unit test. The report is checked for offline use, structure, narrow screens, keyboard use, names, contrast and leaked credentials, on a page with every state and on every saved report; each check is shown to catch its defect. A pass in a real browser with a keyboard at 360 px is still to do. T14 is not started.
 - [ ] Rehearse the judge’s stop and restart from the README. Record the actual controller termination, restored state and final result.
 - [ ] Run another seven-hour shift overnight if the first failed or if changes affect the claims. Preserve earlier runs.
+  - 19 Dec, during the first shift: the repairer agent misdiagnosed T07, Tirion followed its notes twice, and the verifier blocked both candidates. The brief now ranks the receiver contract and rules above the repairer's notes, the repairer reads the contract too, and experiment facts no longer repeat each delivery per run. A shift now abandons a batch after two failed resumes instead of resuming it all night, and error notes reach the public log with local paths replaced. A second shift would test the new brief on T07.
 
 ## Tuesday 22 December · Freeze and record
 
