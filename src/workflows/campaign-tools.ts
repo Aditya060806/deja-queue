@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
+import os from 'node:os';
+import url from 'node:url';
 import { buildScenario, runScenario, ScenarioId, ScenarioDefinition, ScenarioObservation } from '../experiments/scenarios.js';
 import { createCandidate, inspectCandidate, commitCandidate, candidateWorktreePath } from '../repair/candidate.js';
 import { checkChangedPaths } from '../repair/paths.js';
@@ -462,19 +464,126 @@ export async function runVerify(ctx: CampaignContext, req: { caseId: string; att
   return readSavedJson(verifyPath);
 }
 
+const PUBLIC_CASE_FILE = /^(case\.json|case\.sha256|experiment\.json|agent-notes\.json|receipt\.json|repair-task-a[12]\.md|(repair|verification|analysis|decision|publish)-a[12]\.json|candidate-a[12]\.diff)$/;
+const PRIVATE_KEYS = new Set(['receiptPath', 'worktreePath', 'candidateWorktree']);
+
+function writeTextAtomic(file: string, text: string): void {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+  fs.writeFileSync(tmp, text, 'utf8');
+  fs.renameSync(tmp, file);
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Every spelling a local folder can take inside a text or JSON file: native and forward slashes,
+// JSON-escaped backslashes and a percent-encoded file URL, matched in any letter case.
+function pathSpellings(folder: string): string[] {
+  const native = path.resolve(folder);
+  const forward = native.replace(/\\/g, '/');
+  const fileUrl = url.pathToFileURL(native).href;
+  return Array.from(new Set([native.replace(/\\/g, '\\\\'), native, forward, fileUrl, fileUrl.replace(/^file:\/\/\/?/, '')]))
+    .filter(s => s.length > 3)
+    .sort((a, b) => b.length - a.length);
+}
+
+export function publicSanitizer(repoRoot: string): (text: string) => string {
+  const candidatesRoot = process.env.DQ_CANDIDATE_ROOT || path.resolve(repoRoot, '.private', 'candidates');
+  const rules = [
+    { folder: candidatesRoot, label: '<candidates>' },
+    { folder: repoRoot, label: '<repo>' },
+    { folder: os.homedir(), label: '<home>' }
+  ].flatMap(({ folder, label }) => pathSpellings(folder).map(spelling => ({ pattern: new RegExp(escapeRegExp(spelling), 'gi'), label })));
+  return (text: string) => rules.reduce((out, rule) => out.replace(rule.pattern, rule.label), text);
+}
+
+function withoutPrivateKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutPrivateKeys);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).filter(([k]) => !PRIVATE_KEYS.has(k)).map(([k, v]) => [k, withoutPrivateKeys(v)]));
+  }
+  return value;
+}
+
+function readIfExists(file: string): any {
+  return fs.existsSync(file) ? readSavedJson(file) : null;
+}
+
+function verdictWithoutVerification(experiment: any, repair: any): { verdict: string; reasons: string[]; nextAction: string } {
+  if (repair) return { verdict: 'PENDING', reasons: [`repair status ${repair.status}`], nextAction: 'Verification has not run yet.' };
+  switch (experiment.status) {
+    case 'NO_FAILURE_OBSERVED':
+      return { verdict: 'NO_FAILURE_OBSERVED', reasons: [], nextAction: 'No action needed. Only this scenario and seed were tested.' };
+    case 'BLOCKED':
+      return { verdict: 'BLOCKED', reasons: [experiment.reason ?? 'the experiment was blocked'], nextAction: experiment.reason ?? 'Fix the environment and rerun the case.' };
+    case 'INCONCLUSIVE':
+      return { verdict: 'INCONCLUSIVE', reasons: experiment.failingChecks ?? [], nextAction: 'Rerun the case; its trigger or outcome could not be confirmed.' };
+    default:
+      return { verdict: 'PENDING', reasons: [], nextAction: 'Waiting for the repair stage.' };
+  }
+}
+
+// One receipt per run and case, rebuilt from the saved stage records, plus a sanitized public copy
+// of the evidence it cites. Calling it again replaces both.
 export function writeCaseReceipt(ctx: CampaignContext, caseId: string) {
   assertCaseId(caseId);
   const caseDir = caseDirFor(ctx, caseId);
+  const experiment = readSavedJson(path.join(caseDir, 'experiment.json'));
+  const attempts = [2, 1].find(n => fs.existsSync(path.join(caseDir, `repair-a${n}.json`))) ?? 0;
+  const repair = attempts ? readSavedJson(path.join(caseDir, `repair-a${attempts}.json`)) : null;
+  const verification = attempts ? readIfExists(path.join(caseDir, `verification-a${attempts}.json`)) : null;
+  const decision = attempts ? readIfExists(path.join(caseDir, `decision-a${attempts}.json`)) : null;
+  const outcome = decision ?? verification ?? verdictWithoutVerification(experiment, repair);
+  const ran = verification?.regression?.original && verification?.regression?.candidate;
+
+  const sanitize = publicSanitizer(ctx.repoRoot);
+  const pubCaseDir = path.join(ctx.publicDir, 'cases', caseId);
+  const evidence = fs.readdirSync(caseDir).filter(name => PUBLIC_CASE_FILE.test(name) && name !== 'receipt.json').sort();
+
   const receipt = {
-    caseId,
     runId: ctx.runId,
-    status: 'completed'
+    caseId,
+    scenario: experiment.scenario,
+    title: experiment.title ?? null,
+    seed: experiment.seed,
+    generatedAt: new Date().toISOString(),
+    experimentStatus: experiment.status,
+    originalRevision: experiment.originalRevision ?? ctx.baseRevision,
+    attempts,
+    verdict: outcome.verdict,
+    reasons: outcome.reasons ?? [],
+    nextAction: outcome.nextAction,
+    humanApprovalRequired: true,
+    latest: repair ? {
+      attempt: attempts,
+      repairStatus: repair.status,
+      tirionStatus: repair.tirion?.status ?? null,
+      tirionSessionId: repair.tirion?.tirionSessionId ?? null,
+      changedPaths: repair.changedPaths ?? [],
+      diffSha256: repair.diffSha256 ?? null,
+      candidateRevision: repair.candidateRevision ?? null
+    } : null,
+    comparison: ran ? {
+      caseInvoiceCount: { original: verification.regression.original.invoices.length, candidate: verification.regression.candidate.invoices.length },
+      controls: REQUIRED_CONTROL_IDS.map((id, i) => ({
+        id,
+        original: verification.originalControls?.[i]?.verdict ?? null,
+        candidate: verification.controls?.[i]?.verdict ?? null
+      }))
+    } : null,
+    analysis: decision?.analysis ?? verification?.facts?.analysis ?? { status: 'missing' },
+    agentNotes: readIfExists(path.join(caseDir, 'agent-notes.json')),
+    evidence: [...evidence, 'receipt.json']
   };
   const receiptPath = path.join(caseDir, 'receipt.json');
-  fs.writeFileSync(receiptPath, JSON.stringify(receipt, null, 2));
+  writeJsonAtomic(receiptPath, receipt);
 
-  const pubCaseDir = path.join(ctx.publicDir, 'cases', caseId);
-  fs.mkdirSync(pubCaseDir, { recursive: true });
-  fs.copyFileSync(receiptPath, path.join(pubCaseDir, 'receipt.json'));
-  return receipt;
+  for (const name of [...evidence, 'receipt.json']) {
+    const raw = fs.readFileSync(path.join(caseDir, name), 'utf8');
+    const text = name.endsWith('.json') ? JSON.stringify(withoutPrivateKeys(JSON.parse(raw)), null, 2) : raw;
+    writeTextAtomic(path.join(pubCaseDir, name), sanitize(text));
+  }
+  return readSavedJson(receiptPath);
 }
