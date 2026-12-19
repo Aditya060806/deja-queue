@@ -110,6 +110,48 @@ export function parseScenarioSelection(raw: unknown): ScenarioId {
   return scenario;
 }
 
+// The facts the repairer and Tirion read about an experiment, from its observations only. A case
+// runs twice: a delivery both runs observed alike is one fact, and runs that disagree are named.
+export function experimentFacts(def: ScenarioDefinition, observations: ScenarioObservation[]): string[] {
+  const facts: string[] = [];
+  const distinctOpIds = Array.from(new Set(def.deliveries.map(d => d.operationId)));
+  for (const opId of distinctOpIds) {
+    const opDeliveries = def.deliveries.filter(d => d.operationId === opId);
+    const amounts = opDeliveries.map(d => d.amount).join(', ');
+    facts.push(`Operation ${opId} had ${opDeliveries.length} delivery(ies) with amounts ${amounts}.`);
+  }
+  const describe = (dlv: ScenarioObservation['deliveries'][number]) =>
+    `delivery ${dlv.deliveryId} (operation ${dlv.operationId}, attempt ${dlv.attempt}, fault ${dlv.fault}) ended with outcome ${dlv.outcome} and invoiceCountAfter ${dlv.invoiceCountAfter}`;
+  const sentence = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+  const deliveries = Math.max(0, ...observations.map(obs => obs.deliveries.length));
+  for (let i = 0; i < deliveries; i++) {
+    const seen = observations.map(obs => (obs.deliveries[i] ? describe(obs.deliveries[i]) : null));
+    const first = seen[0];
+    if (observations.length === 1) {
+      if (first !== null) facts.push(`${sentence(first)}.`);
+    } else if (first !== null && seen.every(text => text === first)) {
+      facts.push(`${sentence(first)} in ${observations.length === 2 ? 'both' : `all ${observations.length}`} runs.`);
+    } else {
+      seen.forEach((text, run) => { if (text !== null) facts.push(`Run ${run + 1}: ${text}.`); });
+    }
+  }
+  for (const opId of distinctOpIds) {
+    const count = observations[observations.length - 1].invoices.filter(inv => inv.operationId === opId).length;
+    facts.push(`For operation ${opId}, the ledger ended with ${count} invoice(s).`);
+  }
+
+  const faultDeliveries = def.deliveries.filter(d => d.fault !== 'none');
+  if (faultDeliveries.length > 0) {
+    for (const dlv of faultDeliveries) {
+      const k = observations.filter(obs => obs.deliveries.find(d => d.deliveryId === dlv.deliveryId && d.triggerConfirmed)).length;
+      facts.push(`Trigger ${dlv.fault} for delivery ${dlv.deliveryId} was confirmed in ${k} of ${observations.length} runs.`);
+    }
+  } else {
+    facts.push(`No fault was injected in this case.`);
+  }
+  return facts;
+}
+
 export async function runExperiment(ctx: CampaignContext, scenarioId: ScenarioId, seed: number) {
   if (!INVESTIGABLE_SCENARIOS.includes(scenarioId)) throw new Error(`Invalid scenario: ${scenarioId}`);
   if (!Number.isSafeInteger(seed) || seed <= 0) throw new Error(`Invalid seed: ${seed}`);
@@ -158,32 +200,7 @@ export async function runExperiment(ctx: CampaignContext, scenarioId: ScenarioId
     observations.push(run2);
   }
 
-  const facts: string[] = [];
-  const distinctOpIds = Array.from(new Set(def.deliveries.map(d => d.operationId)));
-  for (const opId of distinctOpIds) {
-    const opDeliveries = def.deliveries.filter(d => d.operationId === opId);
-    const amounts = opDeliveries.map(d => d.amount).join(', ');
-    facts.push(`Operation ${opId} had ${opDeliveries.length} delivery(ies) with amounts ${amounts}.`);
-  }
-  for (const obs of observations) {
-    for (const dlv of obs.deliveries) {
-      facts.push(`Delivery ${dlv.deliveryId} (operation ${dlv.operationId}, attempt ${dlv.attempt}, fault ${dlv.fault}) ended with outcome ${dlv.outcome} and invoiceCountAfter ${dlv.invoiceCountAfter}.`);
-    }
-  }
-  for (const opId of distinctOpIds) {
-    const count = observations[observations.length - 1].invoices.filter(inv => inv.operationId === opId).length;
-    facts.push(`For operation ${opId}, the ledger ended with ${count} invoice(s).`);
-  }
-
-  const faultDeliveries = def.deliveries.filter(d => d.fault !== 'none');
-  if (faultDeliveries.length > 0) {
-    for (const dlv of faultDeliveries) {
-        const k = observations.filter(obs => obs.deliveries.find(d => d.deliveryId === dlv.deliveryId && d.triggerConfirmed)).length;
-        facts.push(`Trigger ${dlv.fault} for delivery ${dlv.deliveryId} was confirmed in ${k} of ${observations.length} runs.`);
-    }
-  } else {
-    facts.push(`No fault was injected in this case.`);
-  }
+  const facts = experimentFacts(def, observations);
 
   const res = {
     caseId,

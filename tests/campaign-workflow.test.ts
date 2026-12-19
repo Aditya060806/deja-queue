@@ -4,6 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { createCampaignContext, INVESTIGABLE_SCENARIOS } from '../src/workflows/campaign-tools.js';
 import { buildCampaign, campaignInput, mergeAgentNotes, SCENARIO_NOTES } from '../src/workflows/campaign.js';
+import { RECEIVER_CONTRACT } from '../src/repair/repair-task.js';
 
 describe('Campaign Workflow', () => {
   const repoRoot = process.cwd();
@@ -45,6 +46,13 @@ describe('Campaign Workflow', () => {
     assert.deepStrictEqual(['investigate', 'plan_repair', 'explain'].map(id => kinds[id]), ['agent', 'agent', 'agent']);
   });
 
+  // Supervisor-written: the repairer diagnosed T07 without seeing the receiver contract.
+  it('the repairer reads the receiver contract with the facts', () => {
+    const graph = buildCampaign(ctx).workflow.workflow;
+    const plan = JSON.stringify(graph.nodes.find((n: any) => n.id === 'plan_repair'));
+    assert.ok(plan.includes('Receiver contract:'), plan);
+    assert.ok(plan.includes(JSON.stringify(RECEIVER_CONTRACT).slice(1, -1)), 'the same contract Tirion reads');
+  });
   it('agents have no tools and tools are idempotent', () => {
     const { agents, tools } = buildCampaign(ctx);
     for (const agent of agents) {

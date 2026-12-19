@@ -3,7 +3,25 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildTirionArgs, runTirionRepair } from '../src/repair/tirion-worker.js';
-import { composeRepairTask } from '../src/repair/repair-task.js';
+import { composeRepairTask, RECEIVER_CONTRACT, REPAIR_RULES } from '../src/repair/repair-task.js';
+
+// Supervisor-written: on 19 Dec the repairer misread T07 and told Tirion to make the invoice id unique
+// per attempt, against the receiver contract and the rules in the same brief, and Tirion followed
+// the notes. The brief now reads as plain sentences and ranks the contract and rules above the notes.
+test('the repair brief reads plainly and ranks the contract and rules above the repairer notes', () => {
+  const text = composeRepairTask({ caseId: 'T07-s1', title: 'T07 key reuse', seed: 1, facts: ['fact'], failingChecks: ['check'], repairerNotes: 'make the invoice id unique per attempt' });
+  assert.ok(text.startsWith('Edit only: src/worker/child-worker.ts\nDo not run commands, create files, or edit tests, the receiver or the harness.\n'));
+  assert.ok(!text.includes('character files'));
+  assert.match(RECEIVER_CONTRACT, /idempotencyKey/);
+  assert.match(RECEIVER_CONTRACT, /conflict/);
+  assert.match(REPAIR_RULES, /job\.id/);
+  for (const sentence of [RECEIVER_CONTRACT, REPAIR_RULES]) assert.match(sentence, /^[A-Z].*\.$/s, 'a plain sentence, capitalised and ending in a full stop');
+  const contract = text.indexOf(`Receiver contract: ${RECEIVER_CONTRACT}`);
+  const rules = text.indexOf(`Rules: ${REPAIR_RULES}`);
+  const precedence = text.indexOf('If the repairer notes disagree with the receiver contract or the rules, follow the contract and the rules.');
+  const notes = text.indexOf('Repairer notes:\nmake the invoice id unique per attempt');
+  assert.ok(contract > 0 && rules > contract && precedence > rules && notes > precedence, JSON.stringify({ contract, rules, precedence, notes }));
+});
 
 test('buildTirionArgs includes required flags', () => {
   const args = buildTirionArgs({ requestId: 'req-123', worktreePath: '/some/path' }, '/some/result.json');

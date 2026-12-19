@@ -22,6 +22,7 @@ import {
 } from './campaign-tools.js';
 import { runAnalysis, AnalysisDeps } from './analysis.js';
 import { AGENT_RETRY, agentModel, buildAgents } from './agents.js';
+import { RECEIVER_CONTRACT } from '../repair/repair-task.js';
 import { mergeAgentNotes } from './campaign-tools.js';
 
 export { mergeAgentNotes };
@@ -299,7 +300,7 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
       }),
       agentStep('plan_repair', repairer, {
         retry: AGENT_RETRY,
-        input: 'Case: {{nodes.experiment.content.caseId}} - {{nodes.experiment.content.title}}\nFacts:\n{{nodes.experiment.content.factsText}}\nFailing Checks:\n{{nodes.experiment.content.failingText}}\nWorker Source:\n{{input.workerSource}}'
+        input: `Case: {{nodes.experiment.content.caseId}} - {{nodes.experiment.content.title}}\nReceiver contract: ${RECEIVER_CONTRACT}\nFacts:\n{{nodes.experiment.content.factsText}}\nFailing Checks:\n{{nodes.experiment.content.failingText}}\nWorker Source:\n{{input.workerSource}}`
       }),
       toolStep('repair', request_tirion_repair, {
         arguments: {
