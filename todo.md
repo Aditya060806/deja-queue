@@ -77,6 +77,7 @@ npm run report -- --run RUN_ID
 
 - [ ] Validate the first run and save sanitized evidence. Record what worked, broke or was missing in each sponsor tool while details are fresh.
 - [ ] Add the reservation adapter only if the invoice loop is stable. Run T14 and T15. Document what changes when onboarding a new job.
+  - 19 Dec: T15 is a unit test. The report is checked for offline use, structure, narrow screens, keyboard use, names, contrast and leaked credentials, on a page with every state and on every saved report; each check is shown to catch its defect. A pass in a real browser with a keyboard at 360 px is still to do. T14 is not started.
 - [ ] Rehearse the judge’s stop and restart from the README. Record the actual controller termination, restored state and final result.
 - [ ] Run another seven-hour shift overnight if the first failed or if changes affect the claims. Preserve earlier runs.
 
@@ -84,6 +85,7 @@ npm run report -- --run RUN_ID
 
 - [ ] Reproduce everything from a fresh clone, including offline replay. Resolve final findings with Tirion. Confirm the main gate after the final code push.
   - 19 Dec: the fresh-clone check and offline replay pass (see Sunday). Waiting for the SonarQube Cloud project to be imported before the gate can be read.
+  - 19 Dec: GitHub Actions now repeats the clean-checkout check on every push: typecheck, 90 unit tests and the labelled reproduction on Windows and Ubuntu, and the integration tests on Windows. The first runs passed (17 of 17 integration tests).
 - [ ] Capture the report, handoffs, interrupted worker, controller recovery, repair diff and verified results. Assemble the [video](SUBMISSION.md) from genuine recordings.
 - [ ] Reserve 10 PM to 5 AM as a recovery window for a replacement unattended run. Avoid changing the tested implementation afterward.
 

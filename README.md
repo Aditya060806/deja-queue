@@ -1,5 +1,7 @@
 # Déjà Queue
 
+[![ci](https://github.com/Aditya060806/deja-queue/actions/workflows/ci.yml/badge.svg)](https://github.com/Aditya060806/deja-queue/actions/workflows/ci.yml)
+
 **One order. Two invoices. What happened between them?**
 
 Déjà Queue is a night-shift crew for one boring, dangerous chore: finding background jobs that repeat a side effect after a crash and a retry. Omega agents run controlled crash experiments against a worker, hand each reproduced failure to Tirion for a narrow repair in an isolated checkout, and accept the repair only after an independent verifier replays the frozen evidence. Nothing is merged. A person reads the morning receipt and decides.
@@ -21,7 +23,7 @@ A retry is safe only when the receiver can recognise a repeat of the same logica
 | Pull-the-plug drill, 19 Dec | The controller's process tree was killed as verification started. `npm run resume` took over the dead controller's lock and finished the batch. No completed step ran again and Tirion was not asked twice. | [runs/drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
 | Rehearsal shift, 19 Dec | A 30-minute shift: T02 reproduced and repaired, T05 showed no failure, three rechecks of the T02 repair with new seeds held. 5 of 5 slots succeeded. | [runs/preflight-shift-20261219](runs/preflight-shift-20261219/NOTE.md) |
 
-Every repaired candidate waits in `AWAITING_ANALYSIS`: the SonarQube Cloud project for this repository is not connected yet, and a candidate is never called ready for review without a passing analysis of its exact revision. The first seven-hour unattended shift (`night-20261219`) started on 19 December at 11:46 UTC; its log and report are published only after it ends.
+Every repaired candidate waits in `AWAITING_ANALYSIS`: the SonarQube Cloud project for this repository is not connected yet, and a candidate is never called ready for review without a passing analysis of its exact revision. The first seven-hour unattended shift (`night-20261219`) started on 19 December at 11:46 UTC; its log and report are published only after it ends. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
 
 ## How it works
 
@@ -81,11 +83,13 @@ Requirements: Node.js 24 (the receiver uses `node:sqlite`), git, and npm. Live r
 ```powershell
 npm ci
 npm run typecheck
-npm test                  # 82 unit tests; no network, no model
+npm test                  # 90 unit tests; no network, no model
 npm run test:integration  # campaign stages and the Omega workflow with a fake Tirion and a scripted crew (about 10 minutes)
 npm run reproduce         # the labelled faulty sample: prints "Reproduction invoice count: 2" and exits 1 on main
 npm run replay -- --run t03-live-20261219b --case T03-s1   # rebuilds the recorded before and after from runs/, no model
 ```
+
+GitHub Actions runs the typecheck, the unit tests and the labelled reproduction on Windows and Ubuntu for every push and pull request, and the integration tests on Windows for every push ([ci.yml](.github/workflows/ci.yml)). The unit tests include T15: the morning report is checked for offline use, keyboard use, narrow screens, contrast and leaked credentials, and every file under `runs/` is checked for credentials, local paths and changed hashes.
 
 A live campaign:
 
@@ -165,7 +169,7 @@ All model use so far ran on the Google AI free tier: $0. The first verified repa
 
 - **Tirion** (Sonar) is the primary builder. Headless Tirion sessions on free Gemini models (mostly Gemini 3.1 Flash Lite, once Gemini 3 Flash) wrote the worker harness, scenarios, receiver contract, verdict rules, candidate handling, Tirion worker, campaign stages, SonarQube client, Omega workflow, runner, CLI and shift scheduling. At runtime, Tirion is also the repair agent the crew calls.
 - **Omega** (Future AGI) runs the agents, workflows, checkpoints, tool journal and controller lock.
-- **Claude, through Kiro**, supervised the Tirion sessions: it wrote each task prompt, reviewed every change and wrote the acceptance tests, test fixtures and documentation. Where review found defects it made integration corrections and, for some modules, rewrote Tirion's draft; the commit messages say which (notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock and the shift loop).
+- **Claude, through Kiro**, supervised the Tirion sessions: it wrote each task prompt, reviewed every change and wrote the acceptance tests, test fixtures, CI workflow and documentation. Where review found defects it made integration corrections and, for some modules, rewrote Tirion's draft; the commit messages say which (notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock and the shift loop).
 - **OpenAI Codex** helped with planning, dependency setup and early documentation. Kiro Crew helped with the initial Git and tool setup.
 
 Do not put keys in the repository; `.env.example` lists the variable names only. Public evidence under `runs/` is sanitized: no keys, worktree paths or personal folders.
