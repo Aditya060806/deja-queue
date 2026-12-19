@@ -36,6 +36,7 @@ omega setup
 - [ ] Add the Tirion worker, allowed-path diff check, two-attempt limit, candidate revision tracking and matching SonarQube analysis. Save a real issue and its resolution when one occurs.
 - [ ] Run the failing case and controls against original and candidate. Confirm the verifier blocks a patch that suppresses all retries.
   - 18 Dec, 23:55 IST: the integration test now removes only its own worktrees and folders. Probe worktrees and a saved-evidence folder survived a full run. The test also holds the verifier's acceptance checks: one of twelve passes until the real `runVerify` lands. Fake Tirion modes cover a correct fix, retry suppression, skipped work, a protected-test edit, a failed run and a no-op. Tirion is paused on the Gemini free-tier daily limit until 13:30 IST, 19 Dec.
+  - 19 Dec, 13:30 IST: the deterministic verifier is complete (commits 0e2f301 to 9aa761c, pushed). All 11 campaign stage subtests pass with fake Tirion candidates, and 33 unit tests pass. The verifier blocks the retry-suppressing candidate (T05 control fails), the work-skipping candidate (T01 fails, suite exits 1), a protected-test edit, a failed Tirion run and a changed case definition, and offers one revision after a duplicate-only change. `npm run reproduce` still fails on main with 2 invoices. Still open: Omega workflow wiring, a real Tirion repair and SonarQube analysis.
 
 ### Second prompt for Tirion
 
