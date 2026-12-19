@@ -13,7 +13,7 @@ import {
   JsonValue,
   ModelProvider
 } from '@future-agi/omega-core';
-import { CampaignContext, readIfExists, readSavedJson, writeJsonAtomic } from './campaign-tools.js';
+import { CampaignContext, publicSanitizer, readIfExists, readSavedJson, writeJsonAtomic } from './campaign-tools.js';
 import { buildCampaign, CampaignDeps } from './campaign.js';
 import { buildRecheck } from './recheck.js';
 
@@ -57,8 +57,10 @@ function lastSeq(file: string): number {
   return 0;
 }
 
-// One chronological record per run: the private copy for the controller and an identical public
-// copy for reviewers. Only ids, kinds and statuses are written, never prompts, output or paths.
+// One chronological record per run: the private copy for the controller and a public copy for
+// reviewers with the same events. Only ids, kinds, statuses and short notes are written, never
+// prompts or output; a note that names a local path (an error message, say) reaches the public
+// copy with the path replaced.
 export function appendEvent(ctx: CampaignContext, event: CampaignEvent): void {
   const privateLog = path.join(ctx.runDir, 'events.jsonl');
   const publicLog = path.join(ctx.publicDir, 'events.jsonl');
@@ -67,10 +69,13 @@ export function appendEvent(ctx: CampaignContext, event: CampaignEvent): void {
     if (event[key] !== undefined) entry[key] = event[key] as string;
   }
   if (event.note !== undefined) entry.note = event.note.slice(0, 300);
-  const line = `${JSON.stringify(entry)}\n`;
-  for (const file of [privateLog, publicLog]) {
+  const publicEntry = { ...entry };
+  // Built for each note: the sanitizer reads DQ_CANDIDATE_ROOT, which a long-lived process may change.
+  if (event.note !== undefined) publicEntry.note = publicSanitizer(ctx.repoRoot)(event.note.slice(0, 300));
+
+  for (const [file, data] of [[privateLog, entry], [publicLog, publicEntry]] as const) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.appendFileSync(file, line, 'utf8');
+    fs.appendFileSync(file, `${JSON.stringify(data)}\n`, 'utf8');
   }
 }
 
@@ -129,9 +134,19 @@ export function nextBatchId(ctx: CampaignContext): string {
 export function unfinishedBatch(ctx: CampaignContext): string | null {
   const open = batchIds(ctx).filter(id => {
     const dir = batchDir(ctx, id);
-    return fs.existsSync(path.join(dir, 'input.json')) && !fs.existsSync(path.join(dir, 'result.json'));
+    return fs.existsSync(path.join(dir, 'input.json')) && !fs.existsSync(path.join(dir, 'result.json')) && !isAbandoned(ctx, id);
   });
   return open.at(-1) ?? null;
+}
+
+export function abandonBatch(ctx: CampaignContext, batchId: string, reason: string): void {
+  const dir = batchDir(ctx, batchId);
+  writeJsonAtomic(path.join(dir, 'abandoned.json'), { batchId, abandonedAt: new Date().toISOString(), reason });
+  appendEvent(ctx, { kind: 'batch.abandoned', batchId, note: reason });
+}
+
+export function isAbandoned(ctx: CampaignContext, batchId: string): boolean {
+  return fs.existsSync(path.join(batchDir(ctx, batchId), 'abandoned.json'));
 }
 
 function resultFromOutput(batchId: string, kind: BatchKind, status: string, output: unknown, input: JsonValue): BatchResult {
@@ -187,6 +202,7 @@ export async function runBatch(ctx: CampaignContext, opts: { batchId: string; in
     appendEvent(ctx, { kind: 'batch.started', batchId, note: `tool journal ${toolJournalSource(runner)}` });
     run = await runner.run(workflow.workflow, { input });
   } else {
+    if (isAbandoned(ctx, batchId)) throw new Error(`Batch ${batchId} was abandoned`);
     input = legacy ? saved : saved.input;
     const savedCheckpoint = readIfExists(checkpointPath);
     if (!savedCheckpoint) {

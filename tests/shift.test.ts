@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { CampaignContext, INVESTIGABLE_SCENARIOS } from '../src/workflows/campaign-tools.js';
-import { createShiftPlan, nextWork, runShift, readShiftPlan } from '../src/workflows/shift.js';
+import { createShiftPlan, nextWork, runShift, readShiftPlan, ShiftPlan } from '../src/workflows/shift.js';
+import { unfinishedBatch } from '../src/workflows/campaign-runner.js';
+import { scriptedCrew } from './fixtures/scripted-crew.js';
 
 // Supervisor-written tests of the shift schedule on hand-made run folders: no model, no git checkout.
 
@@ -120,6 +122,86 @@ test('an idle shift waits slot by slot until its planned end and logs every wait
     assert.strictEqual(kinds.at(-1), 'shift.finished');
     assert.strictEqual(readShiftPlan(ctx)!.status, 'finished');
     await assert.rejects(runShift(ctx, {}, clock), /already finished/);
+  } finally {
+    if (saved !== undefined) process.env.DQ_SONAR_PROJECT_KEY = saved;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// An unfinished investigate batch whose saved checkpoint is damaged, so that every resume throws.
+function damagedBatch(ctx: CampaignContext, batchId: string): string {
+  const dir = path.join(ctx.runDir, 'batches', batchId);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'input.json'), JSON.stringify({ kind: 'investigate', input: { runId: ctx.runId, seed: 1, scenarios: [...INVESTIGABLE_SCENARIOS] } }));
+  fs.writeFileSync(path.join(dir, 'checkpoint.json'), '{ "workflowRunId": "damaged');
+  return dir;
+}
+
+test('a batch that fails on every resume is abandoned after its second failed resume, and the shift moves on', async () => {
+  const { ctx, root } = makeCtx();
+  const saved = process.env.DQ_SONAR_PROJECT_KEY;
+  delete process.env.DQ_SONAR_PROJECT_KEY;
+  try {
+    const start = Date.parse('2026-12-19T16:30:00Z');
+    const plan = createShiftPlan(ctx, { hours: 1, slotMinutes: 10 }, start);
+    // The controller stopped during the slot that started b01; that slot is not a failed resume.
+    plan.slots.push({ index: 1, kind: 'investigate', batchId: 'b01', status: 'running', startedAt: '2026-12-19T16:30:00Z' });
+    fs.writeFileSync(path.join(ctx.runDir, 'shift.json'), JSON.stringify(plan));
+    allExperiments(ctx);
+    const dir = damagedBatch(ctx, 'b01');
+    const before = ['input.json', 'checkpoint.json'].map(name => fs.readFileSync(path.join(dir, name), 'utf8'));
+    const crew = scriptedCrew('T03');
+    const { clock } = fakeClock(start + 60_000);
+
+    const finished = await runShift(ctx, { provider: crew.provider }, clock);
+
+    const resumes = finished.slots.filter(s => s.kind === 'resume');
+    assert.strictEqual(resumes.length, 2, 'resumed exactly twice');
+    for (const slot of resumes) {
+      assert.strictEqual(slot.batchId, 'b01');
+      assert.strictEqual(slot.status, 'failed');
+      assert.match(slot.note!, /Damaged saved file/);
+    }
+    assert.strictEqual(finished.slots.length, 3, 'nothing else ran: every scenario already had an experiment');
+    assert.strictEqual(finished.status, 'finished');
+
+    const abandoned = events(ctx).filter(e => e.kind === 'batch.abandoned');
+    assert.strictEqual(abandoned.length, 1);
+    assert.strictEqual(abandoned[0].batchId, 'b01');
+    assert.match(abandoned[0].note, /Damaged saved file/);
+    const marker = JSON.parse(fs.readFileSync(path.join(dir, 'abandoned.json'), 'utf8'));
+    assert.strictEqual(marker.batchId, 'b01');
+    assert.match(marker.reason, /Damaged saved file/);
+    assert.strictEqual(unfinishedBatch(ctx), null, 'an abandoned batch is no longer unfinished');
+    assert.deepStrictEqual(['input.json', 'checkpoint.json'].map(name => fs.readFileSync(path.join(dir, name), 'utf8')), before, 'the batch files are kept as they were');
+    assert.deepStrictEqual(crew.calls, [], 'no agent was called for the damaged batch');
+  } finally {
+    if (saved !== undefined) process.env.DQ_SONAR_PROJECT_KEY = saved;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("failed resumes of one batch never count against another batch", async () => {
+  const { ctx, root } = makeCtx();
+  const saved = process.env.DQ_SONAR_PROJECT_KEY;
+  delete process.env.DQ_SONAR_PROJECT_KEY;
+  try {
+    const start = Date.parse('2026-12-19T16:30:00Z');
+    const plan: ShiftPlan = createShiftPlan(ctx, { hours: 0.5, slotMinutes: 10 }, start);
+    plan.slots.push(
+      { index: 1, kind: 'resume', batchId: 'b01', status: 'failed', note: 'Damaged saved file: b01', startedAt: '2026-12-19T16:30:00Z' },
+      { index: 2, kind: 'resume', batchId: 'b01', status: 'failed', note: 'Damaged saved file: b01', startedAt: '2026-12-19T16:40:00Z' }
+    );
+    fs.writeFileSync(path.join(ctx.runDir, 'shift.json'), JSON.stringify(plan));
+    allExperiments(ctx);
+    damagedBatch(ctx, 'b02');
+    const { clock } = fakeClock(start + 60_000);
+
+    const finished = await runShift(ctx, { provider: scriptedCrew('T03').provider }, clock);
+
+    const b02 = finished.slots.filter(s => s.batchId === 'b02');
+    assert.strictEqual(b02.length, 2, 'b02 gets its own two resumes');
+    assert.deepStrictEqual(events(ctx).filter(e => e.kind === 'batch.abandoned').map(e => e.batchId), ['b02']);
   } finally {
     if (saved !== undefined) process.env.DQ_SONAR_PROJECT_KEY = saved;
     fs.rmSync(root, { recursive: true, force: true });

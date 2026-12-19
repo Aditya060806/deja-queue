@@ -108,6 +108,25 @@ export function exportRunEvidence(ctx: CampaignContext): void {
       exportJson(path.join(caseDir, name), path.join(ctx.publicDir, 'cases', caseId, name));
     }
   }
+
+  // The public log is rebuilt from the private one, so a note written by an older controller
+  // without path replacement is published with its paths replaced too.
+  const eventsFile = path.join(ctx.runDir, 'events.jsonl');
+  if (fs.existsSync(eventsFile)) {
+    const publicEvents: string[] = [];
+    for (const line of fs.readFileSync(eventsFile, 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        const entry = JSON.parse(line);
+        if (typeof entry.note === 'string') entry.note = sanitize(entry.note);
+        publicEvents.push(`${JSON.stringify(entry)}\n`);
+      } catch {
+        // A torn last line from a killed process is skipped, as the controller does.
+      }
+    }
+    writeTextAtomic(path.join(ctx.publicDir, 'events.jsonl'), publicEvents.join(''));
+  }
+
   const plan = path.join(ctx.runDir, 'shift.json');
   if (fs.existsSync(plan)) exportJson(plan, path.join(ctx.publicDir, 'shift.json'));
 }

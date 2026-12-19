@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { CampaignContext, INVESTIGABLE_SCENARIOS, readIfExists, readSavedJson, writeJsonAtomic } from './campaign-tools.js';
-import { appendEvent, nextBatchId, runBatch, unfinishedBatch, CampaignRunDeps } from './campaign-runner.js';
+import { appendEvent, abandonBatch, nextBatchId, runBatch, unfinishedBatch, CampaignRunDeps } from './campaign-runner.js';
 import { runAnalysis } from './analysis.js';
 import { campaignInput } from './campaign.js';
 import { agentModel } from './agents.js';
@@ -54,6 +54,7 @@ export interface ShiftClock {
 const realClock: ShiftClock = { now: () => Date.now(), sleep: ms => new Promise(resolve => setTimeout(resolve, ms)) };
 const ANALYSIS_REFRESH_MS = 30 * 60 * 1000;
 const MAX_FAILED_INVESTIGATIONS = 3;
+const MAX_FAILED_RESUMES = 2;
 
 function shiftPath(ctx: CampaignContext): string {
   return path.join(ctx.runDir, 'shift.json');
@@ -222,7 +223,17 @@ export async function runShift(ctx: CampaignContext, deps: CampaignRunDeps = {},
       stopped = true;
       break;
     }
-    const open = unfinishedBatch(ctx);
+    let open = unfinishedBatch(ctx);
+    while (open !== null) {
+      const planSlots = [...plan.slots].reverse();
+      const failedResumes = planSlots.filter(s => s.kind === 'resume' && s.batchId === open && s.status === 'failed');
+      if (failedResumes.length >= MAX_FAILED_RESUMES) {
+        abandonBatch(ctx, open, `resumed ${failedResumes.length} times without finishing; last error: ${failedResumes[0].note ?? 'unknown'}`);
+        open = unfinishedBatch(ctx);
+      } else {
+        break;
+      }
+    }
     const work: Work = open ? { kind: 'resume', batchId: open } : nextWork(ctx, plan, clock.now());
     if (work.kind !== 'idle') await runSlot(ctx, plan, work, deps, clock);
     if (clock.now() >= Date.parse(plan.endsAt)) break;
