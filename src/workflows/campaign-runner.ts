@@ -15,6 +15,9 @@ import {
 } from '@future-agi/omega-core';
 import { CampaignContext, readIfExists, readSavedJson, writeJsonAtomic } from './campaign-tools.js';
 import { buildCampaign, CampaignDeps } from './campaign.js';
+import { buildRecheck } from './recheck.js';
+
+export type BatchKind = 'investigate' | 'recheck';
 
 export interface CampaignRunDeps extends CampaignDeps {
   provider?: ModelProvider;
@@ -31,6 +34,7 @@ export interface CampaignEvent {
 
 export interface BatchResult {
   batchId: string;
+  kind: BatchKind;
   status: string;
   caseId: string | null;
   verdict: string | null;
@@ -130,14 +134,15 @@ export function unfinishedBatch(ctx: CampaignContext): string | null {
   return open.at(-1) ?? null;
 }
 
-function resultFromOutput(batchId: string, status: string, output: unknown, input: JsonValue): BatchResult {
+function resultFromOutput(batchId: string, kind: BatchKind, status: string, output: unknown, input: JsonValue): BatchResult {
   const out = (output && typeof output === 'object' ? output : {}) as Record<string, unknown>;
   const fromInput = (input && typeof input === 'object' && !Array.isArray(input) ? input : {}) as Record<string, unknown>;
   return {
     batchId,
+    kind,
     status,
     caseId: typeof out.caseId === 'string' ? out.caseId : (typeof fromInput.caseId === 'string' ? fromInput.caseId : null),
-    verdict: typeof out.verdict === 'string' ? out.verdict : null,
+    verdict: typeof out.verdict === 'string' ? out.verdict : (typeof out.status === 'string' ? out.status : null),
     finishedAt: new Date().toISOString()
   };
 }
@@ -145,13 +150,17 @@ function resultFromOutput(batchId: string, status: string, output: unknown, inpu
 // Runs or resumes one campaign batch as a durable Omega workflow. Each checkpoint is on disk before
 // the next superstep starts, and the tool journal records every tool step's outcome, so a restart
 // continues from the last saved step and never repeats a finished one.
-export async function runBatch(ctx: CampaignContext, opts: { batchId: string; input?: JsonValue; deps?: CampaignRunDeps }): Promise<BatchResult> {
+export async function runBatch(ctx: CampaignContext, opts: { batchId: string; input?: JsonValue; deps?: CampaignRunDeps; kind?: BatchKind }): Promise<BatchResult> {
   const { batchId, deps = {} } = opts;
   const dir = batchDir(ctx, batchId);
   const inputPath = path.join(dir, 'input.json');
   const checkpointPath = path.join(dir, 'checkpoint.json');
 
-  const { workflow, agents, tools, model } = buildCampaign(ctx, deps);
+  // A batch records its workflow kind with its input, so a resume rebuilds the same graph.
+  const saved = opts.input === undefined ? readSavedJson(inputPath) : null;
+  const legacy = saved && !(saved.kind && 'input' in saved);
+  const kind: BatchKind = opts.input !== undefined ? (opts.kind ?? 'investigate') : (legacy ? 'investigate' : saved.kind);
+  const { workflow, agents, tools, model } = kind === 'recheck' ? buildRecheck(ctx, deps) : buildCampaign(ctx, deps);
   requireToolJournal();
   const app = createOmega({ providers: [deps.provider ?? createProviderFromModel(model)], tools });
   const runner = new AgentWorkflowRunner({
@@ -174,24 +183,24 @@ export async function runBatch(ctx: CampaignContext, opts: { batchId: string; in
   if (opts.input !== undefined) {
     if (fs.existsSync(inputPath)) throw new Error(`Batch ${batchId} already exists; resume it instead`);
     input = opts.input;
-    writeJsonAtomic(inputPath, input);
+    writeJsonAtomic(inputPath, { kind, input });
     appendEvent(ctx, { kind: 'batch.started', batchId, note: `tool journal ${toolJournalSource(runner)}` });
     run = await runner.run(workflow.workflow, { input });
   } else {
-    input = readSavedJson(inputPath);
-    const saved = readIfExists(checkpointPath);
-    if (!saved) {
+    input = legacy ? saved : saved.input;
+    const savedCheckpoint = readIfExists(checkpointPath);
+    if (!savedCheckpoint) {
       appendEvent(ctx, { kind: 'batch.restarted', batchId, note: 'no checkpoint was saved before the stop' });
       run = await runner.run(workflow.workflow, { input });
     } else {
-      const checkpoint = saved.checkpoint as AgentWorkflowCheckpoint;
+      const checkpoint = savedCheckpoint.checkpoint as AgentWorkflowCheckpoint;
       if (checkpoint.phase === 'finished') throw new Error(`Batch ${batchId} already finished`);
       appendEvent(ctx, { kind: 'batch.resumed', batchId, note: `next ${(checkpoint.nextNodeIds ?? []).join(',')}` });
       run = await runner.resume(workflow.workflow, { input }, { checkpoint });
     }
   }
 
-  const result = resultFromOutput(batchId, run.status, run.output, input);
+  const result = resultFromOutput(batchId, kind, run.status, run.output, input);
   writeJsonAtomic(path.join(dir, 'result.json'), result);
   appendEvent(ctx, { kind: run.status === 'succeeded' ? 'batch.finished' : 'batch.failed', batchId, caseId: result.caseId ?? undefined, status: result.verdict ?? run.status });
   return result;

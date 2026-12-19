@@ -1,0 +1,58 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createCampaignContext } from '../workflows/campaign-tools.js';
+import { withOwner } from '../workflows/campaign-runner.js';
+import { candidateRootProblem } from '../repair/candidate.js';
+import { createShiftPlan, readShiftPlan, runShift } from '../workflows/shift.js';
+
+const USAGE = 'usage: shift --run ID --hours H [--slot-minutes M]';
+const repoRoot = process.cwd();
+
+class UsageError extends Error {}
+class StopError extends Error {}
+
+function parseArgs(argv: string[]): { runId: string; hours: number; slotMinutes: number } {
+  let runId = '';
+  let hours = Number.NaN;
+  let slotMinutes = 20;
+  for (let i = 0; i < argv.length; i++) {
+    const value = argv[i + 1];
+    if (argv[i] === '--run' && value !== undefined) runId = argv[++i];
+    else if (argv[i] === '--hours' && value !== undefined) hours = Number(argv[++i]);
+    else if (argv[i] === '--slot-minutes' && value !== undefined) slotMinutes = Number(argv[++i]);
+    else throw new UsageError(USAGE);
+  }
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(runId) || !Number.isFinite(hours) || !Number.isFinite(slotMinutes)) throw new UsageError(USAGE);
+  return { runId, hours, slotMinutes };
+}
+
+async function main(): Promise<number> {
+  const options = parseArgs(process.argv.slice(2));
+  const rootProblem = candidateRootProblem(repoRoot);
+  if (rootProblem) throw new StopError(rootProblem);
+  const existed = fs.existsSync(path.join(repoRoot, '.private', 'runs', options.runId, 'manifest.json'));
+  if (!existed) {
+    const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: repoRoot, encoding: 'utf8' });
+    if (dirty.trim() !== '') throw new StopError('Commit or stash tracked changes before starting a run');
+  }
+
+  const ctx = createCampaignContext(repoRoot, options.runId);
+  const plan = await withOwner(ctx, async () => {
+    const saved = readShiftPlan(ctx);
+    if (saved?.status === 'finished') throw new StopError(`The shift of run ${options.runId} already finished`);
+    if (!saved) createShiftPlan(ctx, { hours: options.hours, slotMinutes: options.slotMinutes });
+    return runShift(ctx);
+  });
+  const failed = plan.slots.filter(s => s.status === 'failed').length;
+  console.log(`run ${options.runId} shift ${plan.status} slots ${plan.slots.length} (${failed} failed) ends ${plan.endsAt}`);
+  return 0;
+}
+
+main().then(
+  code => { process.exitCode = code; },
+  (err: Error) => {
+    console.error(err instanceof UsageError || err instanceof StopError ? err.message : `error: ${err.message}`);
+    process.exitCode = err instanceof UsageError ? 2 : 1;
+  }
+);

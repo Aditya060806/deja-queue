@@ -24,17 +24,20 @@ omega setup
 
 - [ ] Verify the receiver committed before termination. Inspect the actual invoice rows. Capture the normal and interrupted paths. Commit this milestone and inspect SonarQube findings on substantive code.
   - Verified the normal and faulted worker paths, typecheck, both harness tests and intentional regression failure (18 Dec). Evidence: [verification.log](runs/milestone-1/verification.log). Final commit and SonarQube connection remain pending.
-- [ ] Prove a minimal Omega handoff, restart and a bounded headless Tirion invocation in an isolated copy. Check the installed CLI help and permission behavior. Resolve any unexpected prompt before the overnight campaign.
+- [x] Prove a minimal Omega handoff, restart and a bounded headless Tirion invocation in an isolated copy. Check the installed CLI help and permission behavior. Resolve any unexpected prompt before the overnight campaign.
+  - 19 Dec: the workflow integration test kills the controller during verification and resumes with no completed step repeated and no second Tirion call. The first live Tirion call was refused every read (fail-on-ask) because the checkout path has non-ASCII characters; candidates now live in an ASCII folder (DQ_CANDIDATE_ROOT). See [the first attempt](runs/t03-live-20261219/NOTE.md).
 
 **Exit condition** — A reviewer can reproduce the duplicate from a clean checkout and identify the precise interruption.
 
 ## Saturday 19 December · Close the repair loop
 
-- [ ] Read [Omega recipes](https://github.com/future-agi/omega/blob/main/examples/cookbook/README.md) 39 for recovery, 41 for scheduling, 46 for team roles and 52 for supervising a coding CLI.
-- [ ] Implement the investigator, repairer and verifier with real Omega handoffs. Persist run and case IDs, stage artifacts and durable checkpoints.
-- [ ] Implement T02 and T04–T07. Freeze the test inputs outside the repair workspace. Commit the verifier separately.
+- [x] Read [Omega recipes](https://github.com/future-agi/omega/blob/main/examples/cookbook/README.md) 39 for recovery, 41 for scheduling, 46 for team roles and 52 for supervising a coding CLI.
+- [x] Implement the investigator, repairer and verifier with real Omega handoffs. Persist run and case IDs, stage artifacts and durable checkpoints.
+- [x] Implement T02 and T04–T07. Freeze the test inputs outside the repair workspace. Commit the verifier separately.
 - [ ] Add the Tirion worker, allowed-path diff check, two-attempt limit, candidate revision tracking and matching SonarQube analysis. Save a real issue and its resolution when one occurs.
-- [ ] Run the failing case and controls against original and candidate. Confirm the verifier blocks a patch that suppresses all retries.
+  - 19 Dec: all done except a real analysis. The SonarQube Cloud client and analysis stage exist (draft PR per verified candidate, exact-revision match), but the SonarQube Cloud project is not connected yet, so candidates stay AWAITING_ANALYSIS.
+- [x] Run the failing case and controls against original and candidate. Confirm the verifier blocks a patch that suppresses all retries.
+  - 19 Dec, 15:09 IST: first independently verified Tirion repair, [runs/t03-live-20261219b](runs/t03-live-20261219b/NOTE.md). Original 2 invoices, candidate 1; the candidate passes T01–T07, the original fails T02, T03, T04, T06 and T07; the candidate's suite exits 0. Verdict AWAITING_ANALYSIS.
   - 18 Dec, 23:55 IST: the integration test now removes only its own worktrees and folders. Probe worktrees and a saved-evidence folder survived a full run. The test also holds the verifier's acceptance checks: one of twelve passes until the real `runVerify` lands. Fake Tirion modes cover a correct fix, retry suppression, skipped work, a protected-test edit, a failed run and a no-op. Tirion is paused on the Gemini free-tier daily limit until 13:30 IST, 19 Dec.
   - 19 Dec, 13:30 IST: the deterministic verifier is complete (commits 0e2f301 to 9aa761c, pushed). All 11 campaign stage subtests pass with fake Tirion candidates, and 33 unit tests pass. The verifier blocks the retry-suppressing candidate (T05 control fails), the work-skipping candidate (T01 fails, suite exits 1), a protected-test edit, a failed Tirion run and a changed case definition, and offers one revision after a duplicate-only change. `npm run reproduce` still fails on main with 2 invoices. Still open: Omega workflow wiring, a real Tirion repair and SonarQube analysis.
 

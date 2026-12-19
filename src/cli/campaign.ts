@@ -6,6 +6,7 @@ import { appendEvent, withOwner, runBatch, nextBatchId, unfinishedBatch, BatchRe
 import { campaignInput } from '../workflows/campaign.js';
 import { ScenarioId } from '../experiments/scenarios.js';
 import { candidateRootProblem } from '../repair/candidate.js';
+import { readShiftPlan, runShift } from '../workflows/shift.js';
 
 const USAGE = 'usage: investigate --run ID [--seed N] [--scenarios T03,T04] | resume --run ID';
 const repoRoot = process.cwd();
@@ -48,9 +49,16 @@ async function main(): Promise<number> {
   }
 
   const ctx = createCampaignContext(repoRoot, options.runId);
-  const result: BatchResult = await withOwner(ctx, async () => {
+  const result: BatchResult | null = await withOwner(ctx, async (): Promise<BatchResult | null> => {
     if (options.command === 'resume') {
       appendEvent(ctx, { kind: 'campaign.resumed' });
+      const plan = readShiftPlan(ctx);
+      if (plan?.status === 'running') {
+        // A shift owns its batches: continuing it resumes the interrupted batch first.
+        const finished = await runShift(ctx);
+        console.log(`run ${options.runId} shift ${finished.status} slots ${finished.slots.length} ends ${finished.endsAt}`);
+        return null;
+      }
       const open = unfinishedBatch(ctx);
       if (!open) throw new StopError(`Nothing to resume for ${options.runId}`);
       return runBatch(ctx, { batchId: open });
@@ -61,6 +69,7 @@ async function main(): Promise<number> {
     return runBatch(ctx, { batchId: nextBatchId(ctx), input: campaignInput(ctx, { seed: options.seed, scenarios: options.scenarios }) });
   });
 
+  if (!result) return 0;
   console.log(`run ${options.runId} batch ${result.batchId} ${result.status} case ${result.caseId} verdict ${result.verdict}`);
   return result.status === 'succeeded' ? 0 : 1;
 }

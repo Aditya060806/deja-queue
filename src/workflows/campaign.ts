@@ -1,5 +1,4 @@
 import {
-  agent,
   tool,
   agentStep,
   toolStep,
@@ -22,6 +21,10 @@ import {
   parseScenarioSelection
 } from './campaign-tools.js';
 import { runAnalysis, AnalysisDeps } from './analysis.js';
+import { AGENT_RETRY, agentModel, buildAgents } from './agents.js';
+import { mergeAgentNotes } from './campaign-tools.js';
+
+export { mergeAgentNotes };
 import path from 'node:path';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -35,37 +38,6 @@ export const SCENARIO_NOTES: Record<string, string> = {
   T07: 'A second delivery attempt is made for the same operation ID but with a different invoice amount.'
 };
 
-export function mergeAgentNotes(ctx: CampaignContext, caseId: string, patch: any) {
-  const caseDir = caseDirFor(ctx, caseId);
-  const notesPath = path.join(caseDir, 'agent-notes.json');
-  let notes = {};
-  if (fs.existsSync(notesPath)) {
-    try {
-      notes = readSavedJson(notesPath);
-    } catch {}
-  }
-  const merged = { ...notes, ...patch };
-
-  const sanitize = (val: any): any => {
-    if (typeof val === 'string') {
-      return val.replace(/[\x00-\x09\x0B-\x1F\x7F]/g, '').trim().substring(0, 1500);
-    }
-    if (Array.isArray(val)) {
-      return val.map(sanitize);
-    }
-    if (val && typeof val === 'object' && val !== null) {
-      const out: any = {};
-      for (const [k, v] of Object.entries(val)) {
-        out[k] = sanitize(v);
-      }
-      return out;
-    }
-    return val;
-  };
-
-  writeJsonAtomic(notesPath, sanitize(merged));
-}
-
 export type CampaignDeps = {
   tirionCommand?: string;
   tirionArgsPrefix?: string[];
@@ -74,28 +46,9 @@ export type CampaignDeps = {
 };
 
 export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
-  const model = deps.model ?? process.env.DQ_AGENT_MODEL ?? 'google:gemini-3.5-flash-lite';
+  const model = agentModel(deps.model);
 
-  const investigator = agent({
-    name: 'Investigator',
-    instructions: 'You choose the next crash-and-retry experiment for an invoice worker. You get the allowed scenario ids, one sentence on each, and the cases already run. Pick exactly one allowed id. Prefer a case where a retry could repeat an effect that already happened. Reply with JSON only: {"scenario": "<id>", "rationale": "<one or two sentences>"}.',
-    model,
-    tools: []
-  });
-
-  const repairer = agent({
-    name: 'Repairer',
-    instructions: 'You turn a recorded failure into a brief for a coding agent. Use only the facts given. In 3 to 6 sentences say what went wrong, which part of the worker causes it and what must change. Write no code. Never suggest changing tests, the receiver or the harness, and never suggest skipping, suppressing or remembering retries.',
-    model,
-    tools: []
-  });
-
-  const verifier = agent({
-    name: 'Verifier',
-    instructions: 'You explain a verification result that code has already decided. Never change or soften the verdict. In 3 to 5 plain sentences say what was checked, what passed or failed and what the maintainer should do next. When the verdict is not READY_FOR_REVIEW, start with what is still wrong.',
-    model,
-    tools: []
-  });
+  const { investigator, repairer, verifier } = buildAgents(model);
 
   const run_experiment = tool({
     name: 'run_experiment',
@@ -333,6 +286,7 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
     steps: [
       inputStep(),
       agentStep('investigate', investigator, {
+        retry: AGENT_RETRY,
         input: 'Allowed scenarios:\n{{input.allowedText}}\nCases already run: {{input.historyText}}\nChoose the next experiment.'
       }),
       toolStep('experiment', run_experiment, {
@@ -344,6 +298,7 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
         }
       }),
       agentStep('plan_repair', repairer, {
+        retry: AGENT_RETRY,
         input: 'Case: {{nodes.experiment.content.caseId}} - {{nodes.experiment.content.title}}\nFacts:\n{{nodes.experiment.content.factsText}}\nFailing Checks:\n{{nodes.experiment.content.failingText}}\nWorker Source:\n{{input.workerSource}}'
       }),
       toolStep('repair', request_tirion_repair, {
@@ -374,6 +329,7 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
         arguments: { caseId: '{{nodes.experiment.content.caseId}}' }
       }),
       agentStep('explain', verifier, {
+        retry: AGENT_RETRY,
         input: 'Verdict: {{nodes.latest.content.verdict}}\nReasons: {{nodes.latest.content.reasonsText}}\nNext Action: {{nodes.latest.content.nextAction}}\nOriginal Invoices: {{nodes.latest.content.originalInvoices}}\nCandidate Invoices: {{nodes.latest.content.candidateInvoices}}\nControls:\n{{nodes.latest.content.controlsText}}'
       }),
       toolStep('record_explanation', record_explanation, {

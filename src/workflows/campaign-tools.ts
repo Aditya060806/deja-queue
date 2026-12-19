@@ -596,3 +596,36 @@ export function writeCaseReceipt(ctx: CampaignContext, caseId: string) {
   }
   return readSavedJson(receiptPath);
 }
+
+// Notes from the Omega agents for one case. Model text is data: control characters are removed and
+// every string is cut to 1500 characters before it is saved or shown.
+export function mergeAgentNotes(ctx: CampaignContext, caseId: string, patch: Record<string, unknown>) {
+  const caseDir = caseDirFor(ctx, caseId);
+  const notesPath = path.join(caseDir, 'agent-notes.json');
+  let notes = {};
+  if (fs.existsSync(notesPath)) {
+    try {
+      notes = readSavedJson(notesPath);
+    } catch {}
+  }
+  const merged = { ...notes, ...patch };
+
+  const sanitize = (val: any): any => {
+    if (typeof val === 'string') {
+      return val.replace(/[\x00-\x09\x0B-\x1F\x7F]/g, '').trim().substring(0, 1500);
+    }
+    if (Array.isArray(val)) {
+      return val.map(sanitize);
+    }
+    if (val && typeof val === 'object' && val !== null) {
+      const out: any = {};
+      for (const [k, v] of Object.entries(val)) {
+        out[k] = sanitize(v);
+      }
+      return out;
+    }
+    return val;
+  };
+
+  writeJsonAtomic(notesPath, sanitize(merged));
+}
