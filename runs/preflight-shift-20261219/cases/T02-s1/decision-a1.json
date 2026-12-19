@@ -1,0 +1,21 @@
+{
+  "runId": "preflight-shift-20261219",
+  "caseId": "T02-s1",
+  "attempt": 1,
+  "verdict": "AWAITING_ANALYSIS",
+  "reasons": [
+    "analysis is pending or missing"
+  ],
+  "nextAction": "Wait for SonarQube analysis of revision b619aa529d027a21e4578e7ff7e35e7c4463b921.",
+  "retry": false,
+  "feedback": [
+    "analysis is pending or missing"
+  ],
+  "analysis": {
+    "status": "missing",
+    "checkedAt": "2026-12-19T11:22:18.036Z",
+    "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+  },
+  "publish": null,
+  "decidedAt": "2026-12-19T11:22:18.040Z"
+}

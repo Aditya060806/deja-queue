@@ -1,0 +1,474 @@
+{
+  "runId": "preflight-shift-20261219",
+  "generatedAt": "2026-12-19T11:51:30.265Z",
+  "shift": {
+    "createdAt": "2026-12-19T11:13:33.598Z",
+    "endsAt": "2026-12-19T11:43:33.598Z",
+    "hours": 0.5,
+    "slotMinutes": 5,
+    "status": "finished",
+    "agentModel": "google:gemini-3.5-flash-lite",
+    "tirionModel": "gemini-3.5-flash-lite",
+    "revision": "19e64c1f4ad576c9eb26514e9b7b04c081d24940",
+    "slots": {
+      "total": 5,
+      "succeeded": 5,
+      "failed": 0,
+      "byKind": {
+        "investigate": 2,
+        "recheck": 3
+      }
+    }
+  },
+  "timeline": {
+    "firstEventAt": "2026-12-19T11:13:33.645Z",
+    "lastEventAt": "2026-12-19T11:43:33.608Z",
+    "elapsedMinutes": 29,
+    "events": 133,
+    "workflowSteps": 32,
+    "waits": 5,
+    "waitMinutes": 19,
+    "resumes": 0,
+    "ownerReclaims": 0,
+    "failures": 0
+  },
+  "repeatedAfterRestart": [],
+  "repeatedCount": 0,
+  "trace": [
+    {
+      "ts": "2026-12-19T11:13:33.645Z",
+      "seq": 1,
+      "pid": 36592,
+      "kind": "shift.started",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "ends 2026-12-19T11:43:33.598Z; 0 interrupted slot(s)"
+    },
+    {
+      "ts": "2026-12-19T11:13:33.689Z",
+      "seq": 2,
+      "pid": 36592,
+      "kind": "slot.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": "investigate",
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T11:13:34.309Z",
+      "seq": 3,
+      "pid": 36592,
+      "kind": "batch.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-19T11:22:20.308Z",
+      "seq": 42,
+      "pid": 36592,
+      "kind": "batch.finished",
+      "batchId": "b01",
+      "caseId": "T02-s1",
+      "status": "AWAITING_ANALYSIS",
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T11:22:20.324Z",
+      "seq": 43,
+      "pid": 36592,
+      "kind": "slot.finished",
+      "batchId": "b01",
+      "caseId": "T02-s1",
+      "status": "succeeded",
+      "note": "verdict AWAITING_ANALYSIS"
+    },
+    {
+      "ts": "2026-12-19T11:22:20.350Z",
+      "seq": 44,
+      "pid": 36592,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-19T11:23:33.598Z"
+    },
+    {
+      "ts": "2026-12-19T11:23:33.629Z",
+      "seq": 45,
+      "pid": 36592,
+      "kind": "slot.started",
+      "batchId": "b02",
+      "caseId": null,
+      "status": "investigate",
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T11:23:33.952Z",
+      "seq": 46,
+      "pid": 36592,
+      "kind": "batch.started",
+      "batchId": "b02",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-19T11:23:39.222Z",
+      "seq": 64,
+      "pid": 36592,
+      "kind": "batch.finished",
+      "batchId": "b02",
+      "caseId": "T05-s1",
+      "status": "NO_FAILURE_OBSERVED",
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T11:23:39.236Z",
+      "seq": 65,
+      "pid": 36592,
+      "kind": "slot.finished",
+      "batchId": "b02",
+      "caseId": "T05-s1",
+      "status": "succeeded",
+      "note": "verdict NO_FAILURE_OBSERVED"
+    },
+    {
+      "ts": "2026-12-19T11:23:39.243Z",
+      "seq": 66,
+      "pid": 36592,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-19T11:28:33.598Z"
+    },
+    {
+      "ts": "2026-12-19T11:28:33.641Z",
+      "seq": 67,
+      "pid": 36592,
+      "kind": "slot.started",
+      "batchId": "b03",
+      "caseId": "T02-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T11:28:33.683Z",
+      "seq": 68,
+      "pid": 36592,
+      "kind": "batch.started",
+      "batchId": "b03",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-19T11:28:48.952Z",
+      "seq": 86,
+      "pid": 36592,
+      "kind": "batch.finished",
+      "batchId": "b03",
+      "caseId": "T02-s1",
+      "status": "HELD",
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T11:28:48.959Z",
+      "seq": 87,
+      "pid": 36592,
+      "kind": "slot.finished",
+      "batchId": "b03",
+      "caseId": "T02-s1",
+      "status": "succeeded",
+      "note": "recheck HELD"
+    },
+    {
+      "ts": "2026-12-19T11:28:48.964Z",
+      "seq": 88,
+      "pid": 36592,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-19T11:33:33.598Z"
+    },
+    {
+      "ts": "2026-12-19T11:33:33.659Z",
+      "seq": 89,
+      "pid": 36592,
+      "kind": "slot.started",
+      "batchId": "b04",
+      "caseId": "T02-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T11:33:33.690Z",
+      "seq": 90,
+      "pid": 36592,
+      "kind": "batch.started",
+      "batchId": "b04",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-19T11:34:03.786Z",
+      "seq": 108,
+      "pid": 36592,
+      "kind": "batch.finished",
+      "batchId": "b04",
+      "caseId": "T02-s1",
+      "status": "HELD",
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T11:34:03.797Z",
+      "seq": 109,
+      "pid": 36592,
+      "kind": "slot.finished",
+      "batchId": "b04",
+      "caseId": "T02-s1",
+      "status": "succeeded",
+      "note": "recheck HELD"
+    },
+    {
+      "ts": "2026-12-19T11:34:03.811Z",
+      "seq": 110,
+      "pid": 36592,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-19T11:38:33.598Z"
+    },
+    {
+      "ts": "2026-12-19T11:38:33.638Z",
+      "seq": 111,
+      "pid": 36592,
+      "kind": "slot.started",
+      "batchId": "b05",
+      "caseId": "T02-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T11:38:33.660Z",
+      "seq": 112,
+      "pid": 36592,
+      "kind": "batch.started",
+      "batchId": "b05",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-19T11:39:08.150Z",
+      "seq": 130,
+      "pid": 36592,
+      "kind": "batch.finished",
+      "batchId": "b05",
+      "caseId": "T02-s1",
+      "status": "HELD",
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T11:39:08.158Z",
+      "seq": 131,
+      "pid": 36592,
+      "kind": "slot.finished",
+      "batchId": "b05",
+      "caseId": "T02-s1",
+      "status": "succeeded",
+      "note": "recheck HELD"
+    },
+    {
+      "ts": "2026-12-19T11:39:08.164Z",
+      "seq": 132,
+      "pid": 36592,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-19T11:43:33.598Z"
+    },
+    {
+      "ts": "2026-12-19T11:43:33.608Z",
+      "seq": 133,
+      "pid": 36592,
+      "kind": "shift.finished",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "5 slots: 5 succeeded, 0 failed"
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "T02-s1",
+      "scenario": "T02",
+      "title": "T02 duplicate delivery",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "AWAITING_ANALYSIS",
+      "reasons": [
+        "analysis is pending or missing"
+      ],
+      "nextAction": "Wait for SonarQube analysis of revision b619aa529d027a21e4578e7ff7e35e7c4463b921.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_d3d723a23ac1e18f",
+      "candidateRevision": "b619aa529d027a21e4578e7ff7e35e7c4463b921",
+      "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+      "originalRevision": "19e64c1f4ad576c9eb26514e9b7b04c081d24940",
+      "invoices": {
+        "original": 2,
+        "candidate": 1
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "missing",
+        "checkedAt": "2026-12-19T11:22:18.036Z",
+        "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+      },
+      "notes": {
+        "investigator": "Since no cases have been run yet, starting with T02 tests how the invoice worker handles duplicate delivery attempts for the same invoice, which is a fundamental idempotency check.",
+        "repairer": "Operation op-A-1 resulted in duplicate deliveries and two invoices instead of the expected one because the child worker blindly sends a commit request upon receiving a job without checking for prior completion or deduplication. The child worker script handling IPC messages causes this issue by unconditionally triggering a `COMMIT_REQUEST` on every `RUN_JOB` message. To fix this, the worker must be modified to prevent duplicate commit requests for the same operation or job.",
+        "verifier": "Analysis is still pending or missing for revision b619aa529d027a21e4578e7ff7e35e7c4463b921, meaning the required SonarQube quality checks have not yet been completed. The system checked invoice counts and specific controls (T01 through T07), where several original controls failed while candidate controls showed improvements. However, the overall verification cannot proceed without the final analysis results. The maintainer should wait for the SonarQube analysis to finish before attempting further review."
+      },
+      "rechecks": [
+        {
+          "seed": 2,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 3,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 4,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        }
+      ],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ]
+    },
+    {
+      "caseId": "T05-s1",
+      "scenario": "T05",
+      "title": "T05 crash before write",
+      "seed": 1,
+      "experimentStatus": "NO_FAILURE_OBSERVED",
+      "verdict": "NO_FAILURE_OBSERVED",
+      "reasons": [],
+      "nextAction": "No action needed. Only this scenario and seed were tested.",
+      "attempts": 0,
+      "repairStatus": null,
+      "tirionStatus": null,
+      "tirionSessionId": null,
+      "candidateRevision": null,
+      "diffSha256": null,
+      "originalRevision": "19e64c1f4ad576c9eb26514e9b7b04c081d24940",
+      "invoices": null,
+      "controls": null,
+      "analysis": {
+        "status": "missing"
+      },
+      "notes": {
+        "investigator": "This scenario tests the worker's behavior when redelivered after stopping right before writing to the ledger, which fits the preference for examining potential repeat effects during retries.",
+        "repairer": null,
+        "verifier": null
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "case.json",
+        "case.sha256",
+        "experiment.json",
+        "receipt.json"
+      ]
+    }
+  ],
+  "measures": {
+    "scenariosPlanned": 6,
+    "scenariosRun": 2,
+    "confirmedFailures": 1,
+    "repairsAttempted": 1,
+    "repairsVerified": 1,
+    "readyForReview": 0,
+    "awaitingAnalysis": 1,
+    "blocked": 0,
+    "inconclusive": 0,
+    "noFailureObserved": 1,
+    "rechecks": 3,
+    "rechecksHeld": 3,
+    "rechecksRegressed": 0
+  },
+  "headline": "Good morning. One order had a twin. 2 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification. 1 await SonarQube analysis.",
+  "needsYou": [
+    {
+      "caseId": "T02-s1",
+      "title": "T02 duplicate delivery",
+      "verdict": "AWAITING_ANALYSIS",
+      "nextAction": "Wait for SonarQube analysis of revision b619aa529d027a21e4578e7ff7e35e7c4463b921."
+    }
+  ],
+  "problems": []
+}

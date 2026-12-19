@@ -1,0 +1,162 @@
+{
+  "runId": "t03-live-20261219b",
+  "generatedAt": "2026-12-19T11:53:02.565Z",
+  "shift": null,
+  "timeline": {
+    "firstEventAt": "2026-12-19T09:35:59.661Z",
+    "lastEventAt": "2026-12-19T09:39:30.470Z",
+    "elapsedMinutes": 3,
+    "events": 41,
+    "workflowSteps": 12,
+    "waits": 0,
+    "waitMinutes": 0,
+    "resumes": 0,
+    "ownerReclaims": 0,
+    "failures": 0
+  },
+  "repeatedAfterRestart": [],
+  "repeatedCount": 0,
+  "trace": [
+    {
+      "ts": "2026-12-19T09:35:59.661Z",
+      "seq": 1,
+      "pid": 4036,
+      "kind": "campaign.started",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "base ee9d6e563418b0070c0a2db0d51d7aaf1128f79a"
+    },
+    {
+      "ts": "2026-12-19T09:36:00.142Z",
+      "seq": 2,
+      "pid": 4036,
+      "kind": "batch.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-19T09:39:30.470Z",
+      "seq": 41,
+      "pid": 4036,
+      "kind": "batch.finished",
+      "batchId": "b01",
+      "caseId": "T03-s1",
+      "status": "AWAITING_ANALYSIS",
+      "note": null
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "T03-s1",
+      "scenario": "T03",
+      "title": "T03 crash after commit",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "AWAITING_ANALYSIS",
+      "reasons": [
+        "analysis is pending or missing"
+      ],
+      "nextAction": "Wait for SonarQube analysis of revision 597314c80847c053b5ab4452d8e091532860e7c6.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_071b3073ef49d8e6",
+      "candidateRevision": "597314c80847c053b5ab4452d8e091532860e7c6",
+      "diffSha256": "339c5eb76334a316ec1523af823b4bb00c825e7cac6096ed3b145a821700a8f7",
+      "originalRevision": "ee9d6e563418b0070c0a2db0d51d7aaf1128f79a",
+      "invoices": {
+        "original": 2,
+        "candidate": 1
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "missing",
+        "checkedAt": "2026-12-19T09:39:28.989Z",
+        "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+      },
+      "notes": {
+        "investigator": "This scenario tests the exact condition where a retry occurs after the invoice was already committed by the receiver, allowing us to observe idempotency and duplicate handling when the job is delivered again.",
+        "repairer": "Operation op-A-1 failed because the first delivery crashed post-commit after a commit request was sent, leading to a second attempt that created a duplicate invoice. The worker source script blindly sends a `COMMIT_REQUEST` for every job run without checking if an invoice has already been committed or generated for that operation. To fix this, the worker must be changed to prevent duplicate commit requests when recovering from a post-commit crash.",
+        "verifier": "Analysis is still pending or missing for revision 597314c80847c053b5ab4452d8e091532860e7c6, leaving the verification incomplete. The system checked invoice counts and seven automated controls (T01 through T07), where several candidate checks improved over the original but the overall analysis is not finished. You must wait for the SonarQube analysis of the current revision to conclude before proceeding further."
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ]
+    }
+  ],
+  "measures": {
+    "scenariosPlanned": 6,
+    "scenariosRun": 1,
+    "confirmedFailures": 1,
+    "repairsAttempted": 1,
+    "repairsVerified": 1,
+    "readyForReview": 0,
+    "awaitingAnalysis": 1,
+    "blocked": 0,
+    "inconclusive": 0,
+    "noFailureObserved": 0,
+    "rechecks": 0,
+    "rechecksHeld": 0,
+    "rechecksRegressed": 0
+  },
+  "headline": "Good morning. One order had a twin. 1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification. 1 await SonarQube analysis.",
+  "needsYou": [
+    {
+      "caseId": "T03-s1",
+      "title": "T03 crash after commit",
+      "verdict": "AWAITING_ANALYSIS",
+      "nextAction": "Wait for SonarQube analysis of revision 597314c80847c053b5ab4452d8e091532860e7c6."
+    }
+  ],
+  "problems": []
+}

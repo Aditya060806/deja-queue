@@ -1,0 +1,7 @@
+{
+  "investigator": {
+    "chosen": "T05",
+    "accepted": true,
+    "rationale": "This scenario tests the worker's behavior when redelivered after stopping right before writing to the ledger, which fits the preference for examining potential repeat effects during retries."
+  }
+}

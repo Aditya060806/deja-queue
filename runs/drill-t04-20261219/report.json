@@ -1,0 +1,192 @@
+{
+  "runId": "drill-t04-20261219",
+  "generatedAt": "2026-12-19T11:53:11.774Z",
+  "shift": null,
+  "timeline": {
+    "firstEventAt": "2026-12-19T10:50:48.311Z",
+    "lastEventAt": "2026-12-19T10:53:29.409Z",
+    "elapsedMinutes": 2,
+    "events": 45,
+    "workflowSteps": 12,
+    "waits": 0,
+    "waitMinutes": 0,
+    "resumes": 2,
+    "ownerReclaims": 1,
+    "failures": 0
+  },
+  "repeatedAfterRestart": [],
+  "repeatedCount": 0,
+  "trace": [
+    {
+      "ts": "2026-12-19T10:50:48.311Z",
+      "seq": 1,
+      "pid": 36532,
+      "kind": "campaign.started",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "base e3e86df3c1d4c18c9251a5287428a43ac6fddbf1"
+    },
+    {
+      "ts": "2026-12-19T10:50:48.408Z",
+      "seq": 2,
+      "pid": 36532,
+      "kind": "batch.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-19T10:52:27.012Z",
+      "seq": 19,
+      "pid": 36200,
+      "kind": "owner.reclaimed",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "previous controller pid 36532 had stopped"
+    },
+    {
+      "ts": "2026-12-19T10:52:27.014Z",
+      "seq": 20,
+      "pid": 36200,
+      "kind": "campaign.resumed",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": null
+    },
+    {
+      "ts": "2026-12-19T10:52:27.046Z",
+      "seq": 21,
+      "pid": 36200,
+      "kind": "batch.resumed",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "next verify"
+    },
+    {
+      "ts": "2026-12-19T10:53:29.409Z",
+      "seq": 45,
+      "pid": 36200,
+      "kind": "batch.finished",
+      "batchId": "b01",
+      "caseId": "T04-s1",
+      "status": "AWAITING_ANALYSIS",
+      "note": null
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "T04-s1",
+      "scenario": "T04",
+      "title": "T04 lost reply",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "AWAITING_ANALYSIS",
+      "reasons": [
+        "analysis is pending or missing"
+      ],
+      "nextAction": "Wait for SonarQube analysis of revision fd0fa8d6b52ed1a9312606d72bece874cd3f4cbe.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_b325a49257386bb4",
+      "candidateRevision": "fd0fa8d6b52ed1a9312606d72bece874cd3f4cbe",
+      "diffSha256": "bb53c4005166550d328ce426d17a9b5545fbb4ae7e4ae51f8ed4b2e9a4254237",
+      "originalRevision": "e3e86df3c1d4c18c9251a5287428a43ac6fddbf1",
+      "invoices": {
+        "original": 2,
+        "candidate": 1
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "missing",
+        "checkedAt": "2026-12-19T10:53:27.819Z",
+        "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+      },
+      "notes": {
+        "investigator": "Since no cases have been run yet, T04 is the only allowed scenario to test whether a worker redelivery after sending a request duplicates the downstream effect.",
+        "repairer": "Operation op-A-1 failed because the first delivery attempt sent a commit request that was processed and added an invoice to the ledger, but its reply was lost, causing the worker to crash. When a second attempt was executed due to a retry, it successfully completed and added another invoice, resulting in a total of two invoices instead of the expected one. The child worker script causes this issue by blindly sending a commit request on every job run without checking if an invoice for the operation has already been committed or created. To fix this, the worker must ensure idempotency or check the existing ledger state before submitting duplicate commit requests.",
+        "verifier": "Analysis is still pending or missing for revision fd0fa8d6b52ed1a9312606d72bece874cd3f4cbe. The verification checked invoice counts alongside automated quality and compliance controls, noting that several control checks previously failed. The maintainer should now wait for the SonarQube analysis to complete so the full evaluation can proceed."
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ]
+    }
+  ],
+  "measures": {
+    "scenariosPlanned": 6,
+    "scenariosRun": 1,
+    "confirmedFailures": 1,
+    "repairsAttempted": 1,
+    "repairsVerified": 1,
+    "readyForReview": 0,
+    "awaitingAnalysis": 1,
+    "blocked": 0,
+    "inconclusive": 0,
+    "noFailureObserved": 0,
+    "rechecks": 0,
+    "rechecksHeld": 0,
+    "rechecksRegressed": 0
+  },
+  "headline": "Good morning. One order had a twin. 1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification. 1 await SonarQube analysis.",
+  "needsYou": [
+    {
+      "caseId": "T04-s1",
+      "title": "T04 lost reply",
+      "verdict": "AWAITING_ANALYSIS",
+      "nextAction": "Wait for SonarQube analysis of revision fd0fa8d6b52ed1a9312606d72bece874cd3f4cbe."
+    }
+  ],
+  "problems": []
+}

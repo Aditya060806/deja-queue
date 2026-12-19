@@ -1,0 +1,34 @@
+{
+  "runId": "preflight-shift-20261219",
+  "caseId": "T05-s1",
+  "scenario": "T05",
+  "title": "T05 crash before write",
+  "seed": 1,
+  "generatedAt": "2026-12-19T11:51:30.242Z",
+  "experimentStatus": "NO_FAILURE_OBSERVED",
+  "originalRevision": "19e64c1f4ad576c9eb26514e9b7b04c081d24940",
+  "attempts": 0,
+  "verdict": "NO_FAILURE_OBSERVED",
+  "reasons": [],
+  "nextAction": "No action needed. Only this scenario and seed were tested.",
+  "humanApprovalRequired": true,
+  "latest": null,
+  "comparison": null,
+  "analysis": {
+    "status": "missing"
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T05",
+      "accepted": true,
+      "rationale": "This scenario tests the worker's behavior when redelivered after stopping right before writing to the ledger, which fits the preference for examining potential repeat effects during retries."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "case.json",
+    "case.sha256",
+    "experiment.json",
+    "receipt.json"
+  ]
+}

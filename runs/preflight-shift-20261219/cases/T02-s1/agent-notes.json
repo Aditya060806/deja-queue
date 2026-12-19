@@ -1,0 +1,22 @@
+{
+  "investigator": {
+    "chosen": "T02",
+    "accepted": true,
+    "rationale": "Since no cases have been run yet, starting with T02 tests how the invoice worker handles duplicate delivery attempts for the same invoice, which is a fundamental idempotency check."
+  },
+  "repairer": {
+    "notes": "Operation op-A-1 resulted in duplicate deliveries and two invoices instead of the expected one because the child worker blindly sends a commit request upon receiving a job without checking for prior completion or deduplication. The child worker script handling IPC messages causes this issue by unconditionally triggering a `COMMIT_REQUEST` on every `RUN_JOB` message. To fix this, the worker must be modified to prevent duplicate commit requests for the same operation or job."
+  },
+  "verifier": {
+    "summary": "Analysis is still pending or missing for revision b619aa529d027a21e4578e7ff7e35e7c4463b921, meaning the required SonarQube quality checks have not yet been completed. The system checked invoice counts and specific controls (T01 through T07), where several original controls failed while candidate controls showed improvements. However, the overall verification cannot proceed without the final analysis results. The maintainer should wait for the SonarQube analysis to finish before attempting further review."
+  },
+  "recheck-s2": {
+    "summary": "Case T02-s1 failed its soak test with seed 2, resulting in a HELD status for the candidate. The controls and candidate showed varying pass-fail results across the test suite, but the instability in case T02-s1 prevents final approval. The maintainer should investigate the non-deterministic behavior or regression in case T02-s1 under the new seed before resubmitting the candidate for review."
+  },
+  "recheck-s3": {
+    "summary": "The soak test with seed 3 resulted in status HELD for case T02-s1 because it did not achieve a full pass across all controls. While the candidate showed zero failures compared to five in the original run, control T02 failed to pass in the new conditions. The maintainer should investigate the specific failure in control T02-s1 under seed 3 before resubmitting the candidate for review."
+  },
+  "recheck-s4": {
+    "summary": "The soak test is currently HELD because additional stability verification with a new seed is still underway. The candidate successfully passed all individual test cases, including the previously failing T02 and T03 cases, with zero failures recorded. The maintainer should await the final completion of the soak test pipeline before considering this candidate for merge."
+  }
+}

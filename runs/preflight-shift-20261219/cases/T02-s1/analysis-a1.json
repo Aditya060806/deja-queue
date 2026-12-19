@@ -1,0 +1,5 @@
+{
+  "status": "missing",
+  "checkedAt": "2026-12-19T11:22:18.036Z",
+  "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+}

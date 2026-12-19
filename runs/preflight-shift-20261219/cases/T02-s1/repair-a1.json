@@ -1,0 +1,26 @@
+{
+  "caseId": "T02-s1",
+  "attempt": 1,
+  "requestId": "preflight-shift-20261219-T02-s1-a1",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I modified `src/worker/child-worker.ts` to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` IPC payload sent to the receiver ledger. This ensures that retries of the same logical operation are correctly identified and deduplicated by the atomic ledger without creating duplicate invoices.\n\nI updated `src/worker/child-worker.ts` to include the `idempotencyKey: job.operationId` property in the `COMMIT_REQUEST` payload sent to the parent ledger. This enables the ledger to atomically deduplicate retried attempts for the same operation and prevent duplicate invoice creation.",
+    "tirionSessionId": "sess_d3d723a23ac1e18f",
+    "subagentSessionId": "subagent_session_02b32cf9-cb5c-4c80-8894-e6f356093003",
+    "exitCode": 0,
+    "startedAt": "2026-12-19T11:14:00.842Z",
+    "finishedAt": "2026-12-19T11:15:11.880Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+  "candidateRevision": "b619aa529d027a21e4578e7ff7e35e7c4463b921",
+  "baseRevision": "19e64c1f4ad576c9eb26514e9b7b04c081d24940"
+}
