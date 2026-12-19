@@ -209,9 +209,11 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
   const caseDir = caseDirFor(ctx, req.caseId);
   if (req.attempt === 2) {
     const v1Path = path.join(caseDir, 'verification-a1.json');
+    const d1Path = path.join(caseDir, 'decision-a1.json');
     if (!fs.existsSync(v1Path)) throw new Error(`Attempt 2 for ${req.caseId} needs a first verification that allows a retry`);
+    const d1 = fs.existsSync(d1Path) ? readSavedJson(d1Path) : null;
     const v1 = readSavedJson(v1Path);
-    if (!v1.retry) throw new Error(`Attempt 2 for ${req.caseId} needs a first verification that allows a retry`);
+    if (!(d1?.retry ?? v1.retry)) throw new Error(`Attempt 2 for ${req.caseId} needs a first verification that allows a retry`);
   }
 
   const experiment = readSavedJson(path.join(caseDir, 'experiment.json'));
@@ -507,7 +509,7 @@ function withoutPrivateKeys(value: unknown): unknown {
   return value;
 }
 
-function readIfExists(file: string): any {
+export function readIfExists(file: string): any {
   return fs.existsSync(file) ? readSavedJson(file) : null;
 }
 
