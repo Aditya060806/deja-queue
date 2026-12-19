@@ -55,7 +55,8 @@ Never imply the demo drill is the qualifying unattended run. Keep the uncut orig
 - [x] Code, agents and runs created during the event window, on personal equipment, with no employer material.
 - [x] Public GitHub repository with the MIT license, credits and README (setup, variable names, commands, expected observations, recovery, cost, target provenance, limitations).
 - [x] Tirion as the primary builder, other AI tools disclosed in the README (Claude through Kiro as supervisor, OpenAI Codex, Kiro Crew). Add ChatGPT if it was used for planning.
-- [ ] SonarQube Cloud project imported (needs the participant's GitHub sign-in), the unchanged event gate passing on the latest main revision, and the project link added to the README.
+- [x] SonarQube Cloud project imported (19 Dec, `Aditya060806_deja-queue`, default Sonar way gate, unchanged), the gate passing on main (first passing analysis at 6c31c18), and the project link and badge in the README.
+- [ ] The 39 issues from the first analysis (5 bugs, 27 vulnerabilities, 7 code smells) fixed with Tirion where SonarQube Cloud shows them closed. Check the gate again after the final push.
 - [ ] A direct link to a real log spanning six consecutive unattended hours: `runs/night-20261219/events.jsonl` once the shift ends and is validated.
 - [ ] Video at most three minutes, links work signed out, clear audio, no credentials or private paths. (Participant records the narration.)
 - [ ] Feedback form completed in the submission flow, using the notes above.

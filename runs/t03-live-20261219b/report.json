@@ -1,6 +1,6 @@
 {
   "runId": "t03-live-20261219b",
-  "generatedAt": "2026-12-19T11:53:02.565Z",
+  "generatedAt": "2026-12-19T16:15:36.328Z",
   "shift": null,
   "timeline": {
     "firstEventAt": "2026-12-19T09:35:59.661Z",
@@ -55,11 +55,9 @@
       "title": "T03 crash after commit",
       "seed": 1,
       "experimentStatus": "BUG_CONFIRMED",
-      "verdict": "AWAITING_ANALYSIS",
-      "reasons": [
-        "analysis is pending or missing"
-      ],
-      "nextAction": "Wait for SonarQube analysis of revision 597314c80847c053b5ab4452d8e091532860e7c6.",
+      "verdict": "READY_FOR_REVIEW",
+      "reasons": [],
+      "nextAction": "Review the patch before merging. Human approval is required.",
       "attempts": 1,
       "repairStatus": "PROPOSED",
       "tirionStatus": "succeeded",
@@ -109,9 +107,14 @@
         }
       ],
       "analysis": {
-        "status": "missing",
-        "checkedAt": "2026-12-19T09:39:28.989Z",
-        "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+        "status": "passed",
+        "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=1",
+        "analyzedRevision": "597314c80847c053b5ab4452d8e091532860e7c6",
+        "gate": "OK",
+        "failedConditions": [],
+        "issues": [],
+        "checkedAt": "2026-12-19T16:11:54.785Z",
+        "note": ""
       },
       "notes": {
         "investigator": "This scenario tests the exact condition where a retry occurs after the invoice was already committed by the receiver, allowing us to observe idempotency and duplicate handling when the job is delivered again.",
@@ -127,6 +130,7 @@
         "case.sha256",
         "decision-a1.json",
         "experiment.json",
+        "publish-a1.json",
         "repair-a1.json",
         "repair-task-a1.md",
         "verification-a1.json",
@@ -140,8 +144,8 @@
     "confirmedFailures": 1,
     "repairsAttempted": 1,
     "repairsVerified": 1,
-    "readyForReview": 0,
-    "awaitingAnalysis": 1,
+    "readyForReview": 1,
+    "awaitingAnalysis": 0,
     "blocked": 0,
     "inconclusive": 0,
     "noFailureObserved": 0,
@@ -149,13 +153,13 @@
     "rechecksHeld": 0,
     "rechecksRegressed": 0
   },
-  "headline": "Good morning. One order had a twin. 1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification. 1 await SonarQube analysis.",
+  "headline": "Good morning. One order had a twin. 1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification.",
   "needsYou": [
     {
       "caseId": "T03-s1",
       "title": "T03 crash after commit",
-      "verdict": "AWAITING_ANALYSIS",
-      "nextAction": "Wait for SonarQube analysis of revision 597314c80847c053b5ab4452d8e091532860e7c6."
+      "verdict": "READY_FOR_REVIEW",
+      "nextAction": "Review the patch before merging. Human approval is required."
     }
   ],
   "problems": []

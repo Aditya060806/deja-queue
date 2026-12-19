@@ -9,4 +9,6 @@ A real, uncut pull-the-plug drill on revision e3e86df, with real Omega agents an
 
 Verdict: `AWAITING_ANALYSIS`. The frozen case gives 2 invoices on the original and 1 on the candidate, and the candidate passes all seven controls. SonarQube Cloud is not connected yet.
 
+Update, 19 December, 16:13 UTC: `npm run analyze -- --run drill-t04-20261219` published the candidate as draft pull request [#2](https://github.com/Aditya060806/deja-queue/pull/2). SonarQube Cloud analysed the exact revision `fd0fa8d6` and its quality gate passed ([analysis-a1.json](cases/T04-s1/analysis-a1.json)), so the verdict is now `READY_FOR_REVIEW`. Nothing was merged.
+
 This drill is separate from any unattended run, as the test plan requires.

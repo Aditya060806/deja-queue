@@ -1,5 +1,10 @@
 {
-  "status": "missing",
-  "checkedAt": "2026-12-19T11:22:18.036Z",
-  "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+  "status": "passed",
+  "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=3",
+  "analyzedRevision": "b619aa529d027a21e4578e7ff7e35e7c4463b921",
+  "gate": "OK",
+  "failedConditions": [],
+  "issues": [],
+  "checkedAt": "2026-12-19T16:14:49.499Z",
+  "note": ""
 }

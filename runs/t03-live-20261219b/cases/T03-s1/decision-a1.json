@@ -2,20 +2,27 @@
   "runId": "t03-live-20261219b",
   "caseId": "T03-s1",
   "attempt": 1,
-  "verdict": "AWAITING_ANALYSIS",
-  "reasons": [
-    "analysis is pending or missing"
-  ],
-  "nextAction": "Wait for SonarQube analysis of revision 597314c80847c053b5ab4452d8e091532860e7c6.",
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
   "retry": false,
-  "feedback": [
-    "analysis is pending or missing"
-  ],
+  "feedback": [],
   "analysis": {
-    "status": "missing",
-    "checkedAt": "2026-12-19T09:39:28.989Z",
-    "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=1",
+    "analyzedRevision": "597314c80847c053b5ab4452d8e091532860e7c6",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-19T16:11:54.785Z",
+    "note": ""
   },
-  "publish": null,
-  "decidedAt": "2026-12-19T09:39:28.990Z"
+  "publish": {
+    "branch": "candidate/t03-live-20261219b-T03-s1-a1",
+    "revision": "597314c80847c053b5ab4452d8e091532860e7c6",
+    "prNumber": 1,
+    "prUrl": "https://github.com/Aditya060806/deja-queue/pull/1",
+    "publishedAt": "2026-12-19T16:11:22.597Z"
+  },
+  "decidedAt": "2026-12-19T16:11:54.786Z"
 }

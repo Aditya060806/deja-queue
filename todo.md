@@ -7,7 +7,8 @@
 - [ ] Register each member at [Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Use one team of one to four people. Read the [rules](https://www.wemakedevs.org/hackathons/nightshift/rules).
 - [x] Open the folder containing this file. Run git status. If using an extracted ZIP without Git history, run git init -b main. Keep the project separate from any parent repository.
 - [x] Select an open-source license, add LICENSE and review .gitignore. Check staged files for secrets. Commit the plan. Create a new empty public GitHub repo, connect its remote and push main. Check the actual public URL.
-- [ ] Import the GitHub project into [SonarQube Cloud](https://www.sonarsource.com/products/sonarqube/cloud/signup-free/). Check which event gate applies. Keep it unchanged. Confirm how to obtain analysis for a specific candidate revision.
+- [x] Import the GitHub project into [SonarQube Cloud](https://www.sonarsource.com/products/sonarqube/cloud/signup-free/). Check which event gate applies. Keep it unchanged. Confirm how to obtain analysis for a specific candidate revision.
+  - 19 Dec, 21:20 IST: imported as `Aditya060806_deja-queue` with automatic analysis and the default Sonar way gate (new-code conditions only), unchanged. The first analysis (86c389b) found 39 issues: 5 bugs (S2871), 27 vulnerabilities (23 S4036, 4 S2245) and 7 code smells (4 S8786, 3 S7773). The second analysis (6c31c18) computed the gate: passed. A candidate is analysed as a draft pull request, and SonarQube Cloud reports the pull request's own head commit, so the exact-revision match works.
 - [ ] Install [Tirion](https://tirioncode.com/docs/) using its Windows instructions and choose a model. Record real development sessions from the first change. Capture only non-secret parts of the screen.
 - [ ] Confirm Node 22.18+ and npm. Follow the [event setup](https://www.wemakedevs.org/hackathons/nightshift#get-started). Use the global CLI for setup. Let Tirion initialize the local package in this existing folder and install the three libraries once.
 
@@ -36,6 +37,7 @@ omega setup
 - [x] Implement T02 and T04–T07. Freeze the test inputs outside the repair workspace. Commit the verifier separately.
 - [ ] Add the Tirion worker, allowed-path diff check, two-attempt limit, candidate revision tracking and matching SonarQube analysis. Save a real issue and its resolution when one occurs.
   - 19 Dec: all done except a real analysis. The SonarQube Cloud client and analysis stage exist (draft PR per verified candidate, exact-revision match), but the SonarQube Cloud project is not connected yet, so candidates stay AWAITING_ANALYSIS.
+  - 19 Dec, 16:11–16:14 UTC: real analysis. `npm run analyze` published the three verified candidates (t03-live-20261219b T03, drill-t04-20261219 T04, preflight-shift-20261219 T02) as draft pull requests #1–#3. SonarQube Cloud analysed each at the candidate's own revision, each gate passed with no new issue, and each verdict moved to READY_FOR_REVIEW. Nothing merged.
 - [x] Run the failing case and controls against original and candidate. Confirm the verifier blocks a patch that suppresses all retries.
   - 19 Dec, 15:09 IST: first independently verified Tirion repair, [runs/t03-live-20261219b](runs/t03-live-20261219b/NOTE.md). Original 2 invoices, candidate 1; the candidate passes T01–T07, the original fails T02, T03, T04, T06 and T07; the candidate's suite exits 0. Verdict AWAITING_ANALYSIS.
   - 18 Dec, 23:55 IST: the integration test now removes only its own worktrees and folders. Probe worktrees and a saved-evidence folder survived a full run. The test also holds the verifier's acceptance checks: one of twelve passes until the real `runVerify` lands. Fake Tirion modes cover a correct fix, retry suppression, skipped work, a protected-test edit, a failed run and a no-op. Tirion is paused on the Gemini free-tier daily limit until 13:30 IST, 19 Dec.
@@ -87,7 +89,7 @@ npm run report -- --run RUN_ID
 ## Tuesday 22 December · Freeze and record
 
 - [ ] Reproduce everything from a fresh clone, including offline replay. Resolve final findings with Tirion. Confirm the main gate after the final code push.
-  - 19 Dec: the fresh-clone check and offline replay pass (see Sunday). Waiting for the SonarQube Cloud project to be imported before the gate can be read.
+  - 19 Dec: the fresh-clone check and offline replay pass (see Sunday). The main gate passes since 6c31c18. The 39 issues of the first analysis are next, with Tirion, once its free quota resets on 20 Dec at about 13:30 IST; prompts 2b-18a to 2b-18d are written.
   - 19 Dec: GitHub Actions now repeats the clean-checkout check on every push: typecheck, 90 unit tests and the labelled reproduction on Windows and Ubuntu, and the integration tests on Windows. The first runs passed (17 of 17 integration tests).
 - [ ] Capture the report, handoffs, interrupted worker, controller recovery, repair diff and verified results. Assemble the [video](SUBMISSION.md) from genuine recordings.
 - [ ] Reserve 10 PM to 5 AM as a recovery window for a replacement unattended run. Avoid changing the tested implementation afterward.

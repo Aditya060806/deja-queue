@@ -4,15 +4,13 @@
   "scenario": "T02",
   "title": "T02 duplicate delivery",
   "seed": 1,
-  "generatedAt": "2026-12-19T11:51:30.186Z",
+  "generatedAt": "2026-12-19T16:15:44.404Z",
   "experimentStatus": "BUG_CONFIRMED",
   "originalRevision": "19e64c1f4ad576c9eb26514e9b7b04c081d24940",
   "attempts": 1,
-  "verdict": "AWAITING_ANALYSIS",
-  "reasons": [
-    "analysis is pending or missing"
-  ],
-  "nextAction": "Wait for SonarQube analysis of revision b619aa529d027a21e4578e7ff7e35e7c4463b921.",
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
   "humanApprovalRequired": true,
   "latest": {
     "attempt": 1,
@@ -69,9 +67,14 @@
     ]
   },
   "analysis": {
-    "status": "missing",
-    "checkedAt": "2026-12-19T11:22:18.036Z",
-    "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=3",
+    "analyzedRevision": "b619aa529d027a21e4578e7ff7e35e7c4463b921",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-19T16:14:49.499Z",
+    "note": ""
   },
   "agentNotes": {
     "investigator": {
@@ -103,6 +106,7 @@
     "case.sha256",
     "decision-a1.json",
     "experiment.json",
+    "publish-a1.json",
     "repair-a1.json",
     "repair-task-a1.md",
     "verification-a1.json",

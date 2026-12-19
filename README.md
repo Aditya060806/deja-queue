@@ -1,6 +1,6 @@
 # Déjà Queue
 
-[![ci](https://github.com/Aditya060806/deja-queue/actions/workflows/ci.yml/badge.svg)](https://github.com/Aditya060806/deja-queue/actions/workflows/ci.yml)
+[![ci](https://github.com/Aditya060806/deja-queue/actions/workflows/ci.yml/badge.svg)](https://github.com/Aditya060806/deja-queue/actions/workflows/ci.yml) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Aditya060806_deja-queue&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue)
 
 **One order. Two invoices. What happened between them?**
 
@@ -23,7 +23,9 @@ A retry is safe only when the receiver can recognise a repeat of the same logica
 | Pull-the-plug drill, 19 Dec | The controller's process tree was killed as verification started. `npm run resume` took over the dead controller's lock and finished the batch. No completed step ran again and Tirion was not asked twice. | [runs/drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
 | Rehearsal shift, 19 Dec | A 30-minute shift: T02 reproduced and repaired, T05 showed no failure, three rechecks of the T02 repair with new seeds held. 5 of 5 slots succeeded. | [runs/preflight-shift-20261219](runs/preflight-shift-20261219/NOTE.md) |
 
-Every repaired candidate waits in `AWAITING_ANALYSIS`: the SonarQube Cloud project for this repository is not connected yet, and a candidate is never called ready for review without a passing analysis of its exact revision. The first seven-hour unattended shift (`night-20261219`) started on 19 December at 11:46 UTC; its log and report are published only after it ends. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
+A candidate is never called ready for review without a passing SonarQube Cloud analysis of its exact revision. The [SonarQube Cloud project](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue) was connected on 19 December; `npm run analyze` then published the three verified candidates above as draft pull requests [#1](https://github.com/Aditya060806/deja-queue/pull/1), [#2](https://github.com/Aditya060806/deja-queue/pull/2) and [#3](https://github.com/Aditya060806/deja-queue/pull/3). SonarQube Cloud analysed each at the candidate's own commit, every gate passed, and each case moved from `AWAITING_ANALYSIS` to `READY_FOR_REVIEW`. None is merged.
+
+The first seven-hour unattended shift (`night-20261219`) started on 19 December at 11:46 UTC; its log and report are published only after it ends. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
 
 ## How it works
 
@@ -130,7 +132,7 @@ npm run resume -- --run plug-rehearsal
 | `DQ_TIRION_PROFILE`, `DQ_TIRION_MODEL` | Tirion provider profile and model, default `google-2` and `gemini-3.5-flash-lite`. Tirion keeps its own key. |
 | `DQ_TIRION_PATH` | Path to the Tirion executable, when it is not in the default install location. |
 | `DQ_CANDIDATE_ROOT` | Folder for candidate checkouts. Tirion cannot work in a path with non-ASCII characters. |
-| `DQ_SONAR_PROJECT_KEY`, `DQ_SONAR_HOST` | SonarQube Cloud project for candidate analysis. Unset: candidates stay `AWAITING_ANALYSIS`. |
+| `DQ_SONAR_PROJECT_KEY`, `DQ_SONAR_HOST` | SonarQube Cloud project for candidate analysis; this repository's is `Aditya060806_deja-queue`. Unset: candidates stay `AWAITING_ANALYSIS`. |
 | `DQ_PUBLISH_CANDIDATES=1` | Push each verified candidate to a `candidate/...` branch and open a draft pull request for analysis. Never force-pushed, never merged. |
 | `SONAR_TOKEN` | Optional. Public SonarQube Cloud projects can be read without it. |
 
@@ -177,7 +179,7 @@ Adding the job took four pieces, none of them in the crew: the effect and its ke
 - The crew investigates and repairs the invoice job only; the reservation job runs on the harness and in the tests, not yet in the overnight shift.
 - Concurrent deliveries of the same operation are not tested.
 - Live runs use free-tier Gemini models; a daily quota can end a repair early, which is recorded as a failed repair, never as a pass.
-- SonarQube Cloud analysis of candidates needs the project connected and `DQ_PUBLISH_CANDIDATES=1`.
+- Candidate analysis needs `DQ_SONAR_PROJECT_KEY` and `DQ_PUBLISH_CANDIDATES=1`, because SonarQube Cloud analyses a candidate only as a pull request. The first night shift started before the project was connected and runs without them; its verified candidates are to be analysed with `npm run analyze` once it ends.
 
 ## Cost
 

@@ -30,7 +30,7 @@ h3{font-size:22px;line-height:1.25;margin:2px 0 8px}
 .unknown,.missing{color:var(--wait);font-style:italic}
 .needs{list-style:none;padding:0;margin:0}
 .needs li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
-.needs .next{grid-column:1/-1;color:var(--wait);font-size:14px}
+.needs .next{grid-column:1/-1;color:var(--wait);font-size:14px;overflow-wrap:anywhere}
 .case-title{font-weight:600}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
@@ -62,7 +62,7 @@ select,button{font:inherit;padding:4px 8px;border:1px solid var(--ink);backgroun
 .facts dt{color:var(--wait)}.facts dd{margin:0}
 .facts ul{margin:0;padding-left:18px}
 .next-action dd{font-weight:700}
-.note{display:block;color:var(--wait);font-size:14px}
+.note{display:block;color:var(--wait);font-size:14px;overflow-wrap:anywhere}
 .hash{font-size:12px}
 .replay{display:flex;gap:8px;align-items:center;background:var(--soft);padding:8px 10px;border-radius:4px;margin:12px 0}
 .replay code{flex:1}
@@ -85,24 +85,24 @@ footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:10px;font-siz
 <header class="masthead">
   <span class="brand">DÉJÀ QUEUE</span><span class="tag">NIGHT SHIFT</span>
   <nav aria-label="Report"><a href="#all">All experiments</a><a href="#recovery">Recovery</a><a href="events.jsonl">Run log</a></nav>
-  <p class="runline">Run <code>t03-live-20261219b</code> · Manual run · Generated <time datetime="2026-12-19T11:53:02.565Z">2026-12-19 11:53 UTC</time></p>
+  <p class="runline">Run <code>t03-live-20261219b</code> · Manual run · Generated <time datetime="2026-12-19T16:15:36.328Z">2026-12-19 16:15 UTC</time></p>
 </header>
 <main>
 <section aria-labelledby="h-handover">
   <h1 id="h-handover" class="headline">Good morning. One order had a twin.</h1>
-  <p class="lede">1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification. 1 await SonarQube analysis.</p>
-  <ul class="counts"><li><a href="#all" data-filter="READY_FOR_REVIEW" class="ok"><span class="n">0</span> ready for review</a></li><li><a href="#all" data-filter="AWAITING_ANALYSIS" class="wait"><span class="n">1</span> awaiting analysis</a></li><li><a href="#all" data-filter="BLOCKED" class="bad"><span class="n">0</span> blocked</a></li><li><a href="#all" data-filter="INCONCLUSIVE" class="wait"><span class="n">0</span> inconclusive</a></li><li><a href="#all" data-filter="NO_FAILURE_OBSERVED" class="none"><span class="n">0</span> no failure observed</a></li></ul>
+  <p class="lede">1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification.</p>
+  <ul class="counts"><li><a href="#all" data-filter="READY_FOR_REVIEW" class="ok"><span class="n">1</span> ready for review</a></li><li><a href="#all" data-filter="AWAITING_ANALYSIS" class="wait"><span class="n">0</span> awaiting analysis</a></li><li><a href="#all" data-filter="BLOCKED" class="bad"><span class="n">0</span> blocked</a></li><li><a href="#all" data-filter="INCONCLUSIVE" class="wait"><span class="n">0</span> inconclusive</a></li><li><a href="#all" data-filter="NO_FAILURE_OBSERVED" class="none"><span class="n">0</span> no failure observed</a></li></ul>
 </section>
-<section aria-labelledby="h-needs"><h2 id="h-needs">Needs you</h2><ul class="needs"><li><a href="#case-T03-s1"><span class="case-title">T03 crash after commit</span></a> <span class="badge wait"><span aria-hidden="true">◷</span> Awaiting analysis</span><span class="next">Wait for SonarQube analysis of revision 597314c80847c053b5ab4452d8e091532860e7c6.</span></li></ul></section>
-<section id="all" aria-labelledby="h-all"><h2 id="h-all">All experiments</h2><label class="filter">Show <select id="verdict-filter"><option value="ALL">All statuses</option><option value="AWAITING_ANALYSIS">Awaiting analysis</option></select></label>
+<section aria-labelledby="h-needs"><h2 id="h-needs">Needs you</h2><ul class="needs"><li><a href="#case-T03-s1"><span class="case-title">T03 crash after commit</span></a> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span><span class="next">Review the patch before merging. Human approval is required.</span></li></ul></section>
+<section id="all" aria-labelledby="h-all"><h2 id="h-all">All experiments</h2><label class="filter">Show <select id="verdict-filter"><option value="ALL">All statuses</option><option value="READY_FOR_REVIEW">Ready for review</option></select></label>
   <p id="showing" aria-live="polite">Showing 1 of 1</p>
   <div class="scroll"><table id="experiments">
     <thead><tr><th scope="col">Case</th><th scope="col">Scenario</th><th scope="col">Experiment</th><th scope="col">Verdict</th><th scope="col" class="num">Invoices before</th><th scope="col" class="num">Invoices after</th></tr></thead>
-    <tbody><tr data-verdict="AWAITING_ANALYSIS">
+    <tbody><tr data-verdict="READY_FOR_REVIEW">
       <td><a href="#case-T03-s1"><code>T03-s1</code></a></td>
       <td>T03 crash after commit</td>
       <td>bug confirmed</td>
-      <td><span class="badge wait"><span aria-hidden="true">◷</span> Awaiting analysis</span></td>
+      <td><span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span></td>
       <td class="num">2</td>
       <td class="num">1</td>
     </tr></tbody>
@@ -116,7 +116,7 @@ footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:10px;font-siz
     <header class="receipt-head">
       <p class="case-id"><code>T03-s1</code></p>
       <h3 id="title-T03-s1">T03 crash after commit</h3>
-      <span class="badge wait"><span aria-hidden="true">◷</span> Awaiting analysis</span>
+      <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span>
     </header>
     <p class="sub">Scenario T03 · seed 1 · original revision <code title="ee9d6e563418b0070c0a2db0d51d7aaf1128f79a">ee9d6e56</code> · candidate <code title="597314c80847c053b5ab4452d8e091532860e7c6">597314c8</code></p>
     <div class="scroll"><table class="compare">
@@ -127,14 +127,14 @@ footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:10px;font-siz
     <ol class="steps"><li><span class="step-n">01</span><div><strong>Investigator</strong><details><summary>This scenario tests the exact condition where a retry occurs after the invoice was already commi…</summary><p>This scenario tests the exact condition where a retry occurs after the invoice was already committed by the receiver, allowing us to observe idempotency and duplicate handling when the job is delivered again.</p></details></div><span class="step-link"><a href="cases/T03-s1/case.json">frozen case</a></span></li><li><span class="step-n">02</span><div><strong>Experiment</strong><details><summary>BUG_CONFIRMED on the original worker</summary><p>BUG_CONFIRMED on the original worker</p></details></div><span class="step-link"><a href="cases/T03-s1/experiment.json">ledger and deliveries</a></span></li><li><span class="step-n">03</span><div><strong>Repairer</strong><details><summary>Operation op-A-1 failed because the first delivery crashed post-commit after a commit request wa…</summary><p>Operation op-A-1 failed because the first delivery crashed post-commit after a commit request was sent, leading to a second attempt that created a duplicate invoice. The worker source script blindly sends a `COMMIT_REQUEST` for every job run without checking if an invoice has already been committed or generated for that operation. To fix this, the worker must be changed to prevent duplicate commit requests when recovering from a post-commit crash.</p></details></div><span class="step-link"><a href="cases/T03-s1/repair-task-a1.md">task given to Tirion</a></span></li><li><span class="step-n">04</span><div><strong>Tirion</strong><details><summary>PROPOSED (Tirion succeeded), attempt 1</summary><p>PROPOSED (Tirion succeeded), attempt 1</p></details></div><span class="step-link"><a href="cases/T03-s1/candidate-a1.diff">diff</a></span></li><li><span class="step-n">05</span><div><strong>Verifier</strong><details><summary>Analysis is still pending or missing for revision 597314c80847c053b5ab4452d8e091532860e7c6, leav…</summary><p>Analysis is still pending or missing for revision 597314c80847c053b5ab4452d8e091532860e7c6, leaving the verification incomplete. The system checked invoice counts and seven automated controls (T01 through T07), where several candidate checks improved over the original but the overall analysis is not finished. You must wait for the SonarQube analysis of the current revision to conclude before proceeding further.</p></details></div><span class="step-link"><a href="cases/T03-s1/verification-a1.json">verification</a></span></li></ol>
     
     <dl class="facts">
-      <div><dt>Analysis</dt><dd><span class="badge wait"><span aria-hidden="true">◷</span> Awaiting analysis</span> <span class="note">SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)</span></dd></div>
+      <div><dt>Analysis</dt><dd><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span> <a href="https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&amp;pullRequest=1" rel="noopener noreferrer">SonarQube Cloud analysis</a> of <code title="597314c80847c053b5ab4452d8e091532860e7c6">597314c8</code></dd></div>
       <div><dt>Tirion session</dt><dd><code>sess_071b3073ef49d8e6</code></dd></div>
       <div><dt>Diff hash</dt><dd><code class="hash">339c5eb76334a316ec1523af823b4bb00c825e7cac6096ed3b145a821700a8f7</code></dd></div>
-      <div><dt>Reasons</dt><dd><ul><li>analysis is pending or missing</li></ul></dd></div>
-      <div class="next-action"><dt>Next action</dt><dd>Wait for SonarQube analysis of revision 597314c80847c053b5ab4452d8e091532860e7c6.</dd></div>
+      
+      <div class="next-action"><dt>Next action</dt><dd>Review the patch before merging. Human approval is required.</dd></div>
     </dl>
     <div class="replay"><code tabindex="0" id="cmd-T03-s1">npm run replay -- --run t03-live-20261219b --case T03-s1</code><button type="button" data-copy="cmd-T03-s1">Copy</button></div>
-    <p class="evidence">Evidence: <a href="cases/T03-s1/agent-notes.json">agent-notes.json</a> · <a href="cases/T03-s1/analysis-a1.json">analysis-a1.json</a> · <a href="cases/T03-s1/candidate-a1.diff">candidate-a1.diff</a> · <a href="cases/T03-s1/case.json">case.json</a> · <a href="cases/T03-s1/case.sha256">case.sha256</a> · <a href="cases/T03-s1/decision-a1.json">decision-a1.json</a> · <a href="cases/T03-s1/experiment.json">experiment.json</a> · <a href="cases/T03-s1/repair-a1.json">repair-a1.json</a> · <a href="cases/T03-s1/repair-task-a1.md">repair-task-a1.md</a> · <a href="cases/T03-s1/verification-a1.json">verification-a1.json</a> · <a href="cases/T03-s1/receipt.json">receipt.json</a></p>
+    <p class="evidence">Evidence: <a href="cases/T03-s1/agent-notes.json">agent-notes.json</a> · <a href="cases/T03-s1/analysis-a1.json">analysis-a1.json</a> · <a href="cases/T03-s1/candidate-a1.diff">candidate-a1.diff</a> · <a href="cases/T03-s1/case.json">case.json</a> · <a href="cases/T03-s1/case.sha256">case.sha256</a> · <a href="cases/T03-s1/decision-a1.json">decision-a1.json</a> · <a href="cases/T03-s1/experiment.json">experiment.json</a> · <a href="cases/T03-s1/publish-a1.json">publish-a1.json</a> · <a href="cases/T03-s1/repair-a1.json">repair-a1.json</a> · <a href="cases/T03-s1/repair-task-a1.md">repair-task-a1.md</a> · <a href="cases/T03-s1/verification-a1.json">verification-a1.json</a> · <a href="cases/T03-s1/receipt.json">receipt.json</a></p>
   </article></section>
 
 </main>

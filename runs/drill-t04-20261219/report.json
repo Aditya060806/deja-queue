@@ -1,6 +1,6 @@
 {
   "runId": "drill-t04-20261219",
-  "generatedAt": "2026-12-19T11:53:11.774Z",
+  "generatedAt": "2026-12-19T16:15:40.390Z",
   "shift": null,
   "timeline": {
     "firstEventAt": "2026-12-19T10:50:48.311Z",
@@ -85,11 +85,9 @@
       "title": "T04 lost reply",
       "seed": 1,
       "experimentStatus": "BUG_CONFIRMED",
-      "verdict": "AWAITING_ANALYSIS",
-      "reasons": [
-        "analysis is pending or missing"
-      ],
-      "nextAction": "Wait for SonarQube analysis of revision fd0fa8d6b52ed1a9312606d72bece874cd3f4cbe.",
+      "verdict": "READY_FOR_REVIEW",
+      "reasons": [],
+      "nextAction": "Review the patch before merging. Human approval is required.",
       "attempts": 1,
       "repairStatus": "PROPOSED",
       "tirionStatus": "succeeded",
@@ -139,9 +137,14 @@
         }
       ],
       "analysis": {
-        "status": "missing",
-        "checkedAt": "2026-12-19T10:53:27.819Z",
-        "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+        "status": "passed",
+        "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=2",
+        "analyzedRevision": "fd0fa8d6b52ed1a9312606d72bece874cd3f4cbe",
+        "gate": "OK",
+        "failedConditions": [],
+        "issues": [],
+        "checkedAt": "2026-12-19T16:13:29.290Z",
+        "note": ""
       },
       "notes": {
         "investigator": "Since no cases have been run yet, T04 is the only allowed scenario to test whether a worker redelivery after sending a request duplicates the downstream effect.",
@@ -157,6 +160,7 @@
         "case.sha256",
         "decision-a1.json",
         "experiment.json",
+        "publish-a1.json",
         "repair-a1.json",
         "repair-task-a1.md",
         "verification-a1.json",
@@ -170,8 +174,8 @@
     "confirmedFailures": 1,
     "repairsAttempted": 1,
     "repairsVerified": 1,
-    "readyForReview": 0,
-    "awaitingAnalysis": 1,
+    "readyForReview": 1,
+    "awaitingAnalysis": 0,
     "blocked": 0,
     "inconclusive": 0,
     "noFailureObserved": 0,
@@ -179,13 +183,13 @@
     "rechecksHeld": 0,
     "rechecksRegressed": 0
   },
-  "headline": "Good morning. One order had a twin. 1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification. 1 await SonarQube analysis.",
+  "headline": "Good morning. One order had a twin. 1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification.",
   "needsYou": [
     {
       "caseId": "T04-s1",
       "title": "T04 lost reply",
-      "verdict": "AWAITING_ANALYSIS",
-      "nextAction": "Wait for SonarQube analysis of revision fd0fa8d6b52ed1a9312606d72bece874cd3f4cbe."
+      "verdict": "READY_FOR_REVIEW",
+      "nextAction": "Review the patch before merging. Human approval is required."
     }
   ],
   "problems": []
