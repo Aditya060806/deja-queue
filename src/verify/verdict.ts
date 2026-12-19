@@ -1,5 +1,7 @@
 import { checkChangedPaths } from '../repair/paths.js';
 
+export const REQUIRED_CONTROL_IDS = ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07'];
+
 export type CaseVerdict = 'READY_FOR_REVIEW' | 'AWAITING_ANALYSIS' | 'BLOCKED' | 'INCONCLUSIVE';
 
 export interface AnalysisResult {
@@ -17,104 +19,119 @@ export interface VerificationFacts {
   suiteExitCode: number | null;
   candidateRevision: string;
   analysis: AnalysisResult;
+  repairStatus: string;
+  evidenceProblems: string[];
 }
 
 export function decideVerdict(facts: VerificationFacts): { verdict: CaseVerdict; reasons: string[]; nextAction: string } {
   const reasons: string[] = [];
   let verdict: CaseVerdict = 'READY_FOR_REVIEW';
+  let firstBlockedReason: string | null = null;
+  let firstInconclusiveReason: string | null = null;
+
+  function pushReason(msg: string, type: 'BLOCKED' | 'INCONCLUSIVE') {
+    reasons.push(msg);
+    if (type === 'BLOCKED') {
+      if (verdict !== 'BLOCKED') firstBlockedReason = msg;
+      verdict = 'BLOCKED';
+    } else {
+      if (verdict !== 'BLOCKED') {
+        if (verdict !== 'INCONCLUSIVE') firstInconclusiveReason = msg;
+        verdict = 'INCONCLUSIVE';
+      }
+    }
+  }
 
   // Rule 1: pathCheck.noChanges -> BLOCKED
   if (facts.pathCheck.noChanges) {
-    verdict = 'BLOCKED';
-    reasons.push('no change was proposed');
+    pushReason('no change was proposed', 'BLOCKED');
   }
 
   // Rule 2: Any rejected path -> BLOCKED
   if (facts.pathCheck.rejected && facts.pathCheck.rejected.length > 0) {
-    verdict = 'BLOCKED';
     for (const rej of facts.pathCheck.rejected) {
       if (rej.reason === 'protected') {
-        reasons.push(`prohibited edit: ${rej.path} (protected)`);
+        pushReason(`prohibited edit: ${rej.path} (protected)`, 'BLOCKED');
       } else {
-        reasons.push(`prohibited edit: ${rej.path} (outside allowlist)`);
+        pushReason(`prohibited edit: ${rej.path} (outside allowlist)`, 'BLOCKED');
       }
     }
   }
 
   // Rule 3: verificationFilesIntact false -> BLOCKED
   if (!facts.verificationFilesIntact) {
-    verdict = 'BLOCKED';
-    reasons.push('verification files changed during the run');
+    pushReason('verification files changed during the run', 'BLOCKED');
+  }
+
+  // Rule new-a: repairStatus
+  if (facts.repairStatus !== 'PROPOSED') {
+    pushReason(`repair status ${facts.repairStatus}`, 'BLOCKED');
+  }
+
+  // Rule new-b: evidenceProblems
+  for (const prob of facts.evidenceProblems) {
+    pushReason(`evidence changed: ${prob}`, 'BLOCKED');
+  }
+
+  // Rule new-c: missing required controls
+  const missingControls = REQUIRED_CONTROL_IDS.filter(id => !facts.controls.some(c => c.id === id));
+  if (missingControls.length > 0) {
+    pushReason(`required controls did not run: ${missingControls.join(', ')}`, 'INCONCLUSIVE');
+  }
+
+  // Rule new-d: candidateRevision format
+  if (!/^[0-9a-f]{40}$/.test(facts.candidateRevision)) {
+    pushReason('candidate revision unknown', 'INCONCLUSIVE');
   }
 
   // Rule 4: regressionOnOriginal is not FAIL -> INCONCLUSIVE
   if (facts.regressionOnOriginal !== 'FAIL') {
-    if (verdict !== 'BLOCKED') {
-      verdict = 'INCONCLUSIVE';
-    }
-    reasons.push('the failure did not reproduce on the original revision');
+    pushReason('the failure did not reproduce on the original revision', 'INCONCLUSIVE');
   }
 
   // Rule 5: Any INCONCLUSIVE regression or control -> INCONCLUSIVE
   if (facts.regressionOnCandidate === 'INCONCLUSIVE') {
-    if (verdict !== 'BLOCKED') {
-      verdict = 'INCONCLUSIVE';
-    }
-    reasons.push('regression on candidate is inconclusive');
+    pushReason('regression on candidate is inconclusive', 'INCONCLUSIVE');
   }
 
   for (const ctrl of facts.controls) {
     if (ctrl.verdict === 'INCONCLUSIVE') {
-      if (verdict !== 'BLOCKED') {
-        verdict = 'INCONCLUSIVE';
-      }
-      reasons.push(`control ${ctrl.id} is inconclusive`);
+      pushReason(`control ${ctrl.id} is inconclusive`, 'INCONCLUSIVE');
     }
   }
 
   // Rule 6: regressionOnCandidate FAIL, any control FAIL, or suiteExitCode not 0 -> BLOCKED. null suiteExitCode -> INCONCLUSIVE.
   if (facts.regressionOnCandidate === 'FAIL') {
-    verdict = 'BLOCKED';
-    reasons.push('regression on candidate failed');
+    pushReason('regression on candidate failed', 'BLOCKED');
   }
 
   for (const ctrl of facts.controls) {
     if (ctrl.verdict === 'FAIL') {
-      verdict = 'BLOCKED';
-      reasons.push(`control ${ctrl.id} failed`);
+      pushReason(`control ${ctrl.id} failed`, 'BLOCKED');
     }
   }
 
   if (facts.suiteExitCode === null) {
-    if (verdict !== 'BLOCKED') {
-      verdict = 'INCONCLUSIVE';
-    }
-    reasons.push('test suite did not run (exit code null)');
+    pushReason('test suite did not run (exit code null)', 'INCONCLUSIVE');
   } else if (facts.suiteExitCode !== 0) {
-    verdict = 'BLOCKED';
-    reasons.push(`test suite exited with code ${facts.suiteExitCode}`);
+    pushReason(`test suite exited with code ${facts.suiteExitCode}`, 'BLOCKED');
   }
 
   // Rule 7: Behaviour passed, then look at analysis
   // BLOCKED wins over INCONCLUSIVE, and both win over AWAITING_ANALYSIS and READY_FOR_REVIEW.
-  if (verdict !== 'BLOCKED' && verdict !== 'INCONCLUSIVE') {
+  if (verdict === 'READY_FOR_REVIEW') {
     const analysis = facts.analysis;
     if (analysis.status === 'passed') {
-      if (analysis.analyzedRevision === facts.candidateRevision) {
-        verdict = 'READY_FOR_REVIEW';
-      } else {
-        verdict = 'INCONCLUSIVE';
-        reasons.push(`analysis is for revision ${analysis.analyzedRevision || 'unknown'}, candidate is ${facts.candidateRevision}`);
+      if (analysis.analyzedRevision !== facts.candidateRevision) {
+        pushReason(`analysis is for revision ${analysis.analyzedRevision || 'unknown'}, candidate is ${facts.candidateRevision}`, 'INCONCLUSIVE');
       }
     } else if (analysis.status === 'failed') {
-      verdict = 'BLOCKED';
-      reasons.push('analysis failed');
+      pushReason('analysis failed', 'BLOCKED');
     } else if (analysis.status === 'pending' || analysis.status === 'missing') {
       verdict = 'AWAITING_ANALYSIS';
       reasons.push('analysis is pending or missing');
     } else if (analysis.status === 'timeout') {
-      verdict = 'INCONCLUSIVE';
-      reasons.push('analysis timed out');
+      pushReason('analysis timed out', 'INCONCLUSIVE');
     }
   }
 
@@ -124,8 +141,10 @@ export function decideVerdict(facts: VerificationFacts): { verdict: CaseVerdict;
     nextAction = 'Review the patch before merging. Human approval is required.';
   } else if (verdict === 'AWAITING_ANALYSIS') {
     nextAction = `Wait for SonarQube analysis of revision ${facts.candidateRevision}.`;
+  } else if (verdict === 'BLOCKED') {
+    nextAction = firstBlockedReason || reasons[0];
   } else {
-    nextAction = reasons.length > 0 ? reasons[0] : 'Action required.';
+    nextAction = firstInconclusiveReason || reasons[0];
   }
 
   return {

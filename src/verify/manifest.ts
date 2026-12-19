@@ -12,7 +12,11 @@ export const VERIFICATION_FILES = [
   'src/worker/invoice-worker.ts',
   'package.json',
   'package-lock.json',
-  'tsconfig.json'
+  'tsconfig.json',
+  'src/workflows/',
+  'src/cli/',
+  'tirion-settings.toml',
+  '.sonarcloud.properties'
 ];
 
 function walkDir(dir: string, fileList: string[] = []): string[] {

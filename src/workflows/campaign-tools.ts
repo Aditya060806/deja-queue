@@ -289,7 +289,9 @@ export async function runVerify(ctx: CampaignContext, req: { caseId: string; att
     controls: [],
     suiteExitCode: 0,
     candidateRevision: '',
-    analysis: { status: 'missing' }
+    analysis: { status: 'missing' },
+    repairStatus: 'PROPOSED',
+    evidenceProblems: []
   };
 
   const decision = decideVerdict(facts);

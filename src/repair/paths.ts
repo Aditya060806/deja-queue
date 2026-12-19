@@ -14,7 +14,12 @@ export const PROTECTED_PATHS = [
   'tirion-settings.toml',
   'AGENTS.md',
   'sonar-project.properties',
-  '.github/'
+  '.github/',
+  'src/workflows/',
+  'src/cli/',
+  '.sonarcloud.properties',
+  '.gitignore',
+  'runs/'
 ];
 
 export function checkChangedPaths(
