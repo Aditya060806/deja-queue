@@ -1,0 +1,26 @@
+{
+  "caseId": "T04-s1",
+  "attempt": 2,
+  "requestId": "night-20261219-T04-s1-a2",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I updated `src/worker/child-worker.ts` to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` sent over IPC, ensuring retried operations or recovered runs reuse the same idempotency key (`job.operationId`) rather than generating duplicate invoices. All tests passed successfully.\n\nI updated `src/worker/child-worker.ts` to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` IPC message, ensuring that retried operations reuse the operation ID as the idempotency key to prevent duplicate invoice creation.",
+    "tirionSessionId": "sess_e27cf3da543fb5f2",
+    "subagentSessionId": "subagent_session_37f615a0-45ac-4d1c-8d95-795d39680903",
+    "exitCode": 0,
+    "startedAt": "2026-12-19T12:09:43.741Z",
+    "finishedAt": "2026-12-19T12:12:02.630Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "bb53c4005166550d328ce426d17a9b5545fbb4ae7e4ae51f8ed4b2e9a4254237",
+  "candidateRevision": "7f2b8e9f40df74740552efdf006abdea7d033fed",
+  "baseRevision": "bc9dd2ff9d06628f3409513e873bbf7f73194f05"
+}

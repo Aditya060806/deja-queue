@@ -1,0 +1,30 @@
+{
+  "id": "T02",
+  "title": "T02 duplicate delivery",
+  "seed": 1,
+  "deliveries": [
+    {
+      "deliveryId": "dlv-T02-1-1",
+      "operationId": "op-A-1",
+      "amount": 12500,
+      "attempt": 1,
+      "fault": "none"
+    },
+    {
+      "deliveryId": "dlv-T02-2-1",
+      "operationId": "op-A-1",
+      "amount": 12500,
+      "attempt": 2,
+      "fault": "none"
+    }
+  ],
+  "expected": {
+    "invoices": [
+      {
+        "operationId": "op-A-1",
+        "amount": 12500
+      }
+    ],
+    "finalOutcome": "completed"
+  }
+}

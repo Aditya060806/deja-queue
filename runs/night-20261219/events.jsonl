@@ -1,0 +1,596 @@
+{"ts":"2026-12-19T11:46:18.990Z","seq":1,"runId":"night-20261219","pid":31624,"kind":"shift.started","note":"ends 2026-12-19T18:46:18.988Z; 0 interrupted slot(s)"}
+{"ts":"2026-12-19T11:46:18.993Z","seq":2,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b01","status":"investigate"}
+{"ts":"2026-12-19T11:46:19.089Z","seq":3,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b01","note":"tool journal explicit"}
+{"ts":"2026-12-19T11:46:19.102Z","seq":4,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"input"}
+{"ts":"2026-12-19T11:46:19.109Z","seq":5,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"input"}
+{"ts":"2026-12-19T11:46:19.116Z","seq":6,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:46:19.119Z","seq":7,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"investigate"}
+{"ts":"2026-12-19T11:46:20.101Z","seq":8,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"investigate"}
+{"ts":"2026-12-19T11:46:20.105Z","seq":9,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:46:20.106Z","seq":10,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"experiment"}
+{"ts":"2026-12-19T11:46:21.863Z","seq":11,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"experiment"}
+{"ts":"2026-12-19T11:46:21.868Z","seq":12,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:46:21.870Z","seq":13,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"plan_repair"}
+{"ts":"2026-12-19T11:46:23.404Z","seq":14,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"plan_repair"}
+{"ts":"2026-12-19T11:46:23.409Z","seq":15,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:46:23.411Z","seq":16,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"repair"}
+{"ts":"2026-12-19T11:46:50.419Z","seq":17,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"repair"}
+{"ts":"2026-12-19T11:46:50.423Z","seq":18,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:46:50.425Z","seq":19,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"verify"}
+{"ts":"2026-12-19T11:48:05.239Z","seq":20,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"verify"}
+{"ts":"2026-12-19T11:48:05.247Z","seq":21,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:48:05.249Z","seq":22,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"analyze"}
+{"ts":"2026-12-19T11:48:05.297Z","seq":23,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"analyze"}
+{"ts":"2026-12-19T11:48:05.301Z","seq":24,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:48:05.303Z","seq":25,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"latest"}
+{"ts":"2026-12-19T11:48:05.346Z","seq":26,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"latest"}
+{"ts":"2026-12-19T11:48:05.352Z","seq":27,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:48:05.354Z","seq":28,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"explain"}
+{"ts":"2026-12-19T11:48:06.625Z","seq":29,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"explain"}
+{"ts":"2026-12-19T11:48:06.630Z","seq":30,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:48:06.632Z","seq":31,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"record_explanation"}
+{"ts":"2026-12-19T11:48:06.662Z","seq":32,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"record_explanation"}
+{"ts":"2026-12-19T11:48:06.666Z","seq":33,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:48:06.668Z","seq":34,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"report"}
+{"ts":"2026-12-19T11:48:06.748Z","seq":35,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"report"}
+{"ts":"2026-12-19T11:48:06.764Z","seq":36,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:48:06.771Z","seq":37,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b01","nodeId":"final"}
+{"ts":"2026-12-19T11:48:06.774Z","seq":38,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b01","nodeId":"final"}
+{"ts":"2026-12-19T11:48:06.778Z","seq":39,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"after_superstep"}
+{"ts":"2026-12-19T11:48:06.784Z","seq":40,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b01","status":"finished"}
+{"ts":"2026-12-19T11:48:06.786Z","seq":41,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b01"}
+{"ts":"2026-12-19T11:48:06.790Z","seq":42,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b01","status":"AWAITING_ANALYSIS","caseId":"T03-s1"}
+{"ts":"2026-12-19T11:48:06.794Z","seq":43,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b01","status":"succeeded","caseId":"T03-s1","note":"verdict AWAITING_ANALYSIS"}
+{"ts":"2026-12-19T11:48:06.796Z","seq":44,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T12:06:18.988Z"}
+{"ts":"2026-12-19T12:06:19.005Z","seq":45,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b02","status":"investigate"}
+{"ts":"2026-12-19T12:06:19.134Z","seq":46,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b02","note":"tool journal explicit"}
+{"ts":"2026-12-19T12:06:19.143Z","seq":47,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"input"}
+{"ts":"2026-12-19T12:06:19.149Z","seq":48,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"input"}
+{"ts":"2026-12-19T12:06:19.156Z","seq":49,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:06:19.159Z","seq":50,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"investigate"}
+{"ts":"2026-12-19T12:06:20.015Z","seq":51,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"investigate"}
+{"ts":"2026-12-19T12:06:20.021Z","seq":52,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:06:20.023Z","seq":53,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"experiment"}
+{"ts":"2026-12-19T12:06:21.513Z","seq":54,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"experiment"}
+{"ts":"2026-12-19T12:06:21.517Z","seq":55,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:06:21.519Z","seq":56,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"plan_repair"}
+{"ts":"2026-12-19T12:06:22.907Z","seq":57,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"plan_repair"}
+{"ts":"2026-12-19T12:06:22.911Z","seq":58,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:06:22.914Z","seq":59,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"repair"}
+{"ts":"2026-12-19T12:08:11.396Z","seq":60,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"repair"}
+{"ts":"2026-12-19T12:08:11.400Z","seq":61,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:08:11.402Z","seq":62,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"verify"}
+{"ts":"2026-12-19T12:09:43.503Z","seq":63,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"verify"}
+{"ts":"2026-12-19T12:09:43.508Z","seq":64,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:09:43.510Z","seq":65,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"analyze"}
+{"ts":"2026-12-19T12:09:43.529Z","seq":66,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"analyze"}
+{"ts":"2026-12-19T12:09:43.531Z","seq":67,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:09:43.533Z","seq":68,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"repair_retry"}
+{"ts":"2026-12-19T12:12:05.378Z","seq":69,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"repair_retry"}
+{"ts":"2026-12-19T12:12:05.400Z","seq":70,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:12:05.409Z","seq":71,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"verify_retry"}
+{"ts":"2026-12-19T12:15:19.929Z","seq":72,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"verify_retry"}
+{"ts":"2026-12-19T12:15:19.938Z","seq":73,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:15:19.944Z","seq":74,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"analyze_retry"}
+{"ts":"2026-12-19T12:15:20.034Z","seq":75,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"analyze_retry"}
+{"ts":"2026-12-19T12:15:20.047Z","seq":76,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:15:20.053Z","seq":77,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"latest"}
+{"ts":"2026-12-19T12:15:20.125Z","seq":78,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"latest"}
+{"ts":"2026-12-19T12:15:20.138Z","seq":79,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:15:20.145Z","seq":80,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"explain"}
+{"ts":"2026-12-19T12:15:21.296Z","seq":81,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"explain"}
+{"ts":"2026-12-19T12:15:21.306Z","seq":82,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:15:21.317Z","seq":83,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"record_explanation"}
+{"ts":"2026-12-19T12:15:21.389Z","seq":84,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"record_explanation"}
+{"ts":"2026-12-19T12:15:21.410Z","seq":85,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:15:21.416Z","seq":86,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"report"}
+{"ts":"2026-12-19T12:15:21.602Z","seq":87,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"report"}
+{"ts":"2026-12-19T12:15:21.616Z","seq":88,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:15:21.618Z","seq":89,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b02","nodeId":"final"}
+{"ts":"2026-12-19T12:15:21.625Z","seq":90,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b02","nodeId":"final"}
+{"ts":"2026-12-19T12:15:21.639Z","seq":91,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"after_superstep"}
+{"ts":"2026-12-19T12:15:21.657Z","seq":92,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b02","status":"finished"}
+{"ts":"2026-12-19T12:15:21.661Z","seq":93,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b02"}
+{"ts":"2026-12-19T12:15:21.674Z","seq":94,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b02","status":"AWAITING_ANALYSIS","caseId":"T04-s1"}
+{"ts":"2026-12-19T12:15:21.685Z","seq":95,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b02","status":"succeeded","caseId":"T04-s1","note":"verdict AWAITING_ANALYSIS"}
+{"ts":"2026-12-19T12:15:21.692Z","seq":96,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T12:26:18.988Z"}
+{"ts":"2026-12-19T12:26:19.004Z","seq":97,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b03","status":"investigate"}
+{"ts":"2026-12-19T12:26:19.079Z","seq":98,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b03","note":"tool journal explicit"}
+{"ts":"2026-12-19T12:26:19.083Z","seq":99,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"input"}
+{"ts":"2026-12-19T12:26:19.085Z","seq":100,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"input"}
+{"ts":"2026-12-19T12:26:19.091Z","seq":101,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:26:19.093Z","seq":102,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"investigate"}
+{"ts":"2026-12-19T12:26:20.040Z","seq":103,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"investigate"}
+{"ts":"2026-12-19T12:26:20.043Z","seq":104,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:26:20.043Z","seq":105,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"experiment"}
+{"ts":"2026-12-19T12:26:21.076Z","seq":106,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"experiment"}
+{"ts":"2026-12-19T12:26:21.079Z","seq":107,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:26:21.080Z","seq":108,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"plan_repair"}
+{"ts":"2026-12-19T12:26:22.088Z","seq":109,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"plan_repair"}
+{"ts":"2026-12-19T12:26:22.092Z","seq":110,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:26:22.093Z","seq":111,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"repair"}
+{"ts":"2026-12-19T12:26:30.478Z","seq":112,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"repair"}
+{"ts":"2026-12-19T12:26:30.480Z","seq":113,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:26:30.481Z","seq":114,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"verify"}
+{"ts":"2026-12-19T12:27:10.062Z","seq":115,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"verify"}
+{"ts":"2026-12-19T12:27:10.064Z","seq":116,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:27:10.064Z","seq":117,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"analyze"}
+{"ts":"2026-12-19T12:27:10.078Z","seq":118,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"analyze"}
+{"ts":"2026-12-19T12:27:10.081Z","seq":119,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:27:10.083Z","seq":120,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"repair_retry"}
+{"ts":"2026-12-19T12:27:20.039Z","seq":121,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"repair_retry"}
+{"ts":"2026-12-19T12:27:20.041Z","seq":122,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:27:20.042Z","seq":123,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"verify_retry"}
+{"ts":"2026-12-19T12:27:58.686Z","seq":124,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"verify_retry"}
+{"ts":"2026-12-19T12:27:58.688Z","seq":125,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:27:58.689Z","seq":126,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"analyze_retry"}
+{"ts":"2026-12-19T12:27:58.702Z","seq":127,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"analyze_retry"}
+{"ts":"2026-12-19T12:27:58.704Z","seq":128,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:27:58.705Z","seq":129,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"latest"}
+{"ts":"2026-12-19T12:27:58.719Z","seq":130,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"latest"}
+{"ts":"2026-12-19T12:27:58.722Z","seq":131,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:27:58.722Z","seq":132,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"explain"}
+{"ts":"2026-12-19T12:27:59.680Z","seq":133,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"explain"}
+{"ts":"2026-12-19T12:27:59.682Z","seq":134,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:27:59.683Z","seq":135,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"record_explanation"}
+{"ts":"2026-12-19T12:27:59.699Z","seq":136,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"record_explanation"}
+{"ts":"2026-12-19T12:27:59.701Z","seq":137,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:27:59.702Z","seq":138,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"report"}
+{"ts":"2026-12-19T12:27:59.737Z","seq":139,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"report"}
+{"ts":"2026-12-19T12:27:59.739Z","seq":140,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:27:59.741Z","seq":141,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b03","nodeId":"final"}
+{"ts":"2026-12-19T12:27:59.742Z","seq":142,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b03","nodeId":"final"}
+{"ts":"2026-12-19T12:27:59.744Z","seq":143,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"after_superstep"}
+{"ts":"2026-12-19T12:27:59.746Z","seq":144,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b03","status":"finished"}
+{"ts":"2026-12-19T12:27:59.747Z","seq":145,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b03"}
+{"ts":"2026-12-19T12:27:59.748Z","seq":146,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b03","status":"BLOCKED","caseId":"T07-s1"}
+{"ts":"2026-12-19T12:27:59.750Z","seq":147,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b03","status":"succeeded","caseId":"T07-s1","note":"verdict BLOCKED"}
+{"ts":"2026-12-19T12:27:59.751Z","seq":148,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T12:46:18.988Z"}
+{"ts":"2026-12-19T12:46:19.010Z","seq":149,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b04","status":"investigate"}
+{"ts":"2026-12-19T12:46:19.104Z","seq":150,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b04","note":"tool journal explicit"}
+{"ts":"2026-12-19T12:46:19.110Z","seq":151,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"input"}
+{"ts":"2026-12-19T12:46:19.112Z","seq":152,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"input"}
+{"ts":"2026-12-19T12:46:19.117Z","seq":153,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:46:19.118Z","seq":154,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"investigate"}
+{"ts":"2026-12-19T12:46:20.175Z","seq":155,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"investigate"}
+{"ts":"2026-12-19T12:46:20.178Z","seq":156,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:46:20.179Z","seq":157,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"experiment"}
+{"ts":"2026-12-19T12:46:21.224Z","seq":158,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"experiment"}
+{"ts":"2026-12-19T12:46:21.226Z","seq":159,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:46:21.227Z","seq":160,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"plan_repair"}
+{"ts":"2026-12-19T12:46:22.247Z","seq":161,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"plan_repair"}
+{"ts":"2026-12-19T12:46:22.249Z","seq":162,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:46:22.250Z","seq":163,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"repair"}
+{"ts":"2026-12-19T12:46:40.319Z","seq":164,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"repair"}
+{"ts":"2026-12-19T12:46:40.321Z","seq":165,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:46:40.322Z","seq":166,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"verify"}
+{"ts":"2026-12-19T12:47:23.694Z","seq":167,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"verify"}
+{"ts":"2026-12-19T12:47:23.695Z","seq":168,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:47:23.696Z","seq":169,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"analyze"}
+{"ts":"2026-12-19T12:47:23.712Z","seq":170,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"analyze"}
+{"ts":"2026-12-19T12:47:23.714Z","seq":171,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:47:23.716Z","seq":172,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"repair_retry"}
+{"ts":"2026-12-19T12:47:41.609Z","seq":173,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"repair_retry"}
+{"ts":"2026-12-19T12:47:41.611Z","seq":174,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:47:41.612Z","seq":175,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"verify_retry"}
+{"ts":"2026-12-19T12:48:25.013Z","seq":176,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"verify_retry"}
+{"ts":"2026-12-19T12:48:25.015Z","seq":177,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:48:25.015Z","seq":178,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"analyze_retry"}
+{"ts":"2026-12-19T12:48:25.029Z","seq":179,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"analyze_retry"}
+{"ts":"2026-12-19T12:48:25.031Z","seq":180,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:48:25.033Z","seq":181,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"latest"}
+{"ts":"2026-12-19T12:48:25.045Z","seq":182,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"latest"}
+{"ts":"2026-12-19T12:48:25.048Z","seq":183,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:48:25.049Z","seq":184,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"explain"}
+{"ts":"2026-12-19T12:48:26.481Z","seq":185,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"explain"}
+{"ts":"2026-12-19T12:48:26.486Z","seq":186,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:48:26.487Z","seq":187,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"record_explanation"}
+{"ts":"2026-12-19T12:48:26.504Z","seq":188,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"record_explanation"}
+{"ts":"2026-12-19T12:48:26.507Z","seq":189,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:48:26.508Z","seq":190,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"report"}
+{"ts":"2026-12-19T12:48:26.630Z","seq":191,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"report"}
+{"ts":"2026-12-19T12:48:26.633Z","seq":192,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:48:26.634Z","seq":193,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b04","nodeId":"final"}
+{"ts":"2026-12-19T12:48:26.635Z","seq":194,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b04","nodeId":"final"}
+{"ts":"2026-12-19T12:48:26.638Z","seq":195,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"after_superstep"}
+{"ts":"2026-12-19T12:48:26.640Z","seq":196,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b04","status":"finished"}
+{"ts":"2026-12-19T12:48:26.641Z","seq":197,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b04"}
+{"ts":"2026-12-19T12:48:26.642Z","seq":198,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b04","status":"AWAITING_ANALYSIS","caseId":"T02-s1"}
+{"ts":"2026-12-19T12:48:26.644Z","seq":199,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b04","status":"succeeded","caseId":"T02-s1","note":"verdict AWAITING_ANALYSIS"}
+{"ts":"2026-12-19T12:48:26.645Z","seq":200,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T13:06:18.988Z"}
+{"ts":"2026-12-19T13:06:18.996Z","seq":201,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b05","status":"investigate"}
+{"ts":"2026-12-19T13:06:19.062Z","seq":202,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b05","note":"tool journal explicit"}
+{"ts":"2026-12-19T13:06:19.065Z","seq":203,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b05","nodeId":"input"}
+{"ts":"2026-12-19T13:06:19.067Z","seq":204,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b05","nodeId":"input"}
+{"ts":"2026-12-19T13:06:19.070Z","seq":205,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b05","status":"after_superstep"}
+{"ts":"2026-12-19T13:06:19.071Z","seq":206,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b05","nodeId":"investigate"}
+{"ts":"2026-12-19T13:06:20.032Z","seq":207,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b05","nodeId":"investigate"}
+{"ts":"2026-12-19T13:06:20.034Z","seq":208,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b05","status":"after_superstep"}
+{"ts":"2026-12-19T13:06:20.035Z","seq":209,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b05","nodeId":"experiment"}
+{"ts":"2026-12-19T13:06:20.615Z","seq":210,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b05","nodeId":"experiment"}
+{"ts":"2026-12-19T13:06:20.617Z","seq":211,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b05","status":"after_superstep"}
+{"ts":"2026-12-19T13:06:20.618Z","seq":212,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b05","nodeId":"report"}
+{"ts":"2026-12-19T13:06:20.637Z","seq":213,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b05","nodeId":"report"}
+{"ts":"2026-12-19T13:06:20.639Z","seq":214,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b05","status":"after_superstep"}
+{"ts":"2026-12-19T13:06:20.640Z","seq":215,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b05","nodeId":"final"}
+{"ts":"2026-12-19T13:06:20.641Z","seq":216,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b05","nodeId":"final"}
+{"ts":"2026-12-19T13:06:20.643Z","seq":217,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b05","status":"after_superstep"}
+{"ts":"2026-12-19T13:06:20.644Z","seq":218,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b05","status":"finished"}
+{"ts":"2026-12-19T13:06:20.645Z","seq":219,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b05"}
+{"ts":"2026-12-19T13:06:20.647Z","seq":220,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b05","status":"NO_FAILURE_OBSERVED","caseId":"T05-s1"}
+{"ts":"2026-12-19T13:06:20.648Z","seq":221,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b05","status":"succeeded","caseId":"T05-s1","note":"verdict NO_FAILURE_OBSERVED"}
+{"ts":"2026-12-19T13:06:20.649Z","seq":222,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T13:26:18.988Z"}
+{"ts":"2026-12-19T13:26:19.007Z","seq":223,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b06","status":"investigate"}
+{"ts":"2026-12-19T13:26:19.065Z","seq":224,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b06","note":"tool journal explicit"}
+{"ts":"2026-12-19T13:26:19.066Z","seq":225,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"input"}
+{"ts":"2026-12-19T13:26:19.068Z","seq":226,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"input"}
+{"ts":"2026-12-19T13:26:19.069Z","seq":227,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:26:19.070Z","seq":228,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"investigate"}
+{"ts":"2026-12-19T13:26:20.799Z","seq":229,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"investigate"}
+{"ts":"2026-12-19T13:26:20.802Z","seq":230,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:26:20.803Z","seq":231,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"experiment"}
+{"ts":"2026-12-19T13:26:22.143Z","seq":232,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"experiment"}
+{"ts":"2026-12-19T13:26:22.146Z","seq":233,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:26:22.147Z","seq":234,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"plan_repair"}
+{"ts":"2026-12-19T13:26:27.927Z","seq":235,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"plan_repair"}
+{"ts":"2026-12-19T13:26:27.929Z","seq":236,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:26:27.931Z","seq":237,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"repair"}
+{"ts":"2026-12-19T13:26:48.028Z","seq":238,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"repair"}
+{"ts":"2026-12-19T13:26:48.029Z","seq":239,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:26:48.030Z","seq":240,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"verify"}
+{"ts":"2026-12-19T13:27:26.479Z","seq":241,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"verify"}
+{"ts":"2026-12-19T13:27:26.481Z","seq":242,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:27:26.482Z","seq":243,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"analyze"}
+{"ts":"2026-12-19T13:27:26.503Z","seq":244,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"analyze"}
+{"ts":"2026-12-19T13:27:26.505Z","seq":245,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:27:26.507Z","seq":246,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"latest"}
+{"ts":"2026-12-19T13:27:26.524Z","seq":247,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"latest"}
+{"ts":"2026-12-19T13:27:26.526Z","seq":248,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:27:26.528Z","seq":249,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"explain"}
+{"ts":"2026-12-19T13:27:27.565Z","seq":250,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"explain"}
+{"ts":"2026-12-19T13:27:27.568Z","seq":251,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:27:27.569Z","seq":252,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"record_explanation"}
+{"ts":"2026-12-19T13:27:27.579Z","seq":253,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"record_explanation"}
+{"ts":"2026-12-19T13:27:27.581Z","seq":254,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:27:27.581Z","seq":255,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"report"}
+{"ts":"2026-12-19T13:27:27.604Z","seq":256,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"report"}
+{"ts":"2026-12-19T13:27:27.606Z","seq":257,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:27:27.607Z","seq":258,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b06","nodeId":"final"}
+{"ts":"2026-12-19T13:27:27.608Z","seq":259,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b06","nodeId":"final"}
+{"ts":"2026-12-19T13:27:27.610Z","seq":260,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"after_superstep"}
+{"ts":"2026-12-19T13:27:27.611Z","seq":261,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b06","status":"finished"}
+{"ts":"2026-12-19T13:27:27.612Z","seq":262,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b06"}
+{"ts":"2026-12-19T13:27:27.614Z","seq":263,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b06","status":"AWAITING_ANALYSIS","caseId":"T06-s1"}
+{"ts":"2026-12-19T13:27:27.615Z","seq":264,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b06","status":"succeeded","caseId":"T06-s1","note":"verdict AWAITING_ANALYSIS"}
+{"ts":"2026-12-19T13:27:27.615Z","seq":265,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T13:46:18.988Z"}
+{"ts":"2026-12-19T13:46:19.014Z","seq":266,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b07","status":"recheck","caseId":"T02-s1"}
+{"ts":"2026-12-19T13:46:19.019Z","seq":267,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b07","note":"tool journal explicit"}
+{"ts":"2026-12-19T13:46:19.020Z","seq":268,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b07","nodeId":"input"}
+{"ts":"2026-12-19T13:46:19.021Z","seq":269,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b07","nodeId":"input"}
+{"ts":"2026-12-19T13:46:19.023Z","seq":270,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b07","status":"after_superstep"}
+{"ts":"2026-12-19T13:46:19.024Z","seq":271,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b07","nodeId":"recheck"}
+{"ts":"2026-12-19T13:46:24.045Z","seq":272,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b07","nodeId":"recheck"}
+{"ts":"2026-12-19T13:46:24.047Z","seq":273,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b07","status":"after_superstep"}
+{"ts":"2026-12-19T13:46:24.049Z","seq":274,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b07","nodeId":"explain"}
+{"ts":"2026-12-19T13:46:24.996Z","seq":275,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b07","nodeId":"explain"}
+{"ts":"2026-12-19T13:46:24.998Z","seq":276,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b07","status":"after_superstep"}
+{"ts":"2026-12-19T13:46:25.000Z","seq":277,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b07","nodeId":"record"}
+{"ts":"2026-12-19T13:46:25.019Z","seq":278,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b07","nodeId":"record"}
+{"ts":"2026-12-19T13:46:25.023Z","seq":279,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b07","status":"after_superstep"}
+{"ts":"2026-12-19T13:46:25.024Z","seq":280,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b07","nodeId":"final"}
+{"ts":"2026-12-19T13:46:25.026Z","seq":281,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b07","nodeId":"final"}
+{"ts":"2026-12-19T13:46:25.028Z","seq":282,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b07","status":"after_superstep"}
+{"ts":"2026-12-19T13:46:25.031Z","seq":283,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b07","status":"finished"}
+{"ts":"2026-12-19T13:46:25.033Z","seq":284,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b07"}
+{"ts":"2026-12-19T13:46:25.034Z","seq":285,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b07","status":"HELD","caseId":"T02-s1"}
+{"ts":"2026-12-19T13:46:25.036Z","seq":286,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b07","status":"succeeded","caseId":"T02-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T13:46:25.038Z","seq":287,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T14:06:18.988Z"}
+{"ts":"2026-12-19T14:06:19.006Z","seq":288,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b08","status":"recheck","caseId":"T03-s1"}
+{"ts":"2026-12-19T14:06:19.011Z","seq":289,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b08","note":"tool journal explicit"}
+{"ts":"2026-12-19T14:06:19.013Z","seq":290,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b08","nodeId":"input"}
+{"ts":"2026-12-19T14:06:19.014Z","seq":291,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b08","nodeId":"input"}
+{"ts":"2026-12-19T14:06:19.016Z","seq":292,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b08","status":"after_superstep"}
+{"ts":"2026-12-19T14:06:19.016Z","seq":293,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b08","nodeId":"recheck"}
+{"ts":"2026-12-19T14:06:23.940Z","seq":294,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b08","nodeId":"recheck"}
+{"ts":"2026-12-19T14:06:23.943Z","seq":295,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b08","status":"after_superstep"}
+{"ts":"2026-12-19T14:06:23.944Z","seq":296,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b08","nodeId":"explain"}
+{"ts":"2026-12-19T14:06:25.506Z","seq":297,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b08","nodeId":"explain"}
+{"ts":"2026-12-19T14:06:25.508Z","seq":298,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b08","status":"after_superstep"}
+{"ts":"2026-12-19T14:06:25.510Z","seq":299,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b08","nodeId":"record"}
+{"ts":"2026-12-19T14:06:25.526Z","seq":300,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b08","nodeId":"record"}
+{"ts":"2026-12-19T14:06:25.530Z","seq":301,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b08","status":"after_superstep"}
+{"ts":"2026-12-19T14:06:25.531Z","seq":302,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b08","nodeId":"final"}
+{"ts":"2026-12-19T14:06:25.532Z","seq":303,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b08","nodeId":"final"}
+{"ts":"2026-12-19T14:06:25.534Z","seq":304,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b08","status":"after_superstep"}
+{"ts":"2026-12-19T14:06:25.536Z","seq":305,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b08","status":"finished"}
+{"ts":"2026-12-19T14:06:25.537Z","seq":306,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b08"}
+{"ts":"2026-12-19T14:06:25.539Z","seq":307,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b08","status":"HELD","caseId":"T03-s1"}
+{"ts":"2026-12-19T14:06:25.540Z","seq":308,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b08","status":"succeeded","caseId":"T03-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T14:06:25.542Z","seq":309,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T14:26:18.988Z"}
+{"ts":"2026-12-19T14:26:19.014Z","seq":310,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b09","status":"recheck","caseId":"T04-s1"}
+{"ts":"2026-12-19T14:26:19.024Z","seq":311,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b09","note":"tool journal explicit"}
+{"ts":"2026-12-19T14:26:19.027Z","seq":312,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b09","nodeId":"input"}
+{"ts":"2026-12-19T14:26:19.029Z","seq":313,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b09","nodeId":"input"}
+{"ts":"2026-12-19T14:26:19.031Z","seq":314,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b09","status":"after_superstep"}
+{"ts":"2026-12-19T14:26:19.032Z","seq":315,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b09","nodeId":"recheck"}
+{"ts":"2026-12-19T14:26:23.869Z","seq":316,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b09","nodeId":"recheck"}
+{"ts":"2026-12-19T14:26:23.871Z","seq":317,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b09","status":"after_superstep"}
+{"ts":"2026-12-19T14:26:23.872Z","seq":318,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b09","nodeId":"explain"}
+{"ts":"2026-12-19T14:26:24.970Z","seq":319,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b09","nodeId":"explain"}
+{"ts":"2026-12-19T14:26:24.973Z","seq":320,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b09","status":"after_superstep"}
+{"ts":"2026-12-19T14:26:24.973Z","seq":321,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b09","nodeId":"record"}
+{"ts":"2026-12-19T14:26:24.987Z","seq":322,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b09","nodeId":"record"}
+{"ts":"2026-12-19T14:26:24.988Z","seq":323,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b09","status":"after_superstep"}
+{"ts":"2026-12-19T14:26:24.989Z","seq":324,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b09","nodeId":"final"}
+{"ts":"2026-12-19T14:26:24.990Z","seq":325,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b09","nodeId":"final"}
+{"ts":"2026-12-19T14:26:24.992Z","seq":326,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b09","status":"after_superstep"}
+{"ts":"2026-12-19T14:26:24.993Z","seq":327,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b09","status":"finished"}
+{"ts":"2026-12-19T14:26:24.994Z","seq":328,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b09"}
+{"ts":"2026-12-19T14:26:24.996Z","seq":329,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b09","status":"HELD","caseId":"T04-s1"}
+{"ts":"2026-12-19T14:26:24.998Z","seq":330,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b09","status":"succeeded","caseId":"T04-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T14:26:24.999Z","seq":331,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T14:46:18.988Z"}
+{"ts":"2026-12-19T14:46:19.008Z","seq":332,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b10","status":"recheck","caseId":"T06-s1"}
+{"ts":"2026-12-19T14:46:19.013Z","seq":333,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b10","note":"tool journal explicit"}
+{"ts":"2026-12-19T14:46:19.014Z","seq":334,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b10","nodeId":"input"}
+{"ts":"2026-12-19T14:46:19.015Z","seq":335,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b10","nodeId":"input"}
+{"ts":"2026-12-19T14:46:19.018Z","seq":336,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b10","status":"after_superstep"}
+{"ts":"2026-12-19T14:46:19.019Z","seq":337,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b10","nodeId":"recheck"}
+{"ts":"2026-12-19T14:46:23.794Z","seq":338,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b10","nodeId":"recheck"}
+{"ts":"2026-12-19T14:46:23.796Z","seq":339,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b10","status":"after_superstep"}
+{"ts":"2026-12-19T14:46:23.797Z","seq":340,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b10","nodeId":"explain"}
+{"ts":"2026-12-19T14:46:26.027Z","seq":341,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b10","nodeId":"explain"}
+{"ts":"2026-12-19T14:46:26.030Z","seq":342,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b10","status":"after_superstep"}
+{"ts":"2026-12-19T14:46:26.031Z","seq":343,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b10","nodeId":"record"}
+{"ts":"2026-12-19T14:46:26.043Z","seq":344,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b10","nodeId":"record"}
+{"ts":"2026-12-19T14:46:26.044Z","seq":345,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b10","status":"after_superstep"}
+{"ts":"2026-12-19T14:46:26.045Z","seq":346,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b10","nodeId":"final"}
+{"ts":"2026-12-19T14:46:26.046Z","seq":347,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b10","nodeId":"final"}
+{"ts":"2026-12-19T14:46:26.048Z","seq":348,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b10","status":"after_superstep"}
+{"ts":"2026-12-19T14:46:26.050Z","seq":349,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b10","status":"finished"}
+{"ts":"2026-12-19T14:46:26.051Z","seq":350,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b10"}
+{"ts":"2026-12-19T14:46:26.052Z","seq":351,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b10","status":"HELD","caseId":"T06-s1"}
+{"ts":"2026-12-19T14:46:26.054Z","seq":352,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b10","status":"succeeded","caseId":"T06-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T14:46:26.054Z","seq":353,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T15:06:18.988Z"}
+{"ts":"2026-12-19T15:06:19.006Z","seq":354,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b11","status":"recheck","caseId":"T02-s1"}
+{"ts":"2026-12-19T15:06:19.010Z","seq":355,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b11","note":"tool journal explicit"}
+{"ts":"2026-12-19T15:06:19.011Z","seq":356,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b11","nodeId":"input"}
+{"ts":"2026-12-19T15:06:19.013Z","seq":357,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b11","nodeId":"input"}
+{"ts":"2026-12-19T15:06:19.014Z","seq":358,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b11","status":"after_superstep"}
+{"ts":"2026-12-19T15:06:19.015Z","seq":359,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b11","nodeId":"recheck"}
+{"ts":"2026-12-19T15:06:23.638Z","seq":360,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b11","nodeId":"recheck"}
+{"ts":"2026-12-19T15:06:23.640Z","seq":361,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b11","status":"after_superstep"}
+{"ts":"2026-12-19T15:06:23.641Z","seq":362,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b11","nodeId":"explain"}
+{"ts":"2026-12-19T15:06:24.696Z","seq":363,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b11","nodeId":"explain"}
+{"ts":"2026-12-19T15:06:24.698Z","seq":364,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b11","status":"after_superstep"}
+{"ts":"2026-12-19T15:06:24.699Z","seq":365,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b11","nodeId":"record"}
+{"ts":"2026-12-19T15:06:24.711Z","seq":366,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b11","nodeId":"record"}
+{"ts":"2026-12-19T15:06:24.712Z","seq":367,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b11","status":"after_superstep"}
+{"ts":"2026-12-19T15:06:24.713Z","seq":368,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b11","nodeId":"final"}
+{"ts":"2026-12-19T15:06:24.714Z","seq":369,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b11","nodeId":"final"}
+{"ts":"2026-12-19T15:06:24.716Z","seq":370,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b11","status":"after_superstep"}
+{"ts":"2026-12-19T15:06:24.717Z","seq":371,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b11","status":"finished"}
+{"ts":"2026-12-19T15:06:24.718Z","seq":372,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b11"}
+{"ts":"2026-12-19T15:06:24.720Z","seq":373,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b11","status":"HELD","caseId":"T02-s1"}
+{"ts":"2026-12-19T15:06:24.721Z","seq":374,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b11","status":"succeeded","caseId":"T02-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T15:06:24.722Z","seq":375,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T15:26:18.988Z"}
+{"ts":"2026-12-19T15:26:19.099Z","seq":376,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b12","status":"recheck","caseId":"T03-s1"}
+{"ts":"2026-12-19T15:26:19.160Z","seq":377,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b12","note":"tool journal explicit"}
+{"ts":"2026-12-19T15:26:19.176Z","seq":378,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b12","nodeId":"input"}
+{"ts":"2026-12-19T15:26:19.190Z","seq":379,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b12","nodeId":"input"}
+{"ts":"2026-12-19T15:26:19.217Z","seq":380,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b12","status":"after_superstep"}
+{"ts":"2026-12-19T15:26:19.227Z","seq":381,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b12","nodeId":"recheck"}
+{"ts":"2026-12-19T15:26:48.201Z","seq":382,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b12","nodeId":"recheck"}
+{"ts":"2026-12-19T15:26:48.222Z","seq":383,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b12","status":"after_superstep"}
+{"ts":"2026-12-19T15:26:48.228Z","seq":384,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b12","nodeId":"explain"}
+{"ts":"2026-12-19T15:26:50.072Z","seq":385,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b12","nodeId":"explain"}
+{"ts":"2026-12-19T15:26:50.082Z","seq":386,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b12","status":"after_superstep"}
+{"ts":"2026-12-19T15:26:50.096Z","seq":387,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b12","nodeId":"record"}
+{"ts":"2026-12-19T15:26:50.198Z","seq":388,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b12","nodeId":"record"}
+{"ts":"2026-12-19T15:26:50.212Z","seq":389,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b12","status":"after_superstep"}
+{"ts":"2026-12-19T15:26:50.219Z","seq":390,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b12","nodeId":"final"}
+{"ts":"2026-12-19T15:26:50.225Z","seq":391,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b12","nodeId":"final"}
+{"ts":"2026-12-19T15:26:50.235Z","seq":392,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b12","status":"after_superstep"}
+{"ts":"2026-12-19T15:26:50.247Z","seq":393,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b12","status":"finished"}
+{"ts":"2026-12-19T15:26:50.260Z","seq":394,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b12"}
+{"ts":"2026-12-19T15:26:50.270Z","seq":395,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b12","status":"HELD","caseId":"T03-s1"}
+{"ts":"2026-12-19T15:26:50.288Z","seq":396,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b12","status":"succeeded","caseId":"T03-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T15:26:50.296Z","seq":397,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T15:46:18.988Z"}
+{"ts":"2026-12-19T15:46:19.048Z","seq":398,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b13","status":"recheck","caseId":"T04-s1"}
+{"ts":"2026-12-19T15:46:19.075Z","seq":399,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b13","note":"tool journal explicit"}
+{"ts":"2026-12-19T15:46:19.081Z","seq":400,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b13","nodeId":"input"}
+{"ts":"2026-12-19T15:46:19.088Z","seq":401,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b13","nodeId":"input"}
+{"ts":"2026-12-19T15:46:19.094Z","seq":402,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b13","status":"after_superstep"}
+{"ts":"2026-12-19T15:46:19.097Z","seq":403,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b13","nodeId":"recheck"}
+{"ts":"2026-12-19T15:46:30.919Z","seq":404,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b13","nodeId":"recheck"}
+{"ts":"2026-12-19T15:46:30.927Z","seq":405,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b13","status":"after_superstep"}
+{"ts":"2026-12-19T15:46:30.931Z","seq":406,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b13","nodeId":"explain"}
+{"ts":"2026-12-19T15:46:32.489Z","seq":407,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b13","nodeId":"explain"}
+{"ts":"2026-12-19T15:46:32.491Z","seq":408,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b13","status":"after_superstep"}
+{"ts":"2026-12-19T15:46:32.493Z","seq":409,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b13","nodeId":"record"}
+{"ts":"2026-12-19T15:46:32.547Z","seq":410,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b13","nodeId":"record"}
+{"ts":"2026-12-19T15:46:32.553Z","seq":411,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b13","status":"after_superstep"}
+{"ts":"2026-12-19T15:46:32.558Z","seq":412,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b13","nodeId":"final"}
+{"ts":"2026-12-19T15:46:32.562Z","seq":413,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b13","nodeId":"final"}
+{"ts":"2026-12-19T15:46:32.569Z","seq":414,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b13","status":"after_superstep"}
+{"ts":"2026-12-19T15:46:32.576Z","seq":415,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b13","status":"finished"}
+{"ts":"2026-12-19T15:46:32.581Z","seq":416,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b13"}
+{"ts":"2026-12-19T15:46:32.586Z","seq":417,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b13","status":"HELD","caseId":"T04-s1"}
+{"ts":"2026-12-19T15:46:32.593Z","seq":418,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b13","status":"succeeded","caseId":"T04-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T15:46:32.598Z","seq":419,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T16:06:18.988Z"}
+{"ts":"2026-12-19T16:06:19.125Z","seq":420,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b14","status":"recheck","caseId":"T06-s1"}
+{"ts":"2026-12-19T16:06:19.181Z","seq":421,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b14","note":"tool journal explicit"}
+{"ts":"2026-12-19T16:06:19.193Z","seq":422,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b14","nodeId":"input"}
+{"ts":"2026-12-19T16:06:19.200Z","seq":423,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b14","nodeId":"input"}
+{"ts":"2026-12-19T16:06:19.210Z","seq":424,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b14","status":"after_superstep"}
+{"ts":"2026-12-19T16:06:19.215Z","seq":425,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b14","nodeId":"recheck"}
+{"ts":"2026-12-19T16:06:34.765Z","seq":426,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b14","nodeId":"recheck"}
+{"ts":"2026-12-19T16:06:34.772Z","seq":427,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b14","status":"after_superstep"}
+{"ts":"2026-12-19T16:06:34.775Z","seq":428,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b14","nodeId":"explain"}
+{"ts":"2026-12-19T16:06:36.249Z","seq":429,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b14","nodeId":"explain"}
+{"ts":"2026-12-19T16:06:36.254Z","seq":430,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b14","status":"after_superstep"}
+{"ts":"2026-12-19T16:06:36.256Z","seq":431,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b14","nodeId":"record"}
+{"ts":"2026-12-19T16:06:36.319Z","seq":432,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b14","nodeId":"record"}
+{"ts":"2026-12-19T16:06:36.326Z","seq":433,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b14","status":"after_superstep"}
+{"ts":"2026-12-19T16:06:36.330Z","seq":434,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b14","nodeId":"final"}
+{"ts":"2026-12-19T16:06:36.333Z","seq":435,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b14","nodeId":"final"}
+{"ts":"2026-12-19T16:06:36.340Z","seq":436,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b14","status":"after_superstep"}
+{"ts":"2026-12-19T16:06:36.345Z","seq":437,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b14","status":"finished"}
+{"ts":"2026-12-19T16:06:36.348Z","seq":438,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b14"}
+{"ts":"2026-12-19T16:06:36.353Z","seq":439,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b14","status":"HELD","caseId":"T06-s1"}
+{"ts":"2026-12-19T16:06:36.360Z","seq":440,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b14","status":"succeeded","caseId":"T06-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T16:06:36.386Z","seq":441,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T16:26:18.988Z"}
+{"ts":"2026-12-19T16:26:19.092Z","seq":442,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b15","status":"recheck","caseId":"T02-s1"}
+{"ts":"2026-12-19T16:26:19.166Z","seq":443,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b15","note":"tool journal explicit"}
+{"ts":"2026-12-19T16:26:19.196Z","seq":444,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b15","nodeId":"input"}
+{"ts":"2026-12-19T16:26:19.222Z","seq":445,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b15","nodeId":"input"}
+{"ts":"2026-12-19T16:26:19.241Z","seq":446,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b15","status":"after_superstep"}
+{"ts":"2026-12-19T16:26:19.256Z","seq":447,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b15","nodeId":"recheck"}
+{"ts":"2026-12-19T16:26:54.579Z","seq":448,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b15","nodeId":"recheck"}
+{"ts":"2026-12-19T16:26:54.605Z","seq":449,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b15","status":"after_superstep"}
+{"ts":"2026-12-19T16:26:54.627Z","seq":450,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b15","nodeId":"explain"}
+{"ts":"2026-12-19T16:26:56.100Z","seq":451,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b15","nodeId":"explain"}
+{"ts":"2026-12-19T16:26:56.152Z","seq":452,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b15","status":"after_superstep"}
+{"ts":"2026-12-19T16:26:56.162Z","seq":453,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b15","nodeId":"record"}
+{"ts":"2026-12-19T16:26:57.016Z","seq":454,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b15","nodeId":"record"}
+{"ts":"2026-12-19T16:26:57.042Z","seq":455,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b15","status":"after_superstep"}
+{"ts":"2026-12-19T16:26:57.059Z","seq":456,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b15","nodeId":"final"}
+{"ts":"2026-12-19T16:26:57.099Z","seq":457,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b15","nodeId":"final"}
+{"ts":"2026-12-19T16:26:57.133Z","seq":458,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b15","status":"after_superstep"}
+{"ts":"2026-12-19T16:26:57.167Z","seq":459,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b15","status":"finished"}
+{"ts":"2026-12-19T16:26:57.190Z","seq":460,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b15"}
+{"ts":"2026-12-19T16:26:57.230Z","seq":461,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b15","status":"HELD","caseId":"T02-s1"}
+{"ts":"2026-12-19T16:26:57.260Z","seq":462,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b15","status":"succeeded","caseId":"T02-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T16:26:57.279Z","seq":463,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T16:46:18.988Z"}
+{"ts":"2026-12-19T16:46:19.330Z","seq":464,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b16","status":"recheck","caseId":"T03-s1"}
+{"ts":"2026-12-19T16:46:19.453Z","seq":465,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b16","note":"tool journal explicit"}
+{"ts":"2026-12-19T16:46:19.490Z","seq":466,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b16","nodeId":"input"}
+{"ts":"2026-12-19T16:46:19.503Z","seq":467,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b16","nodeId":"input"}
+{"ts":"2026-12-19T16:46:19.526Z","seq":468,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b16","status":"after_superstep"}
+{"ts":"2026-12-19T16:46:19.538Z","seq":469,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b16","nodeId":"recheck"}
+{"ts":"2026-12-19T16:46:55.792Z","seq":470,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b16","nodeId":"recheck"}
+{"ts":"2026-12-19T16:46:55.806Z","seq":471,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b16","status":"after_superstep"}
+{"ts":"2026-12-19T16:46:55.812Z","seq":472,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b16","nodeId":"explain"}
+{"ts":"2026-12-19T16:46:57.894Z","seq":473,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b16","nodeId":"explain"}
+{"ts":"2026-12-19T16:46:57.910Z","seq":474,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b16","status":"after_superstep"}
+{"ts":"2026-12-19T16:46:57.924Z","seq":475,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b16","nodeId":"record"}
+{"ts":"2026-12-19T16:46:57.992Z","seq":476,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b16","nodeId":"record"}
+{"ts":"2026-12-19T16:46:58.006Z","seq":477,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b16","status":"after_superstep"}
+{"ts":"2026-12-19T16:46:58.018Z","seq":478,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b16","nodeId":"final"}
+{"ts":"2026-12-19T16:46:58.021Z","seq":479,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b16","nodeId":"final"}
+{"ts":"2026-12-19T16:46:58.035Z","seq":480,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b16","status":"after_superstep"}
+{"ts":"2026-12-19T16:46:58.046Z","seq":481,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b16","status":"finished"}
+{"ts":"2026-12-19T16:46:58.053Z","seq":482,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b16"}
+{"ts":"2026-12-19T16:46:58.067Z","seq":483,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b16","status":"HELD","caseId":"T03-s1"}
+{"ts":"2026-12-19T16:46:58.076Z","seq":484,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b16","status":"succeeded","caseId":"T03-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T16:46:58.082Z","seq":485,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T17:06:18.988Z"}
+{"ts":"2026-12-19T17:06:19.045Z","seq":486,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b17","status":"recheck","caseId":"T04-s1"}
+{"ts":"2026-12-19T17:06:19.067Z","seq":487,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b17","note":"tool journal explicit"}
+{"ts":"2026-12-19T17:06:19.073Z","seq":488,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b17","nodeId":"input"}
+{"ts":"2026-12-19T17:06:19.077Z","seq":489,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b17","nodeId":"input"}
+{"ts":"2026-12-19T17:06:19.082Z","seq":490,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b17","status":"after_superstep"}
+{"ts":"2026-12-19T17:06:19.094Z","seq":491,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b17","nodeId":"recheck"}
+{"ts":"2026-12-19T17:06:27.019Z","seq":492,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b17","nodeId":"recheck"}
+{"ts":"2026-12-19T17:06:27.023Z","seq":493,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b17","status":"after_superstep"}
+{"ts":"2026-12-19T17:06:27.026Z","seq":494,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b17","nodeId":"explain"}
+{"ts":"2026-12-19T17:06:28.138Z","seq":495,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b17","nodeId":"explain"}
+{"ts":"2026-12-19T17:06:28.142Z","seq":496,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b17","status":"after_superstep"}
+{"ts":"2026-12-19T17:06:28.144Z","seq":497,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b17","nodeId":"record"}
+{"ts":"2026-12-19T17:06:28.174Z","seq":498,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b17","nodeId":"record"}
+{"ts":"2026-12-19T17:06:28.180Z","seq":499,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b17","status":"after_superstep"}
+{"ts":"2026-12-19T17:06:28.182Z","seq":500,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b17","nodeId":"final"}
+{"ts":"2026-12-19T17:06:28.186Z","seq":501,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b17","nodeId":"final"}
+{"ts":"2026-12-19T17:06:28.189Z","seq":502,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b17","status":"after_superstep"}
+{"ts":"2026-12-19T17:06:28.193Z","seq":503,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b17","status":"finished"}
+{"ts":"2026-12-19T17:06:28.195Z","seq":504,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b17"}
+{"ts":"2026-12-19T17:06:28.200Z","seq":505,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b17","status":"HELD","caseId":"T04-s1"}
+{"ts":"2026-12-19T17:06:28.203Z","seq":506,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b17","status":"succeeded","caseId":"T04-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T17:06:28.205Z","seq":507,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T17:26:18.988Z"}
+{"ts":"2026-12-19T17:26:19.039Z","seq":508,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b18","status":"recheck","caseId":"T06-s1"}
+{"ts":"2026-12-19T17:26:19.066Z","seq":509,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b18","note":"tool journal explicit"}
+{"ts":"2026-12-19T17:26:19.072Z","seq":510,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b18","nodeId":"input"}
+{"ts":"2026-12-19T17:26:19.076Z","seq":511,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b18","nodeId":"input"}
+{"ts":"2026-12-19T17:26:19.083Z","seq":512,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b18","status":"after_superstep"}
+{"ts":"2026-12-19T17:26:19.086Z","seq":513,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b18","nodeId":"recheck"}
+{"ts":"2026-12-19T17:26:28.237Z","seq":514,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b18","nodeId":"recheck"}
+{"ts":"2026-12-19T17:26:28.245Z","seq":515,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b18","status":"after_superstep"}
+{"ts":"2026-12-19T17:26:28.247Z","seq":516,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b18","nodeId":"explain"}
+{"ts":"2026-12-19T17:26:29.350Z","seq":517,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b18","nodeId":"explain"}
+{"ts":"2026-12-19T17:26:29.355Z","seq":518,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b18","status":"after_superstep"}
+{"ts":"2026-12-19T17:26:29.360Z","seq":519,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b18","nodeId":"record"}
+{"ts":"2026-12-19T17:26:29.389Z","seq":520,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b18","nodeId":"record"}
+{"ts":"2026-12-19T17:26:29.394Z","seq":521,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b18","status":"after_superstep"}
+{"ts":"2026-12-19T17:26:29.397Z","seq":522,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b18","nodeId":"final"}
+{"ts":"2026-12-19T17:26:29.399Z","seq":523,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b18","nodeId":"final"}
+{"ts":"2026-12-19T17:26:29.403Z","seq":524,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b18","status":"after_superstep"}
+{"ts":"2026-12-19T17:26:29.408Z","seq":525,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b18","status":"finished"}
+{"ts":"2026-12-19T17:26:29.410Z","seq":526,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b18"}
+{"ts":"2026-12-19T17:26:29.414Z","seq":527,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b18","status":"HELD","caseId":"T06-s1"}
+{"ts":"2026-12-19T17:26:29.418Z","seq":528,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b18","status":"succeeded","caseId":"T06-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T17:26:29.421Z","seq":529,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T17:46:18.988Z"}
+{"ts":"2026-12-19T17:46:19.043Z","seq":530,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b19","status":"recheck","caseId":"T02-s1"}
+{"ts":"2026-12-19T17:46:19.068Z","seq":531,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b19","note":"tool journal explicit"}
+{"ts":"2026-12-19T17:46:19.075Z","seq":532,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b19","nodeId":"input"}
+{"ts":"2026-12-19T17:46:19.079Z","seq":533,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b19","nodeId":"input"}
+{"ts":"2026-12-19T17:46:19.085Z","seq":534,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b19","status":"after_superstep"}
+{"ts":"2026-12-19T17:46:19.089Z","seq":535,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b19","nodeId":"recheck"}
+{"ts":"2026-12-19T17:46:28.752Z","seq":536,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b19","nodeId":"recheck"}
+{"ts":"2026-12-19T17:46:28.760Z","seq":537,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b19","status":"after_superstep"}
+{"ts":"2026-12-19T17:46:28.762Z","seq":538,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b19","nodeId":"explain"}
+{"ts":"2026-12-19T17:46:30.218Z","seq":539,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b19","nodeId":"explain"}
+{"ts":"2026-12-19T17:46:30.223Z","seq":540,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b19","status":"after_superstep"}
+{"ts":"2026-12-19T17:46:30.226Z","seq":541,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b19","nodeId":"record"}
+{"ts":"2026-12-19T17:46:30.259Z","seq":542,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b19","nodeId":"record"}
+{"ts":"2026-12-19T17:46:30.264Z","seq":543,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b19","status":"after_superstep"}
+{"ts":"2026-12-19T17:46:30.266Z","seq":544,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b19","nodeId":"final"}
+{"ts":"2026-12-19T17:46:30.269Z","seq":545,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b19","nodeId":"final"}
+{"ts":"2026-12-19T17:46:30.274Z","seq":546,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b19","status":"after_superstep"}
+{"ts":"2026-12-19T17:46:30.279Z","seq":547,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b19","status":"finished"}
+{"ts":"2026-12-19T17:46:30.281Z","seq":548,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b19"}
+{"ts":"2026-12-19T17:46:30.286Z","seq":549,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b19","status":"HELD","caseId":"T02-s1"}
+{"ts":"2026-12-19T17:46:30.290Z","seq":550,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b19","status":"succeeded","caseId":"T02-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T17:46:30.292Z","seq":551,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T18:06:18.988Z"}
+{"ts":"2026-12-19T18:06:19.066Z","seq":552,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b20","status":"recheck","caseId":"T03-s1"}
+{"ts":"2026-12-19T18:06:19.122Z","seq":553,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b20","note":"tool journal explicit"}
+{"ts":"2026-12-19T18:06:19.132Z","seq":554,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b20","nodeId":"input"}
+{"ts":"2026-12-19T18:06:19.149Z","seq":555,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b20","nodeId":"input"}
+{"ts":"2026-12-19T18:06:19.155Z","seq":556,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b20","status":"after_superstep"}
+{"ts":"2026-12-19T18:06:19.158Z","seq":557,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b20","nodeId":"recheck"}
+{"ts":"2026-12-19T18:06:28.566Z","seq":558,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b20","nodeId":"recheck"}
+{"ts":"2026-12-19T18:06:28.572Z","seq":559,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b20","status":"after_superstep"}
+{"ts":"2026-12-19T18:06:28.574Z","seq":560,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b20","nodeId":"explain"}
+{"ts":"2026-12-19T18:06:30.009Z","seq":561,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b20","nodeId":"explain"}
+{"ts":"2026-12-19T18:06:30.013Z","seq":562,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b20","status":"after_superstep"}
+{"ts":"2026-12-19T18:06:30.017Z","seq":563,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b20","nodeId":"record"}
+{"ts":"2026-12-19T18:06:30.048Z","seq":564,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b20","nodeId":"record"}
+{"ts":"2026-12-19T18:06:30.052Z","seq":565,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b20","status":"after_superstep"}
+{"ts":"2026-12-19T18:06:30.058Z","seq":566,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b20","nodeId":"final"}
+{"ts":"2026-12-19T18:06:30.061Z","seq":567,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b20","nodeId":"final"}
+{"ts":"2026-12-19T18:06:30.065Z","seq":568,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b20","status":"after_superstep"}
+{"ts":"2026-12-19T18:06:30.070Z","seq":569,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b20","status":"finished"}
+{"ts":"2026-12-19T18:06:30.072Z","seq":570,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b20"}
+{"ts":"2026-12-19T18:06:30.076Z","seq":571,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b20","status":"HELD","caseId":"T03-s1"}
+{"ts":"2026-12-19T18:06:30.080Z","seq":572,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b20","status":"succeeded","caseId":"T03-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T18:06:30.083Z","seq":573,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T18:26:18.988Z"}
+{"ts":"2026-12-19T18:26:19.045Z","seq":574,"runId":"night-20261219","pid":31624,"kind":"slot.started","batchId":"b21","status":"recheck","caseId":"T04-s1"}
+{"ts":"2026-12-19T18:26:19.079Z","seq":575,"runId":"night-20261219","pid":31624,"kind":"batch.started","batchId":"b21","note":"tool journal explicit"}
+{"ts":"2026-12-19T18:26:19.089Z","seq":576,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b21","nodeId":"input"}
+{"ts":"2026-12-19T18:26:19.092Z","seq":577,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b21","nodeId":"input"}
+{"ts":"2026-12-19T18:26:19.099Z","seq":578,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b21","status":"after_superstep"}
+{"ts":"2026-12-19T18:26:19.104Z","seq":579,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b21","nodeId":"recheck"}
+{"ts":"2026-12-19T18:26:29.546Z","seq":580,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b21","nodeId":"recheck"}
+{"ts":"2026-12-19T18:26:29.554Z","seq":581,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b21","status":"after_superstep"}
+{"ts":"2026-12-19T18:26:29.557Z","seq":582,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b21","nodeId":"explain"}
+{"ts":"2026-12-19T18:26:30.484Z","seq":583,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b21","nodeId":"explain"}
+{"ts":"2026-12-19T18:26:30.491Z","seq":584,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b21","status":"after_superstep"}
+{"ts":"2026-12-19T18:26:30.493Z","seq":585,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b21","nodeId":"record"}
+{"ts":"2026-12-19T18:26:30.536Z","seq":586,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b21","nodeId":"record"}
+{"ts":"2026-12-19T18:26:30.541Z","seq":587,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b21","status":"after_superstep"}
+{"ts":"2026-12-19T18:26:30.543Z","seq":588,"runId":"night-20261219","pid":31624,"kind":"workflow.step.started","batchId":"b21","nodeId":"final"}
+{"ts":"2026-12-19T18:26:30.548Z","seq":589,"runId":"night-20261219","pid":31624,"kind":"workflow.step.finished","batchId":"b21","nodeId":"final"}
+{"ts":"2026-12-19T18:26:30.554Z","seq":590,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b21","status":"after_superstep"}
+{"ts":"2026-12-19T18:26:30.558Z","seq":591,"runId":"night-20261219","pid":31624,"kind":"workflow.checkpointed","batchId":"b21","status":"finished"}
+{"ts":"2026-12-19T18:26:30.561Z","seq":592,"runId":"night-20261219","pid":31624,"kind":"workflow.finished","batchId":"b21"}
+{"ts":"2026-12-19T18:26:30.566Z","seq":593,"runId":"night-20261219","pid":31624,"kind":"batch.finished","batchId":"b21","status":"HELD","caseId":"T04-s1"}
+{"ts":"2026-12-19T18:26:30.570Z","seq":594,"runId":"night-20261219","pid":31624,"kind":"slot.finished","batchId":"b21","status":"succeeded","caseId":"T04-s1","note":"recheck HELD"}
+{"ts":"2026-12-19T18:26:30.574Z","seq":595,"runId":"night-20261219","pid":31624,"kind":"shift.waiting","note":"until 2026-12-19T18:46:18.988Z"}
+{"ts":"2026-12-19T18:46:19.006Z","seq":596,"runId":"night-20261219","pid":31624,"kind":"shift.finished","note":"21 slots: 21 succeeded, 0 failed"}

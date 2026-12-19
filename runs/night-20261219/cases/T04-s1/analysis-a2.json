@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=6",
+  "analyzedRevision": "7f2b8e9f40df74740552efdf006abdea7d033fed",
+  "gate": "OK",
+  "failedConditions": [],
+  "issues": [],
+  "checkedAt": "2026-12-19T22:00:45.537Z",
+  "note": ""
+}

@@ -1,0 +1,26 @@
+{
+  "caseId": "T04-s1",
+  "attempt": 1,
+  "requestId": "night-20261219-T04-s1-a1",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I changed `src/worker/child-worker.ts` to include an idempotency key (`idem_<operationId>`) for retry attempts (where `attempt > 1`), ensuring that the receiver ledger reuses the existing invoice on retries following lost replies. This prevents duplicate invoice creation and satisfies the receiver contract.\n\nI changed `src/worker/child-worker.ts` to include an idempotency key (`idem_<operationId>`) for retry attempts (`attempt > 1`), ensuring the receiver ledger reuses the existing invoice on retries after lost replies.",
+    "tirionSessionId": "sess_03b00e31fc0e9370",
+    "subagentSessionId": "subagent_session_8f2a8393-c83c-45b9-8a52-8914efabc365",
+    "exitCode": 0,
+    "startedAt": "2026-12-19T12:06:27.678Z",
+    "finishedAt": "2026-12-19T12:08:10.769Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "95764dd1de30fd6f52b040bb7fdcd6d872cc3201df34d82300bf920e193d8beb",
+  "candidateRevision": "11d83af30da1b42f99b199f56a7aac2b27ddb6f7",
+  "baseRevision": "bc9dd2ff9d06628f3409513e873bbf7f73194f05"
+}

@@ -1,0 +1,25 @@
+{
+  "investigator": {
+    "chosen": "T04",
+    "accepted": true,
+    "rationale": "Testing a redelivery after an unacknowledged request helps verify duplicate handling when the exact state of the previous transmission is uncertain."
+  },
+  "repairer": {
+    "notes": "During operation op-A-1, delivery dlv-T04-1-1 crashed with a lost reply after successfully sending a commit request, which caused an invoice to be created despite the crash. The subsequent retry (dlv-T04-2-1) ran successfully and created a second invoice, resulting in 2 total invoices in the ledger instead of the expected 1. This failure is caused by the child worker script unconditionally sending a `COMMIT_REQUEST` for every run job without checking for idempotency or prior execution state. The worker must be changed to prevent duplicate commit requests or invoice creations when a job is retried after a lost reply."
+  },
+  "verifier": {
+    "summary": "Analysis is pending or missing for revision 7f2b8e9f40df74740552efdf006abdea7d033fed, so the code is not yet ready for review. The verification checked seven invoice controls (T01 through T07) comparing the original and candidate implementations, alongside the required SonarQube quality gate. The analysis check failed because the automated code scan has not yet completed. The maintainer should wait for the SonarQube analysis to finish before proceeding."
+  },
+  "recheck-s2": {
+    "summary": "Case T04-s1 is still held because the soak test with seed 2 failed to reproduce the original behavior. The verification checked consistency across multiple test cases and seeds by comparing the original run against the new candidate run. While controls T01 through T07 passed successfully, the case T04-s1 verdict remains HELD due to the seed discrepancy. The maintainer should investigate why seed 2 produced a conflicting result on case T04-s1 and determine if it represents a flakiness issue or a genuine regression before proceeding."
+  },
+  "recheck-s3": {
+    "summary": "Case T04-s1 failed with seed 3 and the soak test verdict is HELD. The system checked the candidate against seven control cases using a new test seed. While T04 failed originally and passed now, the new seed introduced a regression on T04-s1 that blocked approval. The maintainer should investigate the non-determinism in case T04 and resolve the soak test failure before submitting the candidate for review again."
+  },
+  "recheck-s4": {
+    "summary": "The soak test for case T04-s1 with seed 4 failed, resulting in a HELD status. The test checked the candidate against seven control cases using a new seed, uncovering ongoing instability in case T04. Although candidate failures dropped from five to zero in this specific run, the overall soak validation did not pass due to the held case status. The maintainer should investigate the intermittent failure in case T04 under the new seed before attempting another soak test."
+  },
+  "recheck-s5": {
+    "summary": "T04-s1 failed with seed 5, resulting in a HELD status for the candidate. The soak test checked the candidate's stability across a new random seed compared to the original run. While zero candidate failures occurred overall, the specific regression on T04-s1 prevents approval. The maintainer should investigate the non-deterministic failure in case T04 under seed 5 before attempting another verification run."
+  }
+}

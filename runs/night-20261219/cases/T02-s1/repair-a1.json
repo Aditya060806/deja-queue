@@ -1,0 +1,26 @@
+{
+  "caseId": "T02-s1",
+  "attempt": 1,
+  "requestId": "night-20261219-T02-s1-a1",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I added a boolean guard (`committed`) to `src/worker/child-worker.ts` to ensure that `COMMIT_REQUEST` is sent at most once per worker execution attempt. This prevents duplicate delivery attempts from spawning redundant ledger invoices during a retry.\n\nI changed `src/worker/child-worker.ts` to add a per-worker execution guard that prevents duplicate `COMMIT_REQUEST` transmissions during retries. This ensures each operation attempt properly honors the idempotency and duplicate delivery contract.",
+    "tirionSessionId": "sess_8a977249e872fb40",
+    "subagentSessionId": "subagent_session_6e38f243-b5fa-4369-ad67-55adbcdae67a",
+    "exitCode": 0,
+    "startedAt": "2026-12-19T12:46:22.486Z",
+    "finishedAt": "2026-12-19T12:46:39.988Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "f0bd4bb28b6364ecdb714f338a2b6b64cb121efdf6f66240aa36c952649ec8b1",
+  "candidateRevision": "fe871632f304ce58b5a5deadf3c704f6ea6ac276",
+  "baseRevision": "bc9dd2ff9d06628f3409513e873bbf7f73194f05"
+}

@@ -1,0 +1,112 @@
+{
+  "runId": "night-20261219",
+  "caseId": "T07-s1",
+  "scenario": "T07",
+  "title": "T07 key reuse",
+  "seed": 1,
+  "generatedAt": "2026-12-19T22:02:10.445Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "bc9dd2ff9d06628f3409513e873bbf7f73194f05",
+  "attempts": 2,
+  "verdict": "BLOCKED",
+  "reasons": [
+    "regression on candidate failed",
+    "control T02 failed",
+    "control T03 failed",
+    "control T04 failed",
+    "control T06 failed",
+    "control T07 failed",
+    "test suite exited with code 1"
+  ],
+  "nextAction": "regression on candidate failed",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 2,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_cfd95c0d1e60198c",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "37c7baedab708c28928890268d4a04aecde93524903b4e56808ae037e23d04e9",
+    "candidateRevision": "6f4747cc586e6c8c08c3288605b5a97fbd9d0909"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 2
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "FAIL"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "FAIL"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "FAIL"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "FAIL"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "FAIL"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "missing"
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T07",
+      "accepted": true,
+      "rationale": "Testing idempotency and data consistency when a retry uses the same operation ID but different payload data (invoice amount) is crucial for robustness against client-side or queue-level state mutations."
+    },
+    "repairer": {
+      "notes": "During operation op-A-1, two separate delivery attempts reused the exact same invoice identifier string `inv_${job.id}` because the generated invoice ID depends solely on the job ID rather than incorporating the attempt or delivery identifier. As a result, the second delivery attempt was incorrectly processed as a duplicate completion instead of triggering a conflict. The child worker script causes this failure by deriving the invoice ID exclusively from `job.id` when sending commit requests. The worker must be changed to incorporate the attempt or delivery identifier into the invoice ID generation so that unique keys are used across different attempts."
+    },
+    "verifier": {
+      "summary": "Controls T02, T03, T04, T06, and T07 failed, causing a regression on the candidate and resulting in a test suite exit code of 1. The verification check evaluated two original invoices against two candidate invoices across seven specific control tests. Since multiple control tests failed and caused a regression, the submission is blocked from review. The maintainer should investigate and fix the root causes of the failures for controls T02, T03, T04, T06, and T07 before attempting to verify the code again."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "analysis-a2.json",
+    "candidate-a1.diff",
+    "candidate-a2.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "decision-a2.json",
+    "experiment.json",
+    "repair-a1.json",
+    "repair-a2.json",
+    "repair-task-a1.md",
+    "repair-task-a2.md",
+    "verification-a1.json",
+    "verification-a2.json",
+    "receipt.json"
+  ]
+}

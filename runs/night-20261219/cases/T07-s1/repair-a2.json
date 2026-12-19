@@ -1,0 +1,26 @@
+{
+  "caseId": "T07-s1",
+  "attempt": 2,
+  "requestId": "night-20261219-T07-s1-a2",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I updated `src/worker/child-worker.ts` to derive the invoice identifier using `job.attempt` in addition to `job.id`. This ensures that each retry attempt generates a unique invoice ID instead of reusing the same key across attempts.",
+    "tirionSessionId": "sess_cfd95c0d1e60198c",
+    "subagentSessionId": "subagent_session_f65ffd34-e218-484a-ba7f-dc473b235353",
+    "exitCode": 0,
+    "startedAt": "2026-12-19T12:27:10.217Z",
+    "finishedAt": "2026-12-19T12:27:19.733Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "37c7baedab708c28928890268d4a04aecde93524903b4e56808ae037e23d04e9",
+  "candidateRevision": "6f4747cc586e6c8c08c3288605b5a97fbd9d0909",
+  "baseRevision": "bc9dd2ff9d06628f3409513e873bbf7f73194f05"
+}

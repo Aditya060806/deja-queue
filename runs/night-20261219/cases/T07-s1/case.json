@@ -1,0 +1,30 @@
+{
+  "id": "T07",
+  "title": "T07 key reuse",
+  "seed": 1,
+  "deliveries": [
+    {
+      "deliveryId": "dlv-T07-1-1",
+      "operationId": "op-A-1",
+      "amount": 12500,
+      "attempt": 1,
+      "fault": "none"
+    },
+    {
+      "deliveryId": "dlv-T07-2-1",
+      "operationId": "op-A-1",
+      "amount": 99999,
+      "attempt": 2,
+      "fault": "none"
+    }
+  ],
+  "expected": {
+    "invoices": [
+      {
+        "operationId": "op-A-1",
+        "amount": 12500
+      }
+    ],
+    "finalOutcome": "conflict"
+  }
+}

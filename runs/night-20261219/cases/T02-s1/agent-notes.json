@@ -1,0 +1,25 @@
+{
+  "investigator": {
+    "chosen": "T02",
+    "accepted": true,
+    "rationale": "Choosing T02 because redelivering the exact same invoice provides a direct test for duplicate handling and repeated effects."
+  },
+  "repairer": {
+    "notes": "Operation op-A-1 resulted in duplicate deliveries, causing two invoices to be recorded in the ledger instead of the expected one. The child worker script causes this failure because it unconditionally sends a `COMMIT_REQUEST` to the parent ledger upon receiving a job, without verifying whether permission or an acknowledgement has been granted for that specific delivery attempt. The worker logic must change to require an explicit permission acknowledgement or gating mechanism before executing and committing work to the ledger."
+  },
+  "verifier": {
+    "summary": "Analysis is pending or missing for revision 4d6938487b6aada40d9b9a68c1c742337073edab, leaving the verification result incomplete. The review system checked the candidate invoice against seven compliance controls (T01 through T07), comparing them with the original invoices. While the candidate successfully passed all seven controls, the overall verification cannot proceed until the SonarQube analysis finishes. The maintainer should simply wait for the analysis of the current revision to complete so the verdict can be updated."
+  },
+  "recheck-s2": {
+    "summary": "Case T02-s1 failed with seed 2, keeping the overall verification status at HELD. The soak test checked the candidate across multiple control cases with a new random seed, where T02-s1 experienced a regression compared to its earlier run. The maintainer must investigate the root cause of the failure in case T02-s1 under the new seed conditions before the candidate can be approved."
+  },
+  "recheck-s3": {
+    "summary": "Case T02-s1 failed with seed 3, resulting in the status being held despite prior successes. The verification system checked stability under a new random seed and detected a regression in case T02. Because the candidate is not ready for review, the maintainer must investigate the root cause of the failure in case T02-s1 before resubmitting the code for verification."
+  },
+  "recheck-s4": {
+    "summary": "The soak test with a new seed for case T02-s1 failed and resulted in a HELD status. The test checked the candidate code against a new random seed to ensure stability, comparing its failure count against the original baseline. While the candidate registered zero failures, the run was held because the specific case T02-s1 did not meet all stability criteria under the new seed. The maintainer should investigate the execution logs for case T02-s1 with seed 4 to determine why it triggered a hold, and wait for further automated verification before proceeding."
+  },
+  "recheck-s5": {
+    "summary": "The soak test with seed 5 is HELD because stability verification across multiple seeds is incomplete. Although the candidate passed this specific run with zero failures compared to five in the original, full validation requires all control and test cases to successfully clear every designated seed. The maintainer should review the remaining soak test runs and verify that no intermittent or seed-dependent failures reappear before promoting this candidate."
+  }
+}

@@ -22,10 +22,11 @@ A retry is safe only when the receiver can recognise a repeat of the same logica
 | First verified repair, 19 Dec | Tirion changed only the worker to send the logical operation id as the receiver's idempotency key. Frozen case: 2 invoices on the original worker, 1 on the candidate. All seven controls pass on the candidate; the original fails five. The candidate's own typecheck, tests and reproduction exit 0. | [runs/t03-live-20261219b](runs/t03-live-20261219b/NOTE.md) |
 | Pull-the-plug drill, 19 Dec | The controller's process tree was killed as verification started. `npm run resume` took over the dead controller's lock and finished the batch. No completed step ran again and Tirion was not asked twice. | [runs/drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
 | Rehearsal shift, 19 Dec | A 30-minute shift: T02 reproduced and repaired, T05 showed no failure, three rechecks of the T02 repair with new seeds held. 5 of 5 slots succeeded. | [runs/preflight-shift-20261219](runs/preflight-shift-20261219/NOTE.md) |
+| Seven-hour unattended shift, 19 Dec | 21 of 21 slots over 7.000 hours, one controller, no restart. Five of six scenarios reproduced a duplicate. Tirion's repairs of T02, T03, T04 and T06 passed verification; for T02 and T04 that was the one revision, after the verifier blocked a first attempt. T07 stayed blocked: the repairer misread it and both of Tirion's attempts failed five controls. All 15 rechecks with new seeds held. | [runs/night-20261219](runs/night-20261219/NOTE.md), [log](runs/night-20261219/events.jsonl) |
 
-A candidate is never called ready for review without a passing SonarQube Cloud analysis of its exact revision. The [SonarQube Cloud project](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue) was connected on 19 December; `npm run analyze` then published the three verified candidates above as draft pull requests [#1](https://github.com/Aditya060806/deja-queue/pull/1), [#2](https://github.com/Aditya060806/deja-queue/pull/2) and [#3](https://github.com/Aditya060806/deja-queue/pull/3). SonarQube Cloud analysed each at the candidate's own commit, every gate passed, and each case moved from `AWAITING_ANALYSIS` to `READY_FOR_REVIEW`. None is merged.
+A candidate is never called ready for review without a passing SonarQube Cloud analysis of its exact revision. The [SonarQube Cloud project](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue) was connected on 19 December. `npm run analyze` then published all seven verified candidates as draft pull requests: [#1](https://github.com/Aditya060806/deja-queue/pull/1) to [#3](https://github.com/Aditya060806/deja-queue/pull/3) from the first three runs above, and [#4](https://github.com/Aditya060806/deja-queue/pull/4) to [#7](https://github.com/Aditya060806/deja-queue/pull/7) from the night shift, after it ended. SonarQube Cloud analysed each at the candidate's own commit and every gate passed, so each case moved from `AWAITING_ANALYSIS` to `READY_FOR_REVIEW`. None is merged.
 
-The first seven-hour unattended shift (`night-20261219`) started on 19 December at 11:46 UTC; its log and report are published only after it ends. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
+The night shift's [morning report](runs/night-20261219/report.html) and its [seven-hour log](runs/night-20261219/events.jsonl) are in `runs/night-20261219`. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
 
 ## How it works
 
@@ -86,7 +87,7 @@ Requirements: Node.js 24 (the receiver uses `node:sqlite`), git, and npm. Live r
 ```powershell
 npm ci
 npm run typecheck
-npm test                  # 108 unit tests; no network, no model
+npm test                  # 110 unit tests; no network, no model
 npm run test:integration  # campaign stages, the Omega workflow and the rehearsal, with a fake Tirion and a scripted crew (about 5 minutes)
 npm run reproduce         # the labelled faulty sample: prints "Reproduction invoice count: 2" and exits 1 on main
 npm run replay -- --run t03-live-20261219b --case T03-s1   # rebuilds the recorded before and after from runs/, no model
@@ -179,7 +180,7 @@ Adding the job took four pieces, none of them in the crew: the effect and its ke
 - The crew investigates and repairs the invoice job only; the reservation job runs on the harness and in the tests, not yet in the overnight shift.
 - Concurrent deliveries of the same operation are not tested.
 - Live runs use free-tier Gemini models; a daily quota can end a repair early, which is recorded as a failed repair, never as a pass.
-- Candidate analysis needs `DQ_SONAR_PROJECT_KEY` and `DQ_PUBLISH_CANDIDATES=1`, because SonarQube Cloud analyses a candidate only as a pull request. The first night shift started before the project was connected and runs without them; its verified candidates are to be analysed with `npm run analyze` once it ends.
+- Candidate analysis needs `DQ_SONAR_PROJECT_KEY` and `DQ_PUBLISH_CANDIDATES=1`, because SonarQube Cloud analyses a candidate only as a pull request. The first night shift ran before the project was connected, so its candidates were analysed after it ended.
 
 ## Cost
 

@@ -1,0 +1,57 @@
+{
+  "runId": "night-20261219",
+  "caseId": "T06-s1",
+  "attempt": 1,
+  "seed": 3,
+  "candidateRevision": "5fb688a27099d4678e1a16a2935670e1876cfb4a",
+  "status": "HELD",
+  "evidenceProblems": [],
+  "controls": [
+    {
+      "id": "T01",
+      "original": "PASS",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T02",
+      "original": "FAIL",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T03",
+      "original": "FAIL",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T04",
+      "original": "FAIL",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T05",
+      "original": "PASS",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T06",
+      "original": "FAIL",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T07",
+      "original": "FAIL",
+      "candidate": "PASS",
+      "candidateReasons": []
+    }
+  ],
+  "originalFailures": 5,
+  "candidateFailures": 0,
+  "startedAt": "2026-12-19T16:06:19.764Z",
+  "finishedAt": "2026-12-19T16:06:34.747Z"
+}

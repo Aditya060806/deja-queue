@@ -1,0 +1,7 @@
+{
+  "investigator": {
+    "chosen": "T05",
+    "accepted": true,
+    "rationale": "T05 tests a redelivery where the worker previously stopped before ledger write, which directly tests potential side effects or idempotency issues upon retry."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "caseId": "T06-s1",
+  "attempt": 1,
+  "requestId": "night-20261219-T06-s1-a1",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I updated `src/worker/child-worker.ts` to derive the `invoiceId` and `idempotencyKey` from `job.operationId` and send `idempotencyKey` in the `COMMIT_REQUEST` payload. This ensures that repeated delivery attempts for the same operation reuse the idempotency key and prevent duplicate invoices.",
+    "tirionSessionId": "sess_77d361d181d358da",
+    "subagentSessionId": "subagent_session_057fc62c-404c-48f8-bc5e-81d2b9e72482",
+    "exitCode": 0,
+    "startedAt": "2026-12-19T13:26:28.108Z",
+    "finishedAt": "2026-12-19T13:26:47.755Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "339c5eb76334a316ec1523af823b4bb00c825e7cac6096ed3b145a821700a8f7",
+  "candidateRevision": "5fb688a27099d4678e1a16a2935670e1876cfb4a",
+  "baseRevision": "bc9dd2ff9d06628f3409513e873bbf7f73194f05"
+}

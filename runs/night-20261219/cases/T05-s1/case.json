@@ -1,0 +1,30 @@
+{
+  "id": "T05",
+  "title": "T05 crash before write",
+  "seed": 1,
+  "deliveries": [
+    {
+      "deliveryId": "dlv-T05-1-1",
+      "operationId": "op-A-1",
+      "amount": 12500,
+      "attempt": 1,
+      "fault": "pre_write"
+    },
+    {
+      "deliveryId": "dlv-T05-2-1",
+      "operationId": "op-A-1",
+      "amount": 12500,
+      "attempt": 2,
+      "fault": "none"
+    }
+  ],
+  "expected": {
+    "invoices": [
+      {
+        "operationId": "op-A-1",
+        "amount": 12500
+      }
+    ],
+    "finalOutcome": "completed"
+  }
+}

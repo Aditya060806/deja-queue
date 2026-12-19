@@ -1,0 +1,124 @@
+{
+  "runId": "night-20261219",
+  "caseId": "T02-s1",
+  "scenario": "T02",
+  "title": "T02 duplicate delivery",
+  "seed": 1,
+  "generatedAt": "2026-12-19T22:02:10.063Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "bc9dd2ff9d06628f3409513e873bbf7f73194f05",
+  "attempts": 2,
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 2,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_bf88ddc9ad2993f0",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+    "candidateRevision": "4d6938487b6aada40d9b9a68c1c742337073edab"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 1
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "PASS"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=4",
+    "analyzedRevision": "4d6938487b6aada40d9b9a68c1c742337073edab",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-19T21:58:55.567Z",
+    "note": ""
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T02",
+      "accepted": true,
+      "rationale": "Choosing T02 because redelivering the exact same invoice provides a direct test for duplicate handling and repeated effects."
+    },
+    "repairer": {
+      "notes": "Operation op-A-1 resulted in duplicate deliveries, causing two invoices to be recorded in the ledger instead of the expected one. The child worker script causes this failure because it unconditionally sends a `COMMIT_REQUEST` to the parent ledger upon receiving a job, without verifying whether permission or an acknowledgement has been granted for that specific delivery attempt. The worker logic must change to require an explicit permission acknowledgement or gating mechanism before executing and committing work to the ledger."
+    },
+    "verifier": {
+      "summary": "Analysis is pending or missing for revision 4d6938487b6aada40d9b9a68c1c742337073edab, leaving the verification result incomplete. The review system checked the candidate invoice against seven compliance controls (T01 through T07), comparing them with the original invoices. While the candidate successfully passed all seven controls, the overall verification cannot proceed until the SonarQube analysis finishes. The maintainer should simply wait for the analysis of the current revision to complete so the verdict can be updated."
+    },
+    "recheck-s2": {
+      "summary": "Case T02-s1 failed with seed 2, keeping the overall verification status at HELD. The soak test checked the candidate across multiple control cases with a new random seed, where T02-s1 experienced a regression compared to its earlier run. The maintainer must investigate the root cause of the failure in case T02-s1 under the new seed conditions before the candidate can be approved."
+    },
+    "recheck-s3": {
+      "summary": "Case T02-s1 failed with seed 3, resulting in the status being held despite prior successes. The verification system checked stability under a new random seed and detected a regression in case T02. Because the candidate is not ready for review, the maintainer must investigate the root cause of the failure in case T02-s1 before resubmitting the code for verification."
+    },
+    "recheck-s4": {
+      "summary": "The soak test with a new seed for case T02-s1 failed and resulted in a HELD status. The test checked the candidate code against a new random seed to ensure stability, comparing its failure count against the original baseline. While the candidate registered zero failures, the run was held because the specific case T02-s1 did not meet all stability criteria under the new seed. The maintainer should investigate the execution logs for case T02-s1 with seed 4 to determine why it triggered a hold, and wait for further automated verification before proceeding."
+    },
+    "recheck-s5": {
+      "summary": "The soak test with seed 5 is HELD because stability verification across multiple seeds is incomplete. Although the candidate passed this specific run with zero failures compared to five in the original, full validation requires all control and test cases to successfully clear every designated seed. The maintainer should review the remaining soak test runs and verify that no intermittent or seed-dependent failures reappear before promoting this candidate."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "analysis-a2.json",
+    "candidate-a1.diff",
+    "candidate-a2.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "decision-a2.json",
+    "experiment.json",
+    "publish-a2.json",
+    "repair-a1.json",
+    "repair-a2.json",
+    "repair-task-a1.md",
+    "repair-task-a2.md",
+    "verification-a1.json",
+    "verification-a2.json",
+    "receipt.json"
+  ]
+}

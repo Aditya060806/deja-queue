@@ -1,0 +1,21 @@
+diff --git a/src/worker/child-worker.ts b/src/worker/child-worker.ts
+index afcac57..ca90459 100644
+--- a/src/worker/child-worker.ts
++++ b/src/worker/child-worker.ts
+@@ -5,13 +5,15 @@ process.on('message', async (msg: any) => {
+ 
+   // Simulate work and send commit request to parent ledger
+   const invoiceId = `inv_${job.id}`;
++  const idempotencyKey = job.attempt > 1 ? `idem_${job.operationId}` : undefined;
+   
+   if (process.send) {
+     process.send({
+       type: 'COMMIT_REQUEST',
+       invoiceId,
+       operationId: job.operationId,
+-      amount: job.amount
++      amount: job.amount,
++      idempotencyKey
+     });
+   }
+ });

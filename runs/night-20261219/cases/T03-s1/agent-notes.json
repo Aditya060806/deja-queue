@@ -1,0 +1,25 @@
+{
+  "investigator": {
+    "chosen": "T03",
+    "accepted": true,
+    "rationale": "Testing a crash after the receiver has already committed the invoice allows us to observe whether a retry correctly handles the duplicate delivery and avoids double-processing effects."
+  },
+  "repairer": {
+    "notes": "Operation op-A-1 failed because two invoices were recorded instead of the expected one due to a post-commit crash and subsequent retry. Delivery dlv-T03-1-1 crashed after committing, but because the worker unconditionally sends a `COMMIT_REQUEST` on every run without checking if the invoice was already committed or created in a prior attempt, a duplicate invoice was generated during the second delivery attempt. The child worker script causes this issue by blindly issuing a commit request for every job execution without idempotency checks. To fix this, the worker must be changed to check existing ledger state or ensure idempotency before sending a `COMMIT_REQUEST`."
+  },
+  "verifier": {
+    "summary": "Analysis is still pending or missing for revision 40cf609e633592c05f5a7637e1f7c6ca6723c3a9, leaving the overall status as awaiting analysis. The verification process checked the original and candidate invoices against controls T01 through T07, where the candidate showed improvements over the original fails. The maintainer should now wait for the SonarQube analysis to complete before proceeding further."
+  },
+  "recheck-s2": {
+    "summary": "The soak test for case T03-s1 failed because the new seed triggered instability, resulting in a HELD status despite zero candidate failures. The verification checked the candidate's robustness across multiple control cases and seeds compared to the original baseline. While controls T01, T02, T04, T05, T06, and T07 passed, case T03 failed under the new seed condition. The maintainer should investigate the non-deterministic behavior or race conditions in case T03 before attempting another verification run."
+  },
+  "recheck-s3": {
+    "summary": "The soak test failed because case T03-s1 did not pass with the new seed, resulting in a HELD status despite zero candidate failures. The verification checked the candidate's stability across multiple test cases and seeds compared to the original baseline. While controls T01 through T07 showed expected behavior, the persistent failure in T03 indicates an unresolved edge case. The maintainer should investigate the non-deterministic behavior or specific conditions triggering the failure in case T03-s1 before proceeding."
+  },
+  "recheck-s4": {
+    "summary": "Case T03-s1 failed its soak test with seed 4 and is currently HELD, even though the candidate recorded zero failures compared to the original five. The verification checked the candidate across multiple control cases under a new random seed. Because the soak test result for case T03-s1 did not hold up under the new seed, the overall verdict is not ready. The maintainer should investigate the non-deterministic behavior in case T03-s1 before attempting to promote this candidate again."
+  },
+  "recheck-s5": {
+    "summary": "The soak test is HELD because case T03-s1 failed with seed 5. The test checked the candidate against the original baseline using a new random seed. Controls T01 through T07 all passed or improved, but T03 failed in this run. The maintainer should investigate the non-deterministic behavior in case T03 and resolve the underlying race condition or flakiness before proceeding."
+  }
+}

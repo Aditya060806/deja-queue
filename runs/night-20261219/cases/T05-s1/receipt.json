@@ -1,0 +1,34 @@
+{
+  "runId": "night-20261219",
+  "caseId": "T05-s1",
+  "scenario": "T05",
+  "title": "T05 crash before write",
+  "seed": 1,
+  "generatedAt": "2026-12-19T22:02:10.332Z",
+  "experimentStatus": "NO_FAILURE_OBSERVED",
+  "originalRevision": "bc9dd2ff9d06628f3409513e873bbf7f73194f05",
+  "attempts": 0,
+  "verdict": "NO_FAILURE_OBSERVED",
+  "reasons": [],
+  "nextAction": "No action needed. Only this scenario and seed were tested.",
+  "humanApprovalRequired": true,
+  "latest": null,
+  "comparison": null,
+  "analysis": {
+    "status": "missing"
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T05",
+      "accepted": true,
+      "rationale": "T05 tests a redelivery where the worker previously stopped before ledger write, which directly tests potential side effects or idempotency issues upon retry."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "case.json",
+    "case.sha256",
+    "experiment.json",
+    "receipt.json"
+  ]
+}

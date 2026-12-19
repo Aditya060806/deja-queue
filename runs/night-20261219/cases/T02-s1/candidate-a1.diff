@@ -1,0 +1,49 @@
+diff --git a/src/worker/child-worker.ts b/src/worker/child-worker.ts
+index afcac57..f24c536 100644
+--- a/src/worker/child-worker.ts
++++ b/src/worker/child-worker.ts
+@@ -1,25 +1,26 @@
+ // Child worker script for IPC handling
++let committed = false;
++
+ process.on('message', async (msg: any) => {
+-  if (!msg || msg.type !== 'RUN_JOB') return;
+-  const job = msg.job;
++  if (!msg) return;
+ 
+-  // Simulate work and send commit request to parent ledger
+-  const invoiceId = `inv_${job.id}`;
+-  
+-  if (process.send) {
+-    process.send({
+-      type: 'COMMIT_REQUEST',
+-      invoiceId,
+-      operationId: job.operationId,
+-      amount: job.amount
+-    });
+-  }
+-});
++  if (msg.type === 'RUN_JOB') {
++    if (committed) return;
++    committed = true;
++    const job = msg.job;
+ 
+-// Listen for commit response from parent
+-process.on('message', (msg: any) => {
+-  if (!msg) return;
+-  if (msg.type === 'COMMIT_RESPONSE') {
++    // Simulate work and send commit request to parent ledger
++    const invoiceId = `inv_${job.id}`;
++    
++    if (process.send) {
++      process.send({
++        type: 'COMMIT_REQUEST',
++        invoiceId,
++        operationId: job.operationId,
++        amount: job.amount
++      });
++    }
++  } else if (msg.type === 'COMMIT_RESPONSE') {
+     // Reached barrier
+     if (process.send) {
+       process.send({ type: 'BARRIER_REACHED' });

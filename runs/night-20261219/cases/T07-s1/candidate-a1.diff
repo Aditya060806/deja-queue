@@ -1,0 +1,13 @@
+diff --git a/src/worker/child-worker.ts b/src/worker/child-worker.ts
+index afcac57..028c290 100644
+--- a/src/worker/child-worker.ts
++++ b/src/worker/child-worker.ts
+@@ -4,7 +4,7 @@ process.on('message', async (msg: any) => {
+   const job = msg.job;
+ 
+   // Simulate work and send commit request to parent ledger
+-  const invoiceId = `inv_${job.id}`;
++  const invoiceId = `inv_${job.id}_${job.attempt || 1}`;
+   
+   if (process.send) {
+     process.send({

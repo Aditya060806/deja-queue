@@ -1,0 +1,28 @@
+{
+  "runId": "night-20261219",
+  "caseId": "T02-s1",
+  "attempt": 2,
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
+  "retry": false,
+  "feedback": [],
+  "analysis": {
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=4",
+    "analyzedRevision": "4d6938487b6aada40d9b9a68c1c742337073edab",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-19T21:58:55.567Z",
+    "note": ""
+  },
+  "publish": {
+    "branch": "candidate/night-20261219-T02-s1-a2",
+    "revision": "4d6938487b6aada40d9b9a68c1c742337073edab",
+    "prNumber": 4,
+    "prUrl": "https://github.com/Aditya060806/deja-queue/pull/4",
+    "publishedAt": "2026-12-19T21:57:52.281Z"
+  },
+  "decidedAt": "2026-12-19T21:58:55.568Z"
+}
