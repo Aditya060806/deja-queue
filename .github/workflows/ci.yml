@@ -1,0 +1,77 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: unit tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Git identity for the test repositories
+        run: |
+          git config --global user.name "deja-queue ci"
+          git config --global user.email "ci@example.invalid"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # The labelled faulty sample must keep failing on main with 2 invoices. A candidate/... branch,
+      # opened by the crew for analysis, carries a repair and must pass the same reproduction with 1.
+      - name: Labelled reproduction
+        run: |
+          set +e
+          npm run reproduce > reproduce.log 2>&1
+          code=$?
+          set -e
+          cat reproduce.log
+          if [[ "${GITHUB_HEAD_REF:-}" == candidate/* ]]; then
+            test "$code" -eq 0 && grep -q "Reproduction invoice count: 1" reproduce.log
+          else
+            test "$code" -eq 1 && grep -q "Reproduction invoice count: 2" reproduce.log
+          fi
+
+  integration:
+    name: integration tests (windows-latest)
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Git identity for the test repositories
+        run: |
+          git config --global user.name "deja-queue ci"
+          git config --global user.email "ci@example.invalid"
+      - run: npm ci
+      - run: npm run test:integration
