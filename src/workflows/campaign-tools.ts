@@ -3,13 +3,30 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import { buildScenario, runScenario, ScenarioId, ScenarioDefinition } from '../experiments/scenarios.js';
-import { createCandidate, inspectCandidate, commitCandidate } from '../repair/candidate.js';
+import { createCandidate, inspectCandidate, commitCandidate, candidateWorktreePath } from '../repair/candidate.js';
 import { checkChangedPaths } from '../repair/paths.js';
 import { composeRepairTask } from '../repair/repair-task.js';
 import { runTirionRepair, TirionRepairOutcome } from '../repair/tirion-worker.js';
 import { hashVerificationFiles, compareManifests } from '../verify/manifest.js';
 import { decideVerdict, VerificationFacts } from '../verify/verdict.js';
 import { safeChildEnv } from '../worker/invoice-worker.js';
+
+export function assertCaseId(caseId: string): void {
+  if (!/^T0[2-7]-s[1-9][0-9]{0,8}$/.test(caseId)) {
+    throw new Error(`Invalid caseId: ${caseId}`);
+  }
+}
+
+export function caseDirFor(ctx: { runDir: string }, caseId: string): string {
+  assertCaseId(caseId);
+  const runCasesDir = path.resolve(ctx.runDir, 'cases');
+  const caseDir = path.resolve(runCasesDir, caseId);
+  const relative = path.relative(runCasesDir, caseDir);
+  if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) {
+    throw new Error(`Invalid caseDir: ${caseDir}`);
+  }
+  return caseDir;
+}
 
 export interface CampaignContext {
   repoRoot: string;
@@ -92,8 +109,12 @@ export function parseScenarioSelection(raw: unknown): ScenarioId {
 }
 
 export async function runExperiment(ctx: CampaignContext, scenarioId: ScenarioId, seed: number) {
+  if (!INVESTIGABLE_SCENARIOS.includes(scenarioId)) throw new Error(`Invalid scenario: ${scenarioId}`);
+  if (!Number.isSafeInteger(seed) || seed <= 0) throw new Error(`Invalid seed: ${seed}`);
+  
   const caseId = `${scenarioId}-s${seed}`;
-  const caseDir = path.join(ctx.runDir, 'cases', caseId);
+  assertCaseId(caseId);
+  const caseDir = caseDirFor(ctx, caseId);
   fs.mkdirSync(caseDir, { recursive: true });
   const experimentPath = path.join(caseDir, 'experiment.json');
 
@@ -107,11 +128,10 @@ export async function runExperiment(ctx: CampaignContext, scenarioId: ScenarioId
   if (t01.verdict !== 'PASS') {
     const res = { caseId, scenario: scenarioId, seed, status: 'BLOCKED', reason: 'the normal path T01 failed on the original worker', baseline: t01 };
     writeJsonAtomic(experimentPath, res);
-    return res;
+    return readSavedJson(experimentPath);
   }
 
   const def = buildScenario(scenarioId, seed);
-  const defJson = JSON.stringify(def, null, 2);
   const caseJsonPath = path.join(caseDir, 'case.json');
   writeJsonAtomic(caseJsonPath, def);
   const caseSha256 = crypto.createHash('sha256').update(fs.readFileSync(caseJsonPath)).digest('hex');
@@ -152,7 +172,16 @@ export async function runExperiment(ctx: CampaignContext, scenarioId: ScenarioId
     const count = observations[observations.length - 1].invoices.filter(inv => inv.operationId === opId).length;
     facts.push(`For operation ${opId}, the ledger ended with ${count} invoice(s).`);
   }
-  facts.push(`Every configured trigger was confirmed.`);
+
+  const faultDeliveries = def.deliveries.filter(d => d.fault !== 'none');
+  if (faultDeliveries.length > 0) {
+    for (const dlv of faultDeliveries) {
+        const k = observations.filter(obs => obs.deliveries.find(d => d.deliveryId === dlv.deliveryId && d.triggerConfirmed)).length;
+        facts.push(`Trigger ${dlv.fault} for delivery ${dlv.deliveryId} was confirmed in ${k} of ${observations.length} runs.`);
+    }
+  } else {
+    facts.push(`No fault was injected in this case.`);
+  }
 
   const res = {
     caseId,
@@ -168,11 +197,21 @@ export async function runExperiment(ctx: CampaignContext, scenarioId: ScenarioId
     failingChecks: run1.reasons
   };
   writeJsonAtomic(experimentPath, res);
-  return res;
+  return readSavedJson(experimentPath);
 }
 
 export async function runRepair(ctx: CampaignContext, req: { caseId: string; notes: string; attempt: number; feedback?: string[] }, deps?: { tirionCommand?: string; tirionArgsPrefix?: string[] }) {
-  const caseDir = path.join(ctx.runDir, 'cases', req.caseId);
+  assertCaseId(req.caseId);
+  if (req.attempt !== 1 && req.attempt !== 2) throw new Error(`Invalid attempt: ${req.attempt}. A case gets at most 2 repair attempts.`);
+  
+  const caseDir = caseDirFor(ctx, req.caseId);
+  if (req.attempt === 2) {
+    const v1Path = path.join(caseDir, 'verification-a1.json');
+    if (!fs.existsSync(v1Path)) throw new Error(`Attempt 2 for ${req.caseId} needs a first verification that allows a retry`);
+    const v1 = readSavedJson(v1Path);
+    if (!v1.retry) throw new Error(`Attempt 2 for ${req.caseId} needs a first verification that allows a retry`);
+  }
+
   const experiment = readSavedJson(path.join(caseDir, 'experiment.json'));
   if (experiment.status !== 'BUG_CONFIRMED') {
     return { skipped: true, reason: `no confirmed failure for ${req.caseId}` };
@@ -180,8 +219,28 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
 
   const requestId = `${ctx.runId}-${req.caseId}-a${req.attempt}`;
   const repairPath = path.join(caseDir, `repair-a${req.attempt}.json`);
+  const diffPath = path.join(caseDir, `candidate-a${req.attempt}.diff`);
+  const tmpDiffPath = `${diffPath}.${process.pid}.${Math.random().toString(36).substring(2, 8)}.tmp`;
+
   if (fs.existsSync(repairPath)) {
-    return readSavedJson(repairPath);
+    const existing = readSavedJson(repairPath);
+    if (existing.status === 'PROPOSED') {
+      const changed = (what: string) => new Error(`Evidence changed for ${req.caseId} attempt ${req.attempt}: ${what}`);
+      const candidatePath = candidateWorktreePath(ctx.repoRoot, requestId);
+      let head: string;
+      let liveDiffSha256: string;
+      try {
+        head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: candidatePath, encoding: 'utf8' }).trim();
+        liveDiffSha256 = inspectCandidate(candidatePath, ctx.baseRevision).diffSha256;
+      } catch {
+        throw changed('candidate checkout is unreadable');
+      }
+      if (head !== existing.candidateRevision) throw changed('candidate revision differs from the saved one');
+      if (liveDiffSha256 !== existing.diffSha256) throw changed('candidate checkout differs from the saved diff');
+      if (!fs.existsSync(diffPath)) throw changed('saved diff file is missing');
+      if (crypto.createHash('sha256').update(fs.readFileSync(diffPath)).digest('hex') !== existing.diffSha256) throw changed('saved diff file was modified');
+    }
+    return existing;
   }
 
   const task = composeRepairTask({
@@ -210,6 +269,7 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
     argsPrefix: deps?.tirionArgsPrefix
   });
 
+  const baseRevision = ctx.baseRevision;
   if (result.status === 'indeterminate') {
     const indRes = {
       caseId: req.caseId,
@@ -217,33 +277,36 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
       requestId,
       status: 'INDETERMINATE',
       reason: 'repair outcome unknown, reconcile before retrying',
-      tirion: result
+      tirion: result,
+      baseRevision
     };
     writeJsonAtomic(repairPath, indRes);
-    return indRes;
+    return readSavedJson(repairPath);
   }
 
-  const inspected = inspectCandidate(candidate.worktreePath, ctx.baseRevision);
+  const inspected = inspectCandidate(candidate.worktreePath, baseRevision);
   const pathCheck = checkChangedPaths(inspected.changedPaths);
 
   const candidateHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: candidate.worktreePath, encoding: 'utf8' }).trim();
+
+  const tirionStatus = (result.status === 'reused' ? result.previousStatus : result.status) ?? 'unknown';
+  let status = 'INDETERMINATE';
   let candidateRevision: string | null = null;
 
-  if (pathCheck.ok) {
-    if (candidateHead === ctx.baseRevision) {
-      candidateRevision = commitCandidate(candidate.worktreePath, `candidate ${req.caseId} attempt ${req.attempt}: proposed by Tirion, not reviewed`);
+  if (tirionStatus === 'succeeded') {
+    if (inspected.changedPaths.length === 0) {
+      status = 'NO_CHANGE';
+    } else if (!pathCheck.ok) {
+      status = 'REJECTED';
     } else {
-      candidateRevision = candidateHead;
+      status = 'PROPOSED';
+      const head = (candidateHead !== baseRevision) ? candidateHead : commitCandidate(candidate.worktreePath, `candidate ${req.caseId} attempt ${req.attempt}: proposed by Tirion, not reviewed`);
+      candidateRevision = head;
     }
+  } else if (['failed', 'timed_out', 'cancelled'].includes(tirionStatus)) {
+    status = 'REPAIR_FAILED';
   } else {
-    candidateRevision = null;
-  }
-
-  let status = 'PROPOSED';
-  if (inspected.changedPaths.length === 0) {
-    status = 'NO_CHANGE';
-  } else if (!pathCheck.ok) {
-    status = 'REJECTED';
+    status = 'INDETERMINATE';
   }
 
   const outcome = {
@@ -252,7 +315,7 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
     requestId,
     status,
     tirion: {
-      status: result.status,
+      status: tirionStatus,
       finalText: result.finalText,
       tirionSessionId: result.tirionSessionId,
       subagentSessionId: result.subagentSessionId,
@@ -264,16 +327,19 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
     pathCheck,
     diffSha256: inspected.diffSha256,
     candidateRevision,
-    candidateWorktree: candidate.worktreePath
+    candidateWorktree: candidate.worktreePath,
+    baseRevision
   };
 
+  fs.writeFileSync(tmpDiffPath, inspected.diff, 'utf8');
+  fs.renameSync(tmpDiffPath, diffPath);
   writeJsonAtomic(repairPath, outcome);
-  fs.writeFileSync(path.join(caseDir, `candidate-a${req.attempt}.diff`), inspected.diff, 'utf8');
-  return outcome;
+  return readSavedJson(repairPath);
 }
 
 export async function runVerify(ctx: CampaignContext, req: { caseId: string; attempt: number }) {
-  const caseDir = path.join(ctx.runDir, 'cases', req.caseId);
+  assertCaseId(req.caseId);
+  const caseDir = caseDirFor(ctx, req.caseId);
   const verifyPath = path.join(caseDir, `verification-a${req.attempt}.json`);
   if (fs.existsSync(verifyPath)) return JSON.parse(fs.readFileSync(verifyPath, 'utf8'));
 
@@ -301,7 +367,8 @@ export async function runVerify(ctx: CampaignContext, req: { caseId: string; att
 }
 
 export function writeCaseReceipt(ctx: CampaignContext, caseId: string) {
-  const caseDir = path.join(ctx.runDir, 'cases', caseId);
+  assertCaseId(caseId);
+  const caseDir = caseDirFor(ctx, caseId);
   const receipt = {
     caseId,
     runId: ctx.runId,

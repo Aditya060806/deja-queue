@@ -3,17 +3,55 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export function createCandidate(options: { repoRoot: string; baseRevision: string; candidateId: string }): { worktreePath: string; baseRevision: string; reused: boolean } {
-  const { repoRoot, baseRevision, candidateId } = options;
+// Resolved path equality; Windows paths ignore letter case and slash direction.
+export function samePath(a: string, b: string): boolean {
+  const ra = path.resolve(a);
+  const rb = path.resolve(b);
+  return process.platform === 'win32' ? ra.toLowerCase() === rb.toLowerCase() : ra === rb;
+}
+
+export function candidateWorktreePath(repoRoot: string, candidateId: string): string {
   if (!/^[A-Za-z0-9_-]+$/.test(candidateId)) {
     throw new Error(`Invalid candidateId: ${candidateId}`);
   }
-
   const candidatesRoot = process.env.DQ_CANDIDATE_ROOT || path.resolve(repoRoot, '.private', 'candidates');
-  const worktreePath = path.resolve(candidatesRoot, candidateId);
+  return path.resolve(candidatesRoot, candidateId);
+}
+
+export function createCandidate(options: { repoRoot: string; baseRevision: string; candidateId: string }): { worktreePath: string; baseRevision: string; reused: boolean } {
+  const { repoRoot, baseRevision, candidateId } = options;
+  const worktreePath = candidateWorktreePath(repoRoot, candidateId);
   const gitDir = path.join(worktreePath, '.git');
+  
   if (fs.existsSync(gitDir)) {
-    return { worktreePath, baseRevision, reused: true };
+    try {
+      const registered = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: repoRoot, encoding: 'utf8' })
+        .split(/\r?\n/)
+        .filter(line => line.startsWith('worktree '))
+        .map(line => line.slice('worktree '.length).trim());
+      if (!registered.some(p => samePath(p, worktreePath))) {
+        throw new Error(`Refusing to reuse candidate ${candidateId} at ${worktreePath}: not a managed worktree`);
+      }
+
+      const commonDirWorktree = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: worktreePath, encoding: 'utf8' }).trim();
+      const commonDirRepo = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: repoRoot, encoding: 'utf8' }).trim();
+      if (!samePath(commonDirWorktree, commonDirRepo)) {
+        throw new Error(`Refusing to reuse candidate ${candidateId} at ${worktreePath}: git common dir mismatch`);
+      }
+      
+      const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: worktreePath, encoding: 'utf8' }).trim();
+      if (head !== baseRevision) {
+        const headParent = execFileSync('git', ['rev-parse', 'HEAD^'], { cwd: worktreePath, encoding: 'utf8' }).trim();
+        if (headParent !== baseRevision) {
+          throw new Error(`Refusing to reuse candidate ${candidateId} at ${worktreePath}: HEAD mismatch`);
+        }
+      }
+      
+      return { worktreePath, baseRevision, reused: true };
+    } catch (e) {
+      if (e instanceof Error && e.message.includes('Refusing')) throw e;
+      throw new Error(`Refusing to reuse candidate ${candidateId} at ${worktreePath}: git could not read the checkout`);
+    }
   }
 
   fs.mkdirSync(path.dirname(worktreePath), { recursive: true });
