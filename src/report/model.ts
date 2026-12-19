@@ -30,6 +30,8 @@ export interface ReportCase {
   evidence: string[];
 }
 
+export interface TraceEvent { ts: string; seq: number; pid: number | null; kind: string; batchId: string | null; caseId: string | null; status: string | null; note: string | null }
+
 export interface ReportModel {
   runId: string;
   generatedAt: string;
@@ -58,6 +60,7 @@ export interface ReportModel {
   };
   repeatedAfterRestart: Array<{ batchId: string; nodeIds: string[] }>;
   repeatedCount: number;
+  trace: TraceEvent[];
   cases: ReportCase[];
   measures: {
     scenariosPlanned: number;
@@ -78,6 +81,9 @@ export interface ReportModel {
   needsYou: Array<{ caseId: string; title: string | null; verdict: string; nextAction: string | null }>;
   problems: string[];
 }
+
+// The events a person reads to follow the night: starts, resumes, takeovers, slots, waits and ends.
+const TRACE_KINDS = /^(campaign|shift|batch|owner|slot)\./;
 
 const VERDICT_ORDER = ['BLOCKED', 'INCONCLUSIVE', 'AWAITING_ANALYSIS', 'READY_FOR_REVIEW', 'PENDING', 'NO_FAILURE_OBSERVED'];
 
@@ -288,6 +294,7 @@ export function buildReportModel(publicDir: string, generatedAt: string = new Da
     timeline: timelineOf(events),
     repeatedAfterRestart: repeated,
     repeatedCount: repeated.reduce((n, r) => n + r.nodeIds.length, 0),
+    trace: events.filter(e => TRACE_KINDS.test(String(e.kind))).map(e => ({ ts: String(e.ts), seq: Number(e.seq) || 0, pid: typeof e.pid === 'number' ? e.pid : null, kind: String(e.kind), batchId: text(e.batchId), caseId: text(e.caseId), status: text(e.status), note: text(e.note) })),
     cases,
     measures,
     headline: sentences.join(' '),
