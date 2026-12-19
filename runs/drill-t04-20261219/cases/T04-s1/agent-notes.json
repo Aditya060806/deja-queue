@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T04",
+    "accepted": true,
+    "rationale": "Since no cases have been run yet, T04 is the only allowed scenario to test whether a worker redelivery after sending a request duplicates the downstream effect."
+  },
+  "repairer": {
+    "notes": "Operation op-A-1 failed because the first delivery attempt sent a commit request that was processed and added an invoice to the ledger, but its reply was lost, causing the worker to crash. When a second attempt was executed due to a retry, it successfully completed and added another invoice, resulting in a total of two invoices instead of the expected one. The child worker script causes this issue by blindly sending a commit request on every job run without checking if an invoice for the operation has already been committed or created. To fix this, the worker must ensure idempotency or check the existing ledger state before submitting duplicate commit requests."
+  },
+  "verifier": {
+    "summary": "Analysis is still pending or missing for revision fd0fa8d6b52ed1a9312606d72bece874cd3f4cbe. The verification checked invoice counts alongside automated quality and compliance controls, noting that several control checks previously failed. The maintainer should now wait for the SonarQube analysis to complete so the full evaluation can proceed."
+  }
+}

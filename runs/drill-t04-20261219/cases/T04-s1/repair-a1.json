@@ -1,0 +1,26 @@
+{
+  "caseId": "T04-s1",
+  "attempt": 1,
+  "requestId": "drill-t04-20261219-T04-s1-a1",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I updated `src/worker/child-worker.ts` to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` message payload sent to the parent ledger. This ensures that retries of the same logical operation reuse the idempotency key, preventing duplicate invoices when a reply is lost and an attempt is retried.\n\n- Files changed: `src/worker/child-worker.ts`\n- Commands run: none (shell tool denied)\n- Unresolved: none\n\nI changed `src/worker/child-worker.ts` to attach `idempotencyKey: job.operationId` to the commit request so that retry attempts correctly deduplicate against the parent ledger's idempotency key table. The shell command runner was denied by sandbox policy in this session, so automated tests could not be executed directly via tool call.",
+    "tirionSessionId": "sess_b325a49257386bb4",
+    "subagentSessionId": "subagent_session_a90b57a6-1728-40c7-9f28-a5dcb9c80c0d",
+    "exitCode": 0,
+    "startedAt": "2026-12-19T10:50:53.060Z",
+    "finishedAt": "2026-12-19T10:52:12.984Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "bb53c4005166550d328ce426d17a9b5545fbb4ae7e4ae51f8ed4b2e9a4254237",
+  "candidateRevision": "fd0fa8d6b52ed1a9312606d72bece874cd3f4cbe",
+  "baseRevision": "e3e86df3c1d4c18c9251a5287428a43ac6fddbf1"
+}

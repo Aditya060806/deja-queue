@@ -1,0 +1,21 @@
+{
+  "runId": "drill-t04-20261219",
+  "caseId": "T04-s1",
+  "attempt": 1,
+  "verdict": "AWAITING_ANALYSIS",
+  "reasons": [
+    "analysis is pending or missing"
+  ],
+  "nextAction": "Wait for SonarQube analysis of revision fd0fa8d6b52ed1a9312606d72bece874cd3f4cbe.",
+  "retry": false,
+  "feedback": [
+    "analysis is pending or missing"
+  ],
+  "analysis": {
+    "status": "missing",
+    "checkedAt": "2026-12-19T10:53:27.819Z",
+    "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+  },
+  "publish": null,
+  "decidedAt": "2026-12-19T10:53:27.821Z"
+}
