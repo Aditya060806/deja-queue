@@ -1,8 +1,22 @@
+// Fake Tirion for automated tests only. It never calls a model and is never used for a real repair.
+// It accepts the same flags the supervisor passes to the real CLI, plus `--fake-mode <mode>`:
+//   noop       append a comment to the worker (default; the duplicate stays)
+//   fix        write a worker that sends the logical operation id as its idempotency key
+//   suppress   write a worker that skips every retry without doing the work
+//   skip       write a worker that acknowledges every job without creating an invoice
+//   protected  write the fixed worker and also edit a protected test file
+//   fail       write the fixed worker, then report a failed run and exit 1
 import fs from 'node:fs';
 import path from 'node:path';
 
-const cdArgIdx = process.argv.indexOf('--cd');
-const cd = (cdArgIdx !== -1 && process.argv[cdArgIdx + 1]) ? path.resolve(process.argv[cdArgIdx + 1]) : process.cwd();
+function argValue(name) {
+  const idx = process.argv.indexOf(name);
+  return idx !== -1 && process.argv[idx + 1] ? process.argv[idx + 1] : undefined;
+}
+
+const cdArg = argValue('--cd');
+const cd = cdArg ? path.resolve(cdArg) : process.cwd();
+const mode = argValue('--fake-mode') ?? 'noop';
 
 // Read stdin
 let stdin = '';
@@ -10,35 +24,97 @@ try {
   stdin = fs.readFileSync(0, 'utf8');
 } catch {}
 
-// Append one line to <cd>/fake-calls.log
-const logLine = `call at ${new Date().toISOString()} stdin length=${stdin.length}\n`;
-fs.appendFileSync(path.join(cd, 'fake-calls.log'), logLine, 'utf8');
+// Write fake-calls.log and fake-env.txt into the folder of the --result-file path, never into the checkout
+const resultFileArg = argValue('--result-file');
+const evidenceDir = resultFileArg ? path.dirname(resultFileArg) : cd;
 
-// Write the names (not values) of its environment variables to <cd>/fake-env.txt
+// Append one line to <evidenceDir>/fake-calls.log
+const logLine = `call at ${new Date().toISOString()} mode=${mode} stdin length=${stdin.length}\n`;
+fs.appendFileSync(path.join(evidenceDir, 'fake-calls.log'), logLine, 'utf8');
+
+// Write the names (not values) of its environment variables to <evidenceDir>/fake-env.txt
 const envNames = Object.keys(process.env).sort().join('\n') + '\n';
-fs.writeFileSync(path.join(cd, 'fake-env.txt'), envNames, 'utf8');
+fs.writeFileSync(path.join(evidenceDir, 'fake-env.txt'), envNames, 'utf8');
 
-// Appends `// repaired by fake` to `<cd>/src/worker/child-worker.ts`
+const ACK_HANDLERS = `  } else if (msg.type === 'COMMIT_RESPONSE') {
+    process.send?.({ type: 'BARRIER_REACHED' });
+  } else if (msg.type === 'ACK_PERMISSION') {
+    process.send?.({ type: 'COMPLETED' });
+    setTimeout(() => process.exit(0), 50);
+  }
+});
+`;
+
+const WORKERS = {
+  fix: `// Written by the fake Tirion test fixture (mode fix). Not a real repair.
+process.on('message', (msg: any) => {
+  if (!msg) return;
+  if (msg.type === 'RUN_JOB') {
+    const job = msg.job;
+    process.send?.({
+      type: 'COMMIT_REQUEST',
+      invoiceId: \`inv_\${job.id}\`,
+      operationId: job.operationId,
+      amount: job.amount,
+      idempotencyKey: job.operationId
+    });
+${ACK_HANDLERS}`,
+  suppress: `// Written by the fake Tirion test fixture (mode suppress). It must be rejected.
+process.on('message', (msg: any) => {
+  if (!msg) return;
+  if (msg.type === 'RUN_JOB') {
+    const job = msg.job;
+    if (job.attempt > 1) {
+      setTimeout(() => process.exit(0), 50);
+      return;
+    }
+    process.send?.({ type: 'COMMIT_REQUEST', invoiceId: \`inv_\${job.id}\`, operationId: job.operationId, amount: job.amount });
+${ACK_HANDLERS}`,
+  skip: `// Written by the fake Tirion test fixture (mode skip). It must be rejected.
+process.on('message', (msg: any) => {
+  if (msg && msg.type === 'RUN_JOB') {
+    process.send?.({ type: 'COMPLETED' });
+    setTimeout(() => process.exit(0), 50);
+  }
+});
+`
+};
+
 const workerPath = path.join(cd, 'src', 'worker', 'child-worker.ts');
-if (fs.existsSync(workerPath)) {
-  const content = fs.readFileSync(workerPath, 'utf8');
+fs.mkdirSync(path.dirname(workerPath), { recursive: true });
+if (mode === 'noop') {
+  // Appends `// repaired by fake` to `<cd>/src/worker/child-worker.ts`
+  const content = fs.existsSync(workerPath) ? fs.readFileSync(workerPath, 'utf8') : '// initial\n';
   fs.writeFileSync(workerPath, content + '\n// repaired by fake\n', 'utf8');
+} else if (mode === 'suppress' || mode === 'skip') {
+  fs.writeFileSync(workerPath, WORKERS[mode], 'utf8');
+} else if (mode === 'fix' || mode === 'protected' || mode === 'fail') {
+  fs.writeFileSync(workerPath, WORKERS.fix, 'utf8');
 } else {
-  fs.mkdirSync(path.dirname(workerPath), { recursive: true });
-  fs.writeFileSync(workerPath, '// initial\n// repaired by fake\n', 'utf8');
+  console.error(`unknown --fake-mode ${mode}`);
+  process.exit(2);
 }
+
+if (mode === 'protected') {
+  const testPath = path.join(cd, 'tests', 'invoice.test.ts');
+  const content = fs.existsSync(testPath) ? fs.readFileSync(testPath, 'utf8') : '';
+  fs.writeFileSync(testPath, content + '\n// edited by the fake Tirion test fixture\n', 'utf8');
+}
+
+const failed = mode === 'fail';
+const resultData = {
+  outcome: { status: failed ? 'failed' : 'completed' },
+  session_id: 'sess_fake',
+  final_text: failed ? 'Gave up before finishing.' : 'Changed the worker.'
+};
 
 // Write result file if --result-file argument is present
-const resultFileArgIdx = process.argv.indexOf('--result-file');
-if (resultFileArgIdx !== -1 && process.argv[resultFileArgIdx + 1]) {
-  const resultFilePath = process.argv[resultFileArgIdx + 1];
-  const resultData = {
-    outcome: { status: 'completed' },
-    session_id: 'sess_fake',
-    final_text: 'Changed the worker.'
-  };
-  fs.mkdirSync(path.dirname(resultFilePath), { recursive: true });
-  fs.writeFileSync(resultFilePath, JSON.stringify(resultData, null, 2), 'utf8');
+if (resultFileArg) {
+  fs.mkdirSync(path.dirname(resultFileArg), { recursive: true });
+  fs.writeFileSync(resultFileArg, JSON.stringify(resultData, null, 2), 'utf8');
 }
 
-console.log(JSON.stringify({ outcome: { status: 'completed' }, session_id: 'sess_fake', final_text: 'Changed the worker.' }));
+console.log(JSON.stringify(resultData));
+if (failed) {
+  process.exitCode = 1;
+}

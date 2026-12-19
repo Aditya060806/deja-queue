@@ -40,7 +40,7 @@ A first Omega workflow now runs an investigator, the deterministic experiment an
 
 ## Development and AI disclosure
 
-Tirion authored the application code through Gemini, including the real child-worker reproduction and corrections. OpenAI Codex assisted with planning, dependency setup, test verification, and repository documentation. Kiro Crew assisted with the initial Git, tool setup and Tirion orchestration. The runtime uses the official Omega SDK for the initial agent handoff and checkpoint persistence. The complete autonomous repair workflow is still in development.
+Tirion authored the application code through Gemini, including the real child-worker reproduction and corrections. OpenAI Codex assisted with planning, dependency setup, test verification, and repository documentation. Kiro Crew assisted with the initial Git, tool setup and Tirion orchestration. Claude, through Kiro, now supervises the Tirion sessions and reviews each change. It also wrote test code only: the integration-test cleanup fix, the fake Tirion test modes and the verifier acceptance tests. The runtime uses the official Omega SDK for the initial agent handoff and checkpoint persistence. The complete autonomous repair workflow is still in development.
 
 Do not place API keys in the repository. Use protected provider configuration or environment variables. License: MIT. This project was created for the [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift).
 ## Omega workflow (milestone 2A)

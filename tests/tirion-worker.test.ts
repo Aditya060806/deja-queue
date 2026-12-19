@@ -83,7 +83,7 @@ test('runTirionRepair with fake-tirion: success, reuse, indeterminate, env isola
   assert.ok(workerContent.includes('repaired by fake'));
 
   // 2. Second call with the same requestId is reused and fake-calls.log still has one line
-  const callsLogPath = path.join(worktreePath, 'fake-calls.log');
+  const callsLogPath = path.join(evidenceDir, 'fake-calls.log');
   const callsBefore = fs.readFileSync(callsLogPath, 'utf8').trim().split('\n').length;
 
   const outcome2 = await runTirionRepair(
@@ -105,15 +105,16 @@ test('runTirionRepair with fake-tirion: success, reuse, indeterminate, env isola
   const callsAfter = fs.readFileSync(callsLogPath, 'utf8').trim().split('\n').length;
   assert.strictEqual(callsAfter, callsBefore);
 
-  // 3. A receipt left at started with no session and no result file gives indeterminate without calling the fake
+  // 3. A saved indeterminate receipt is returned as it is, without calling the fake
   const indRequestId = 'reqIndeterminate';
   const indReceiptPath = path.join(evidenceDir, `repair-${indRequestId}.json`);
   fs.writeFileSync(
     indReceiptPath,
     JSON.stringify({
       requestId: indRequestId,
-      status: 'started',
+      status: 'indeterminate',
       startedAt: new Date().toISOString(),
+      finishedAt: new Date().toISOString(),
       receiptPath: indReceiptPath
     }),
     'utf8'
@@ -138,6 +139,23 @@ test('runTirionRepair with fake-tirion: success, reuse, indeterminate, env isola
   const callsCountAfterInd = fs.readFileSync(callsLogPath, 'utf8').trim().split('\n').length;
   assert.strictEqual(callsCountAfterInd, callsCountBeforeInd);
 
+  // 3b. A receipt left at started (the controller died during the call) with no finished session and
+  // no result file is settled as indeterminate and saved, without calling the fake again.
+  const startedRequestId = 'reqStartedNoSession';
+  const startedReceiptPath = path.join(evidenceDir, `repair-${startedRequestId}.json`);
+  fs.writeFileSync(
+    startedReceiptPath,
+    JSON.stringify({ requestId: startedRequestId, status: 'started', startedAt: new Date().toISOString(), receiptPath: startedReceiptPath }),
+    'utf8'
+  );
+  const outcomeStarted = await runTirionRepair(
+    { requestId: startedRequestId, worktreePath, task, evidenceDir, storePath },
+    { command: process.execPath, argsPrefix: [fakePath] }
+  );
+  assert.strictEqual(outcomeStarted.status, 'indeterminate');
+  assert.strictEqual(JSON.parse(fs.readFileSync(startedReceiptPath, 'utf8')).status, 'indeterminate');
+  assert.strictEqual(fs.readFileSync(callsLogPath, 'utf8').trim().split('\n').length, callsCountBeforeInd);
+
   // 4. With process.env.GEMINI_API_KEY set to not-a-real-key during the call, fake-env.txt does not list GEMINI_API_KEY. Restore variable afterwards.
   const oldApiKey = process.env.GEMINI_API_KEY;
   process.env.GEMINI_API_KEY = 'not-a-real-key';
@@ -157,7 +175,7 @@ test('runTirionRepair with fake-tirion: success, reuse, indeterminate, env isola
       }
     );
     assert.strictEqual(outcomeEnv.status, 'succeeded');
-    const envTxt = fs.readFileSync(path.join(worktreePath, 'fake-env.txt'), 'utf8');
+    const envTxt = fs.readFileSync(path.join(evidenceDir, 'fake-env.txt'), 'utf8');
     assert.strictEqual(envTxt.includes('GEMINI_API_KEY'), false);
   } finally {
     if (oldApiKey === undefined) {

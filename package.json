@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test --import tsx tests/*.test.ts",
+    "test:integration": "node --test --import tsx tests/integration/*.test.ts",
     "typecheck": "tsc --noEmit",
     "reproduce": "node --import tsx sample/worker/faulty-reproduce.ts",
     "omega:smoke": "node --import tsx src/cli/omega-cli.ts smoke",

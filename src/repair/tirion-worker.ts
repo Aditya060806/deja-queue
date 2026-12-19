@@ -126,8 +126,11 @@ export async function runTirionRepair(
     } catch (err) {
       throw new Error(`Damaged receipt at ${receiptPath}: ${(err as Error).message}`);
     }
-    const finishedStatuses = ['succeeded', 'failed', 'timed_out', 'cancelled', 'reused'];
+    const finishedStatuses = ['succeeded', 'failed', 'timed_out', 'cancelled', 'reused', 'indeterminate'];
     if (existingReceipt && finishedStatuses.includes(existingReceipt.status)) {
+      if (existingReceipt.status === 'indeterminate') {
+        return existingReceipt;
+      }
       return {
         ...existingReceipt,
         previousStatus: existingReceipt.status,
@@ -226,7 +229,6 @@ export async function runTirionRepair(
         windir: process.env.windir ?? '',
         ComSpec: process.env.ComSpec ?? '',
         PATHEXT: process.env.PATHEXT ?? '',
-        OMIT_OMEGA_STORE_KEY_FROM_PROFILE_ENV: '',
       }
     });
 

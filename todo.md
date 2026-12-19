@@ -35,6 +35,7 @@ omega setup
 - [ ] Implement T02 and T04–T07. Freeze the test inputs outside the repair workspace. Commit the verifier separately.
 - [ ] Add the Tirion worker, allowed-path diff check, two-attempt limit, candidate revision tracking and matching SonarQube analysis. Save a real issue and its resolution when one occurs.
 - [ ] Run the failing case and controls against original and candidate. Confirm the verifier blocks a patch that suppresses all retries.
+  - 18 Dec, 23:55 IST: the integration test now removes only its own worktrees and folders. Probe worktrees and a saved-evidence folder survived a full run. The test also holds the verifier's acceptance checks: one of twelve passes until the real `runVerify` lands. Fake Tirion modes cover a correct fix, retry suppression, skipped work, a protected-test edit, a failed run and a no-op. Tirion is paused on the Gemini free-tier daily limit until 13:30 IST, 19 Dec.
 
 ### Second prompt for Tirion
 
