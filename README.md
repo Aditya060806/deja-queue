@@ -19,8 +19,9 @@ A retry is safe only when the receiver can recognise a repeat of the same logica
 | First live attempt, 19 Dec | The investigator chose T03 and reproduced 2 invoices for one order. Tirion could not read the candidate checkout because the project path contains non-ASCII characters, so the repair failed. The verifier blocked the case and ran nothing. | [runs/t03-live-20261219](runs/t03-live-20261219/NOTE.md) |
 | First verified repair, 19 Dec | Tirion changed only the worker to send the logical operation id as the receiver's idempotency key. Frozen case: 2 invoices on the original worker, 1 on the candidate. All seven controls pass on the candidate; the original fails five. The candidate's own typecheck, tests and reproduction exit 0. | [runs/t03-live-20261219b](runs/t03-live-20261219b/NOTE.md) |
 | Pull-the-plug drill, 19 Dec | The controller's process tree was killed as verification started. `npm run resume` took over the dead controller's lock and finished the batch. No completed step ran again and Tirion was not asked twice. | [runs/drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
+| Rehearsal shift, 19 Dec | A 30-minute shift: T02 reproduced and repaired, T05 showed no failure, three rechecks of the T02 repair with new seeds held. 5 of 5 slots succeeded. | [runs/preflight-shift-20261219](runs/preflight-shift-20261219/NOTE.md) |
 
-Both repaired candidates wait in `AWAITING_ANALYSIS`: the SonarQube Cloud project for this repository is not connected yet, and a candidate is never called ready for review without a passing analysis of its exact revision. The six-hour unattended run is not recorded yet.
+Every repaired candidate waits in `AWAITING_ANALYSIS`: the SonarQube Cloud project for this repository is not connected yet, and a candidate is never called ready for review without a passing analysis of its exact revision. The first seven-hour unattended shift (`night-20261219`) started on 19 December at 11:46 UTC; its log and report are published only after it ends.
 
 ## How it works
 
@@ -80,9 +81,10 @@ Requirements: Node.js 24 (the receiver uses `node:sqlite`), git, and npm. Live r
 ```powershell
 npm ci
 npm run typecheck
-npm test                  # 68 unit tests; no network, no model
+npm test                  # 82 unit tests; no network, no model
 npm run test:integration  # campaign stages and the Omega workflow with a fake Tirion and a scripted crew (about 10 minutes)
 npm run reproduce         # the labelled faulty sample: prints "Reproduction invoice count: 2" and exits 1 on main
+npm run replay -- --run t03-live-20261219b --case T03-s1   # rebuilds the recorded before and after from runs/, no model
 ```
 
 A live campaign:
@@ -93,6 +95,8 @@ $env:DQ_CANDIDATE_ROOT = 'D:\dq-work\candidates'  # only if your checkout path h
 npm run preflight                                # checks everything before any model call
 npm run investigate -- --run my-run --scenarios T03
 npm run shift -- --run my-night --hours 7        # the overnight schedule
+npm run report -- --run my-run                    # runs/my-run/report.html, the morning report
+npm run analyze -- --run my-run                   # SonarQube analysis of verified candidates, once connected
 ```
 
 ### The pull-the-plug test
@@ -115,6 +119,20 @@ The resumed batch starts at the step after the last saved checkpoint. Compare `r
 | `DQ_SONAR_PROJECT_KEY`, `DQ_SONAR_HOST` | SonarQube Cloud project for candidate analysis. Unset: candidates stay `AWAITING_ANALYSIS`. |
 | `DQ_PUBLISH_CANDIDATES=1` | Push each verified candidate to a `candidate/...` branch and open a draft pull request for analysis. Never force-pushed, never merged. |
 | `SONAR_TOKEN` | Optional. Public SonarQube Cloud projects can be read without it. |
+
+## Repository layout
+
+| Path | What it holds |
+|---|---|
+| `src/worker/child-worker.ts` | The labelled faulty sample worker: the only file a repair may change |
+| `src/worker/invoice-worker.ts`, `src/receiver/`, `src/experiments/` | Trusted harness: worker process control and fault injection, the receiver ledger, the T01–T07 scenarios |
+| `src/repair/` | Candidate checkouts, the path allowlist, the Tirion task and the supervised Tirion subagent, candidate publishing |
+| `src/verify/` | Verdict rules, evidence and suite checks, the verification-file manifest, the SonarQube Cloud client |
+| `src/workflows/` | Omega agents, the campaign and recheck workflows, stages, analysis, the durable runner, the shift, replay |
+| `src/report/`, `src/cli/` | Morning report and the command line |
+| `tests/`, `tests/integration/`, `tests/fixtures/` | Unit tests, end-to-end tests with a fake Tirion and a scripted crew |
+| `runs/` | Sanitized public evidence of real runs |
+| `.private/` | Ignored: databases, checkouts, raw logs, private run state |
 
 ## Scenarios
 
