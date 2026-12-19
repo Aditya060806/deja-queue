@@ -1,15 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
-import { buildScenario, runScenario, ScenarioId, ScenarioDefinition } from '../experiments/scenarios.js';
+import { buildScenario, runScenario, ScenarioId, ScenarioDefinition, ScenarioObservation } from '../experiments/scenarios.js';
 import { createCandidate, inspectCandidate, commitCandidate, candidateWorktreePath } from '../repair/candidate.js';
 import { checkChangedPaths } from '../repair/paths.js';
 import { composeRepairTask } from '../repair/repair-task.js';
-import { runTirionRepair, TirionRepairOutcome } from '../repair/tirion-worker.js';
+import { runTirionRepair } from '../repair/tirion-worker.js';
 import { hashVerificationFiles, compareManifests } from '../verify/manifest.js';
-import { decideVerdict, VerificationFacts } from '../verify/verdict.js';
-import { safeChildEnv } from '../worker/invoice-worker.js';
+import { decideVerdict, VerificationFacts, AnalysisResult, REQUIRED_CONTROL_IDS } from '../verify/verdict.js';
+import { caseEvidenceProblems, candidateEvidenceProblems, originalEvidenceProblems, protectedFileProblems, runSuite, SuiteResult } from '../verify/checks.js';
 
 export function assertCaseId(caseId: string): void {
   if (!/^T0[2-7]-s[1-9][0-9]{0,8}$/.test(caseId)) {
@@ -202,7 +202,7 @@ export async function runExperiment(ctx: CampaignContext, scenarioId: ScenarioId
 
 export async function runRepair(ctx: CampaignContext, req: { caseId: string; notes: string; attempt: number; feedback?: string[] }, deps?: { tirionCommand?: string; tirionArgsPrefix?: string[] }) {
   assertCaseId(req.caseId);
-  if (req.attempt !== 1 && req.attempt !== 2) throw new Error(`Invalid attempt: ${req.attempt}. A case gets at most 2 repair attempts.`);
+  assertAttempt(req.attempt);
   
   const caseDir = caseDirFor(ctx, req.caseId);
   if (req.attempt === 2) {
@@ -337,33 +337,129 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
   return readSavedJson(repairPath);
 }
 
+export function assertAttempt(attempt: number): void {
+  if (attempt !== 1 && attempt !== 2) throw new Error(`Invalid attempt: ${attempt}. A case gets at most 2 repair attempts.`);
+}
+
+interface ControlResult { id: string; verdict: 'PASS' | 'FAIL' | 'INCONCLUSIVE'; reasons: string[] }
+
+function savedAnalysis(caseDir: string, attempt: number): AnalysisResult {
+  const file = path.join(caseDir, `analysis-a${attempt}.json`);
+  return fs.existsSync(file) ? readSavedJson(file) : { status: 'missing' };
+}
+
+// Independent verification of one repair attempt. Every behavioural fact is observed here with the
+// trusted harness; anything that did not run stays null or empty and can never count as a pass.
 export async function runVerify(ctx: CampaignContext, req: { caseId: string; attempt: number }) {
   assertCaseId(req.caseId);
+  assertAttempt(req.attempt);
   const caseDir = caseDirFor(ctx, req.caseId);
   const verifyPath = path.join(caseDir, `verification-a${req.attempt}.json`);
-  if (fs.existsSync(verifyPath)) return JSON.parse(fs.readFileSync(verifyPath, 'utf8'));
+  if (fs.existsSync(verifyPath)) return readSavedJson(verifyPath);
 
-  const caseDef = JSON.parse(fs.readFileSync(path.join(caseDir, 'case.json'), 'utf8'));
-  const currentManifest = hashVerificationFiles(ctx.repoRoot);
-  const baseManifest = JSON.parse(fs.readFileSync(path.join(ctx.runDir, 'manifest.json'), 'utf8')).verificationFiles;
+  const startedAt = new Date().toISOString();
+  const experiment = readSavedJson(path.join(caseDir, 'experiment.json'));
+  const repair = readSavedJson(path.join(caseDir, `repair-a${req.attempt}.json`));
+  const proposed = repair.status === 'PROPOSED';
+  const original = createCandidate({ repoRoot: ctx.repoRoot, baseRevision: ctx.baseRevision, candidateId: `${ctx.runId}-original` }).worktreePath;
+  const candidateChecks = () => candidateEvidenceProblems({
+    repoRoot: ctx.repoRoot,
+    baseRevision: ctx.baseRevision,
+    requestId: repair.requestId,
+    candidateWorktree: repair.candidateWorktree,
+    candidateRevision: repair.candidateRevision,
+    diffSha256: repair.diffSha256,
+    diffPath: path.join(caseDir, `candidate-a${req.attempt}.diff`)
+  });
 
+  const evidenceProblems = [
+    ...caseEvidenceProblems(caseDir, experiment),
+    ...originalEvidenceProblems(original, ctx.baseRevision),
+    ...(proposed ? [...candidateChecks(), ...protectedFileProblems(original, repair.candidateWorktree)] : [])
+  ];
+  const verificationFilesIntact = compareManifests(readSavedJson(path.join(ctx.runDir, 'manifest.json')).verificationFiles, hashVerificationFiles(ctx.repoRoot)).intact;
+
+  const regression: { original: ScenarioObservation | null; candidate: ScenarioObservation | null } = { original: null, candidate: null };
+  const controls: ControlResult[] = [];
+  const originalControls: ControlResult[] = [];
+  let suite: SuiteResult | null = null;
+
+  if (proposed && evidenceProblems.length === 0) {
+    const verifyDir = path.join(caseDir, `verify-a${req.attempt}-${Date.now()}`);
+    const workers = {
+      original: path.join(original, 'src', 'worker', 'child-worker.ts'),
+      candidate: path.join(repair.candidateWorktree, 'src', 'worker', 'child-worker.ts')
+    };
+    const frozen = readSavedJson(path.join(caseDir, 'case.json')) as ScenarioDefinition;
+    regression.original = await runScenario(frozen, { workerPath: workers.original, dbPath: path.join(verifyDir, 'original-case.db') });
+    regression.candidate = await runScenario(frozen, { workerPath: workers.candidate, dbPath: path.join(verifyDir, 'candidate-case.db') });
+    for (const id of REQUIRED_CONTROL_IDS) {
+      const def = buildScenario(id as ScenarioId, experiment.seed + 1);
+      const onCandidate = await runScenario(def, { workerPath: workers.candidate, dbPath: path.join(verifyDir, `candidate-${id}.db`) });
+      const onOriginal = await runScenario(def, { workerPath: workers.original, dbPath: path.join(verifyDir, `original-${id}.db`) });
+      controls.push({ id, verdict: onCandidate.verdict, reasons: onCandidate.reasons });
+      originalControls.push({ id, verdict: onOriginal.verdict, reasons: onOriginal.reasons });
+    }
+    suite = runSuite(repair.candidateWorktree, ctx.repoRoot);
+    // The suite must leave the candidate exactly as it was proposed.
+    for (const problem of candidateChecks()) {
+      if (!evidenceProblems.includes(problem)) evidenceProblems.push(problem);
+    }
+  }
+
+  const behaviourRan = regression.original !== null && regression.candidate !== null;
   const facts: VerificationFacts = {
-    pathCheck: JSON.parse(fs.readFileSync(path.join(caseDir, `repair-a${req.attempt}.json`), 'utf8')).pathCheck,
-    verificationFilesIntact: compareManifests(baseManifest, currentManifest).intact,
-    regressionOnOriginal: 'INCONCLUSIVE', // Simplified for now
-    regressionOnCandidate: 'INCONCLUSIVE',
-    controls: [],
-    suiteExitCode: 0,
-    candidateRevision: '',
-    analysis: { status: 'missing' },
-    repairStatus: 'PROPOSED',
-    evidenceProblems: []
+    pathCheck: repair.pathCheck ?? checkChangedPaths([]),
+    verificationFilesIntact,
+    regressionOnOriginal: behaviourRan ? regression.original!.verdict : (experiment.status === 'BUG_CONFIRMED' ? 'FAIL' : 'INCONCLUSIVE'),
+    regressionOnCandidate: behaviourRan ? regression.candidate!.verdict : 'INCONCLUSIVE',
+    controls,
+    suiteExitCode: suite ? suite.suiteExitCode : null,
+    candidateRevision: repair.candidateRevision ?? '',
+    analysis: savedAnalysis(caseDir, req.attempt),
+    repairStatus: repair.status ?? 'UNKNOWN',
+    evidenceProblems
   };
-
   const decision = decideVerdict(facts);
-  const result = { ...facts, ...decision, startedAt: new Date().toISOString(), finishedAt: new Date().toISOString() };
-  fs.writeFileSync(verifyPath, JSON.stringify(result, null, 2));
-  return result;
+  const candidateFailed = facts.regressionOnCandidate === 'FAIL'
+    || controls.some(c => c.verdict === 'FAIL')
+    || (facts.suiteExitCode !== null && facts.suiteExitCode !== 0);
+  const retry = decision.verdict === 'BLOCKED' && req.attempt === 1 && proposed && evidenceProblems.length === 0 && candidateFailed;
+  const ranSuite = suite;
+  const suiteFeedback = ranSuite
+    ? (['typecheck', 'tests', 'reproduce'] as const)
+        .filter(step => ranSuite[step].exitCode !== 0)
+        .map(step => `suite ${step} exited with code ${ranSuite[step].exitCode}`)
+    : [];
+  const feedback = [
+    ...decision.reasons,
+    ...controls.filter(c => c.verdict === 'FAIL').flatMap(c => c.reasons.map(r => `${c.id}: ${r}`)),
+    ...(regression.candidate?.verdict === 'FAIL' ? regression.candidate.reasons.map(r => `regression: ${r}`) : []),
+    ...suiteFeedback
+  ];
+
+  writeJsonAtomic(verifyPath, {
+    runId: ctx.runId,
+    caseId: req.caseId,
+    attempt: req.attempt,
+    requestId: repair.requestId,
+    scenario: experiment.scenario,
+    seed: experiment.seed,
+    controlSeed: experiment.seed + 1,
+    verdict: decision.verdict,
+    reasons: decision.reasons,
+    nextAction: decision.nextAction,
+    retry,
+    feedback,
+    facts,
+    regression,
+    controls,
+    originalControls,
+    suite,
+    startedAt,
+    finishedAt: new Date().toISOString()
+  });
+  return readSavedJson(verifyPath);
 }
 
 export function writeCaseReceipt(ctx: CampaignContext, caseId: string) {
