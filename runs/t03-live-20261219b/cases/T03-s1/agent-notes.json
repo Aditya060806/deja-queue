@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T03",
+    "accepted": true,
+    "rationale": "This scenario tests the exact condition where a retry occurs after the invoice was already committed by the receiver, allowing us to observe idempotency and duplicate handling when the job is delivered again."
+  },
+  "repairer": {
+    "notes": "Operation op-A-1 failed because the first delivery crashed post-commit after a commit request was sent, leading to a second attempt that created a duplicate invoice. The worker source script blindly sends a `COMMIT_REQUEST` for every job run without checking if an invoice has already been committed or generated for that operation. To fix this, the worker must be changed to prevent duplicate commit requests when recovering from a post-commit crash."
+  },
+  "verifier": {
+    "summary": "Analysis is still pending or missing for revision 597314c80847c053b5ab4452d8e091532860e7c6, leaving the verification incomplete. The system checked invoice counts and seven automated controls (T01 through T07), where several candidate checks improved over the original but the overall analysis is not finished. You must wait for the SonarQube analysis of the current revision to conclude before proceeding further."
+  }
+}

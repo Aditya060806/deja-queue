@@ -1,0 +1,26 @@
+{
+  "caseId": "T03-s1",
+  "attempt": 1,
+  "requestId": "t03-live-20261219b-T03-s1-a1",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I updated `src/worker/child-worker.ts` to derive the `invoiceId` and `idempotencyKey` from `job.operationId` instead of the delivery-specific `job.id`, and sent `idempotencyKey` in the `COMMIT_REQUEST` payload. This ensures that retrying an operation after a post-commit crash reuses the idempotency key and prevents duplicate invoices.\n\nI updated `src/worker/child-worker.ts` to use `job.operationId` as both the invoice ID base and the `idempotencyKey` sent in the `COMMIT_REQUEST` IPC payload. This ensures that retries after a post-commit crash correctly leverage idempotency key protection in the receiver ledger without creating duplicate invoices.",
+    "tirionSessionId": "sess_071b3073ef49d8e6",
+    "subagentSessionId": "subagent_session_296063b7-446c-45d4-ba06-dbdc09097883",
+    "exitCode": 0,
+    "startedAt": "2026-12-19T09:36:13.997Z",
+    "finishedAt": "2026-12-19T09:37:21.320Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "339c5eb76334a316ec1523af823b4bb00c825e7cac6096ed3b145a821700a8f7",
+  "candidateRevision": "597314c80847c053b5ab4452d8e091532860e7c6",
+  "baseRevision": "ee9d6e563418b0070c0a2db0d51d7aaf1128f79a"
+}

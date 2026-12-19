@@ -1,0 +1,102 @@
+{
+  "runId": "t03-live-20261219b",
+  "caseId": "T03-s1",
+  "scenario": "T03",
+  "title": "T03 crash after commit",
+  "seed": 1,
+  "generatedAt": "2026-12-19T09:41:11.668Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "ee9d6e563418b0070c0a2db0d51d7aaf1128f79a",
+  "attempts": 1,
+  "verdict": "AWAITING_ANALYSIS",
+  "reasons": [
+    "analysis is pending or missing"
+  ],
+  "nextAction": "Wait for SonarQube analysis of revision 597314c80847c053b5ab4452d8e091532860e7c6.",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 1,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_071b3073ef49d8e6",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "339c5eb76334a316ec1523af823b4bb00c825e7cac6096ed3b145a821700a8f7",
+    "candidateRevision": "597314c80847c053b5ab4452d8e091532860e7c6"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 1
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "PASS"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "missing",
+    "checkedAt": "2026-12-19T09:39:28.989Z",
+    "note": "SonarQube Cloud project is not configured (DQ_SONAR_PROJECT_KEY)"
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T03",
+      "accepted": true,
+      "rationale": "This scenario tests the exact condition where a retry occurs after the invoice was already committed by the receiver, allowing us to observe idempotency and duplicate handling when the job is delivered again."
+    },
+    "repairer": {
+      "notes": "Operation op-A-1 failed because the first delivery crashed post-commit after a commit request was sent, leading to a second attempt that created a duplicate invoice. The worker source script blindly sends a `COMMIT_REQUEST` for every job run without checking if an invoice has already been committed or generated for that operation. To fix this, the worker must be changed to prevent duplicate commit requests when recovering from a post-commit crash."
+    },
+    "verifier": {
+      "summary": "Analysis is still pending or missing for revision 597314c80847c053b5ab4452d8e091532860e7c6, leaving the verification incomplete. The system checked invoice counts and seven automated controls (T01 through T07), where several candidate checks improved over the original but the overall analysis is not finished. You must wait for the SonarQube analysis of the current revision to conclude before proceeding further."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "candidate-a1.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "experiment.json",
+    "repair-a1.json",
+    "repair-task-a1.md",
+    "verification-a1.json",
+    "receipt.json"
+  ]
+}

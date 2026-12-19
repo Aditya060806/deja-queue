@@ -493,11 +493,18 @@ function pathSpellings(folder: string): string[] {
 
 export function publicSanitizer(repoRoot: string): (text: string) => string {
   const candidatesRoot = process.env.DQ_CANDIDATE_ROOT || path.resolve(repoRoot, '.private', 'candidates');
+  // Observations store worker paths relative to the repository; a candidate root outside it shows
+  // up as ../../.. followed by the local folder layout.
+  const relative = path.relative(path.resolve(repoRoot), path.resolve(candidatesRoot));
+  const relativeSpellings = relative.startsWith('..') ? [relative, relative.replace(/\\/g, '/'), relative.replace(/\\/g, '\\\\')] : [];
   const rules = [
-    { folder: candidatesRoot, label: '<candidates>' },
-    { folder: repoRoot, label: '<repo>' },
-    { folder: os.homedir(), label: '<home>' }
-  ].flatMap(({ folder, label }) => pathSpellings(folder).map(spelling => ({ pattern: new RegExp(escapeRegExp(spelling), 'gi'), label })));
+    ...relativeSpellings.map(spelling => ({ pattern: new RegExp(escapeRegExp(spelling), 'gi'), label: '<candidates>' })),
+    ...[
+      { folder: candidatesRoot, label: '<candidates>' },
+      { folder: repoRoot, label: '<repo>' },
+      { folder: os.homedir(), label: '<home>' }
+    ].flatMap(({ folder, label }) => pathSpellings(folder).map(spelling => ({ pattern: new RegExp(escapeRegExp(spelling), 'gi'), label })))
+  ];
   return (text: string) => rules.reduce((out, rule) => out.replace(rule.pattern, rule.label), text);
 }
 
