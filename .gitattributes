@@ -1,0 +1,3 @@
+# Saved evidence is hashed byte for byte (case.json, diffs, receipts), so a checkout must never
+# rewrite its line endings.
+runs/** -text

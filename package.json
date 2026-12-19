@@ -16,7 +16,9 @@
     "investigate": "node --import tsx src/cli/campaign.ts investigate",
     "resume": "node --import tsx src/cli/campaign.ts resume",
     "shift": "node --import tsx src/cli/shift.ts",
-    "report": "node --import tsx src/cli/report.ts"
+    "report": "node --import tsx src/cli/report.ts",
+    "replay": "node --import tsx src/cli/replay.ts",
+    "analyze": "node --import tsx src/cli/analyze.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
