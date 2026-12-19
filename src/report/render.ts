@@ -217,7 +217,7 @@ h3{font-size:22px;line-height:1.25;margin:2px 0 8px}
 .unknown,.missing{color:var(--wait);font-style:italic}
 .needs{list-style:none;padding:0;margin:0}
 .needs li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
-.needs .next{grid-column:1/-1;color:var(--wait);font-size:14px}
+.needs .next{grid-column:1/-1;color:var(--wait);font-size:14px;overflow-wrap:anywhere}
 .case-title{font-weight:600}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
@@ -249,7 +249,7 @@ select,button{font:inherit;padding:4px 8px;border:1px solid var(--ink);backgroun
 .facts dt{color:var(--wait)}.facts dd{margin:0}
 .facts ul{margin:0;padding-left:18px}
 .next-action dd{font-weight:700}
-.note{display:block;color:var(--wait);font-size:14px}
+.note{display:block;color:var(--wait);font-size:14px;overflow-wrap:anywhere}
 .hash{font-size:12px}
 .replay{display:flex;gap:8px;align-items:center;background:var(--soft);padding:8px 10px;border-radius:4px;margin:12px 0}
 .replay code{flex:1}
