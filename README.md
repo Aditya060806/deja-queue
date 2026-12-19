@@ -2,56 +2,160 @@
 
 **One order. Two invoices. What happened between them?**
 
-A Night Shift hackathon project investigating software that repeats or loses work after crash and retry. The intended overnight crew uses Omega to coordinate experiments, Tirion to propose repairs, and independent verification plus SonarQube to decide what is ready for human review.
+Déjà Queue is a night-shift crew for one boring, dangerous chore: finding background jobs that repeat a side effect after a crash and a retry. Omega agents run controlled crash experiments against a worker, hand each reproduced failure to Tirion for a narrow repair in an isolated checkout, and accept the repair only after an independent verifier replays the frozen evidence. Nothing is merged. A person reads the morning receipt and decides.
 
-## Current status
+Built for the [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift) with Tirion (Sonar) and Omega (Future AGI).
 
-Milestone 1 is a deliberately faulty local sample, not a complete autonomous agent or a production reliability guarantee. The parent owns a persistent SQLite ledger and an in-memory disposable job queue. A real child worker uses IPC to request an invoice commit and report the post-commit barrier. The parent terminates that worker before acknowledgement and waits for its exit, then redelivers the same logical operation to a fresh worker. The original sample has no deduplication, so two invoice rows are possible.
+## Why a successful retry can be dangerous
 
-The verified T01 and T03 harness tests passed. The independent ledger showed one invoice for the normal case and two invoices with the same logical operation ID after the controlled crash and redelivery. The separate regression assertion deliberately fails on the faulty baseline because it expects one invoice.
+A worker creates an invoice through a payment service, then crashes before it acknowledges the job. The queue sees an unfinished job and delivers it again. The second delivery succeeds too, so every dashboard is green, and the customer now has two invoices. The same window opens when the service commits but its reply is lost.
 
-## Setup and replay
+A retry is safe only when the receiver can recognise a repeat of the same logical operation. The sample worker in this repository (`src/worker/child-worker.ts`, deliberately faulty and labelled as such) sends no idempotency key, so every redelivery creates a new invoice.
 
-Use Node.js 24 or later (the sample uses built-in node:sqlite) and npm. From the repository root:
+## What the crew found and fixed (real runs)
 
-~~~powershell
+| Run | What happened | Evidence |
+|---|---|---|
+| First live attempt, 19 Dec | The investigator chose T03 and reproduced 2 invoices for one order. Tirion could not read the candidate checkout because the project path contains non-ASCII characters, so the repair failed. The verifier blocked the case and ran nothing. | [runs/t03-live-20261219](runs/t03-live-20261219/NOTE.md) |
+| First verified repair, 19 Dec | Tirion changed only the worker to send the logical operation id as the receiver's idempotency key. Frozen case: 2 invoices on the original worker, 1 on the candidate. All seven controls pass on the candidate; the original fails five. The candidate's own typecheck, tests and reproduction exit 0. | [runs/t03-live-20261219b](runs/t03-live-20261219b/NOTE.md) |
+| Pull-the-plug drill, 19 Dec | The controller's process tree was killed as verification started. `npm run resume` took over the dead controller's lock and finished the batch. No completed step ran again and Tirion was not asked twice. | [runs/drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
+
+Both repaired candidates wait in `AWAITING_ANALYSIS`: the SonarQube Cloud project for this repository is not connected yet, and a candidate is never called ready for review without a passing analysis of its exact revision. The six-hour unattended run is not recorded yet.
+
+## How it works
+
+```mermaid
+flowchart TD
+  shift["Shift scheduler<br/>durable slots, logged waits"] --> batch
+  subgraph batch["One Omega workflow per case, checkpointed after every step"]
+    inv["Investigator agent<br/>chooses an untested crash scenario"] --> exp["experiment<br/>reproduce twice on the original worker,<br/>freeze case.json and its hash"]
+    exp -->|BUG_CONFIRMED| rep["Repairer agent<br/>brief from recorded facts only"]
+    exp -->|no failure| receipt
+    rep --> tir["Tirion subagent<br/>edits only src/worker/child-worker.ts<br/>in an isolated git worktree"]
+    tir --> ver["verify (code, not a model)<br/>frozen case + 7 controls on both workers,<br/>candidate suite, evidence checks"]
+    ver --> ana["analysis<br/>draft PR, SonarQube Cloud gate<br/>for the exact candidate revision"]
+    ana -->|blocked with actionable feedback| tir2["one Tirion revision"]
+    tir2 --> ver2["verify and analyse again"]
+    ana --> expl["Verifier agent<br/>explains the decided verdict"]
+    ver2 --> expl
+    expl --> receipt["receipt<br/>private record + sanitized public copy"]
+  end
+  receipt --> report["Morning report"]
+```
+
+| Role | What it decides | What it can never do |
+|---|---|---|
+| Investigator (Omega agent) | Which untested crash scenario to run next, and why | Run anything itself; an invalid choice falls back to the first allowed scenario and is recorded |
+| Repairer (Omega agent) | The brief Tirion receives, from recorded facts | Suggest changing tests, the receiver or the harness, or suppressing retries |
+| Tirion (coding subagent) | The code change in the candidate checkout | Run shell commands, read outside its checkout, commit, push or edit protected paths without being rejected |
+| Verifier code | The verdict, from observations | Count anything that did not run as a pass |
+| Verifier (Omega agent) | A plain explanation of the verdict | Change or soften it |
+| Shift scheduler | The next unit of work, from saved files | Repeat a finished step after a restart |
+
+### What the verifier rejects
+
+Every candidate is checked against the original worker, on the same frozen input, by trusted code outside the candidate:
+
+- **Suppressed retries.** Control T05 crashes the worker before the write; a candidate that skips redeliveries leaves zero invoices and is blocked.
+- **Skipped work.** Control T01 needs exactly one correct invoice on the normal path; the candidate's own test suite must also exit 0.
+- **Duplicate-only fixes.** T06 delivers a second, legitimate order between retries; it must still get its own invoice. T07 reuses the key with another amount; it must be refused as a conflict, not silently overwritten.
+- **Edited tests or harness.** Only `src/worker/child-worker.ts` may change. Tests, the receiver, the harness, workflows, CLI, analysis settings and `runs/` are protected, and their hashes must match the original checkout.
+- **Invalid revisions.** The candidate must be exactly one clean commit on the pinned base, at the expected path, matching the saved diff hash, before and after its suite runs.
+- **Changed evidence.** A changed `case.json`, saved diff or checkout blocks the case instead of being regenerated.
+- **Missing analysis.** No SonarQube result for the exact revision means `AWAITING_ANALYSIS`, never ready.
+
+Verdicts: `READY_FOR_REVIEW` (everything passed, including the quality gate; a human must still approve), `AWAITING_ANALYSIS`, `BLOCKED` (a known failure, a prohibited edit or a failed repair) and `INCONCLUSIVE` (the experiment or analysis could not be verified). A first attempt that fails with actionable feedback gets exactly one Tirion revision.
+
+### Durable execution
+
+- Each batch is an Omega `AgentWorkflowRunner` run. Every checkpoint is written to disk atomically before the next superstep starts, as in Omega's crash-safe recipe.
+- Tool steps go through Omega's file tool journal, and every stage function returns what it saved, so a resumed step cannot repeat a finished effect. A Tirion call interrupted mid-flight is reconciled from its saved session and result files, or marked indeterminate and blocked rather than repeated.
+- One controller owns a run through Omega's `withFileLock`; a lock left by a controller that died is taken over and logged as `owner.reclaimed`.
+- Every step, wait, failure and resume is appended to `runs/<run>/events.jsonl` with ids, kinds and statuses only.
+
+## Run it yourself
+
+Requirements: Node.js 24 (the receiver uses `node:sqlite`), git, and npm. Live runs also need [Tirion](https://tirioncode.com/docs/) with a provider profile, and a Gemini API key for the Omega agents. The tests need neither.
+
+```powershell
 npm ci
 npm run typecheck
-npm test
-npm run reproduce
-~~~
+npm test                  # 68 unit tests; no network, no model
+npm run test:integration  # campaign stages and the Omega workflow with a fake Tirion and a scripted crew (about 10 minutes)
+npm run reproduce         # the labelled faulty sample: prints "Reproduction invoice count: 2" and exits 1 on main
+```
 
-Expected: the typecheck succeeds and npm test passes both tests. npm run reproduce prints Reproduction invoice count: 2 and exits with assertion failure (2 !== 1). That failure is intentional and proves the baseline bug. No actual payment or external service is involved. Tests use disposable files under .private/.
+A live campaign:
 
-[Actual milestone 1 verification log](runs/milestone-1/verification.log) includes observed command exits and independently queried SQLite invoice rows. It is a short development verification and is not the required six-hour unattended campaign.
+```powershell
+$env:GEMINI_API_KEY = '<your key>'            # read by the Omega agents; never stored or logged
+$env:DQ_CANDIDATE_ROOT = 'D:\dq-work\candidates'  # only if your checkout path has non-ASCII characters
+npm run preflight                                # checks everything before any model call
+npm run investigate -- --run my-run --scenarios T03
+npm run shift -- --run my-night --hours 7        # the overnight schedule
+```
+
+### The pull-the-plug test
+
+1. Start a batch: `npm run investigate -- --run plug-test --scenarios T04`.
+2. When the log shows the `verify` step (or at any moment), close the terminal, press Ctrl+C, or run `taskkill /PID <pid> /T /F`.
+3. Run `npm run resume -- --run plug-test`.
+
+The resumed batch starts at the step after the last saved checkpoint. Compare `runs/plug-test/events.jsonl` before and after: completed steps do not start again, the repair keeps its Tirion session, revision and diff hash, and the case has one receipt. `npm run resume` also continues an interrupted shift.
+
+### Configuration
+
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Key for the Omega agents (`google:` models). Required for live runs. |
+| `DQ_AGENT_MODEL` | Omega agent model, default `google:gemini-3.5-flash-lite`. |
+| `DQ_TIRION_PROFILE`, `DQ_TIRION_MODEL` | Tirion provider profile and model, default `google-2` and `gemini-3.5-flash-lite`. Tirion keeps its own key. |
+| `DQ_TIRION_PATH` | Path to the Tirion executable, when it is not in the default install location. |
+| `DQ_CANDIDATE_ROOT` | Folder for candidate checkouts. Tirion cannot work in a path with non-ASCII characters. |
+| `DQ_SONAR_PROJECT_KEY`, `DQ_SONAR_HOST` | SonarQube Cloud project for candidate analysis. Unset: candidates stay `AWAITING_ANALYSIS`. |
+| `DQ_PUBLISH_CANDIDATES=1` | Push each verified candidate to a `candidate/...` branch and open a draft pull request for analysis. Never force-pushed, never merged. |
+| `SONAR_TOKEN` | Optional. Public SonarQube Cloud projects can be read without it. |
+
+## Scenarios
+
+Every experiment starts from a fresh ledger. Order A is 12,500 minor units; the operation id stays the same across retries and each delivery gets its own id.
+
+| Id | Experiment | The original worker |
+|---|---|---|
+| T01 | Deliver A once | 1 invoice |
+| T02 | Deliver A twice | 2 invoices |
+| T03 | Stop the worker after the receiver commits, before the acknowledgement; deliver again | 2 invoices |
+| T04 | The receiver commits, the reply is lost; deliver again | 2 invoices |
+| T05 | Stop the worker before the write; deliver again | 1 invoice |
+| T06 | Deliver A, then a distinct order B, then A again | 3 invoices |
+| T07 | Reuse A's operation with another amount | 2 invoices, no conflict |
+
+A trigger that was not observed makes the case inconclusive; a harness timeout never counts as proof.
+
+## Limitations
+
+- The target is a local sample with a deliberately faulty worker and an in-process receiver that supports idempotency keys. It shows the method; it is not a claim that any real queue is safe.
+- Concurrent deliveries of the same operation are not tested.
+- Live runs use free-tier Gemini models; a daily quota can end a repair early, which is recorded as a failed repair, never as a pass.
+- SonarQube Cloud analysis of candidates needs the project connected and `DQ_PUBLISH_CANDIDATES=1`.
+
+## Cost
+
+All model use so far ran on the Google AI free tier: $0. The first verified repair took 21 Tirion model requests and three Omega agent calls.
+
+## How it was built
+
+- **Tirion** (Sonar) is the primary builder. Headless Tirion sessions on free Gemini models (mostly Gemini 3.1 Flash Lite, once Gemini 3 Flash) wrote the worker harness, scenarios, receiver contract, verdict rules, candidate handling, Tirion worker, campaign stages, SonarQube client, Omega workflow, runner, CLI and shift scheduling. At runtime, Tirion is also the repair agent the crew calls.
+- **Omega** (Future AGI) runs the agents, workflows, checkpoints, tool journal and controller lock.
+- **Claude, through Kiro**, supervised the Tirion sessions: it wrote each task prompt, reviewed every change and wrote the acceptance tests, test fixtures and documentation. Where review found defects it made integration corrections and, for some modules, rewrote Tirion's draft; the commit messages say which (notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock and the shift loop).
+- **OpenAI Codex** helped with planning, dependency setup and early documentation. Kiro Crew helped with the initial Git and tool setup.
+
+Do not put keys in the repository; `.env.example` lists the variable names only. Public evidence under `runs/` is sanitized: no keys, worktree paths or personal folders.
 
 ## Project documents
 
-- [Product requirements](PRD.md)
-- [Design](DESIGN.md)
-- [Technical rules](TECH-RULES.md)
-- [Verification plan](TEST-PLAN.md)
-- [Implementation checklist](todo.md)
-- [Submission guide](SUBMISSION.md)
+[Product requirements](PRD.md) · [Design](DESIGN.md) · [Technical rules](TECH-RULES.md) · [Verification plan](TEST-PLAN.md) · [Checklist](todo.md) · [Submission guide](SUBMISSION.md)
 
-## Remaining work
+## License
 
-A first Omega workflow now runs an investigator, the deterministic experiment and a verifier, with real workflow checkpoints. Runtime Tirion repair, SonarQube integration, independent acceptance of candidate changes, the morning report, the controller recovery drill and the six-hour run remain to be implemented. The current sample is IPC-based and supports only the normal and post-commit crash scenarios. No claim is made about concurrent delivery or exactly-once behavior.
-
-## Development and AI disclosure
-
-Tirion authored the application code through Gemini, including the real child-worker reproduction and corrections. OpenAI Codex assisted with planning, dependency setup, test verification, and repository documentation. Kiro Crew assisted with the initial Git, tool setup and Tirion orchestration. Claude, through Kiro, now supervises the Tirion sessions and reviews each change. It also wrote test code only: the integration-test cleanup fix, the fake Tirion test modes and the verifier acceptance tests. The runtime uses the official Omega SDK for the initial agent handoff and checkpoint persistence. The complete autonomous repair workflow is still in development.
-
-Do not place API keys in the repository. Use protected provider configuration or environment variables. License: MIT. This project was created for the [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift).
-## Omega workflow (milestone 2A)
-
-After configuring a valid Gemini key locally, run from the repository root:
-
-    npm run omega:smoke -- my-first-run
-
-Use a new ID each time. The workflow runs the investigator, the real local experiment and the verifier. It persists checkpoints under .private/omega-run/. The actual short run with Gemini 3.5 Flash Lite completed, recorded a confirmed worker crash and two invoices, and reported BUG_CONFIRMED. The separate finished-run checks refused duplicate starts and resume without changing the stored checkpoint.
-
-- [Observed run summary](runs/milestone-2a/summary.json)
-- [Sanitized Omega events](runs/milestone-2a/events.jsonl)
-
-The resume command exists, but the controller crash/restart test and durable tool-journal verification are pending. These files are short development evidence only.
+MIT. See [LICENSE](LICENSE).
