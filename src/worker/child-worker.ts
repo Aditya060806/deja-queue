@@ -5,13 +5,15 @@ process.on('message', async (msg: any) => {
 
   // Simulate work and send commit request to parent ledger
   const invoiceId = `inv_${job.id}`;
+  const idempotencyKey = job.operationId;
   
   if (process.send) {
     process.send({
       type: 'COMMIT_REQUEST',
       invoiceId,
       operationId: job.operationId,
-      amount: job.amount
+      amount: job.amount,
+      idempotencyKey
     });
   }
 });
