@@ -1,62 +1,62 @@
 # Night Shift | Evidence and submission
 
-Verified against the [overview](https://www.wemakedevs.org/hackathons/nightshift), [rules](https://www.wemakedevs.org/hackathons/nightshift/rules) and [schedule](https://www.wemakedevs.org/hackathons/nightshift/schedule) on 18 December 2026. These pages supersede the earlier December 13 research notes.
+Verified against the [overview](https://www.wemakedevs.org/hackathons/nightshift), [rules](https://www.wemakedevs.org/hackathons/nightshift/rules) and [schedule](https://www.wemakedevs.org/hackathons/nightshift/schedule). Rules checked again on 19 December 2026: public repo with a license, README and no secrets; built with Tirion, agents on Omega; the main branch passes the event's SonarQube quality gate, unchanged; at least 6 unattended hours with a log; a video of 3 minutes or less showing Tirion, the agents and the pull-the-plug test; the feedback form.
 
 ## Target award
 
-Aim for **Best use of both tools** ($1,500). The highest overall score wins this category. Sonar and Future AGI also select separate Tirion and Omega winners. A team can receive one cash award. Integration breaks a tied total. The morning report is judged separately. See [prizes](https://www.wemakedevs.org/hackathons/nightshift#prizes) and [judging](https://www.wemakedevs.org/hackathons/nightshift#judging).
+Aim for **Best use of both tools** ($1,500). The highest overall score wins this category; integration breaks a tied total. The morning report is judged separately.
 
-| Points | What to capture during development | Where to show it |
+| Points | What we can show | Where |
 |---|---|---|
-| 25 · Tirion and SonarQube | Real Tirion session, change, analysis finding, correction and passing main gate on substantive code | Video and linked revision |
-| 25 · Omega | Distinct decisions, handoffs, persisted stages, six-hour activity and a resumed job | Run log and recovery segment |
-| 20 · Integration | Omega calls Tirion with a failing trace, evaluates actual analysis and blocks unverified changes | One incident receipt with linked evidence |
-| 20 · Practical trust | Independent ledger, negative controls, limited changes and honest unresolved cases | Before/after replay and human decision |
-| 10 · Demo | Clear story, readable labels, both tools and actual restart under three minutes | Publicly accessible video |
+| 25 · Tirion and SonarQube | Tirion sessions that built the crew (commit messages name each), Tirion as the repair agent at runtime, SonarQube Cloud findings and fixes, the main gate | Video, commits, SonarQube project |
+| 25 · Omega | Three agents with distinct roles and handoffs, write-through checkpoints, tool journal, controller lock, a resumed batch with no repeated step, a seven-hour unattended shift | `runs/`, recovery segment |
+| 20 · Integration | Omega hands every code change to Tirion; nothing is called ready until verification passes and SonarQube passes that exact revision | One receipt per case |
+| 20 · Practical trust | Independent ledger, seven controls on both workers, protected paths, honest blocked and failed cases | `runs/t03-live-20261219`, receipts |
+| 10 · Demo | One order, two invoices, a repair, a pulled plug, a morning report | Video |
 
-## Video edit · target 2 minutes 50 seconds
+## Project description
 
-| Time | Screen | Narration cue |
-|---|---|---|
-| 0–12 s | One order and the ledger after a retry | “We ordered once. The worker crashed. Why are there two invoices?” Use only if recorded. |
-| 12–34 s | Tirion developing the runner, actual SonarQube result and fix | Explain which code changed. Show the main gate. |
-| 34–57 s | Omega investigator, receiver commit, worker termination, redelivery | Show how the ledger exposes a duplicate despite a completed job. Identify the sample. |
-| 57–82 s | Saved reproduction, Tirion worker and narrow diff | Trace the failing case into the proposed repair. |
-| 82–117 s | Stop the Omega controller during active verification, restart and finish | Keep run ID and patch hash visible. Show that completed work stayed complete. |
-| 117–140 s | Same replay, pre-write interruption, second legitimate order and analysis | Explain what the repair preserved and which cases remain uncertain. |
-| 140–160 s | Separate unattended run log and morning receipt | Show actual first and last timestamps, useful work between them, failures and pending review. |
-| 160–170 s | Review action and repository | Close with the decision the maintainer can now make. |
+Déjà Queue is a night-shift crew for background jobs that repeat a side effect after a crash and a retry. Omega agents run controlled crash experiments against a deliberately faulty invoice worker: the worker stops after the receiver commits, the reply is lost, or the job is simply delivered twice. Each reproduced failure is frozen with its inputs and hashes, and a repairer agent briefs Tirion, which edits only the worker in an isolated git checkout. Independent code then replays the frozen case on the original and the candidate, runs seven control scenarios on both, runs the candidate's own suite and checks that no protected file or saved evidence changed. A candidate is ready for review only when SonarQube Cloud also passes its exact revision, and nothing is ever merged. The shift runs for hours on Omega's durable workflows, survives a pulled plug without repeating finished work, and leaves a morning report that leads with what needs a person.
 
-Label cuts, sped-up footage and distinct runs. Never imply the manually interrupted demo is the qualifying unattended run. Keep a clean copy of the original clips. Judges may repeat the recovery test themselves.
+Delivered and recorded (19 December 2026): the first independently verified Tirion repair of T03 (2 invoices before, 1 after, all controls pass), a real pull-the-plug drill with 0 repeated steps, a 30-minute rehearsal shift with 5 of 5 slots succeeded, and a seven-hour unattended shift (`night-20261219`, in progress). Limitations: one local sample target; concurrent deliveries are not tested; candidate analysis waits for the SonarQube Cloud project to be connected.
 
-## Morning report template
+## Demo video · target 2 minutes 50 seconds
 
-> Good morning. [One true observation from the ledger.]  
-> During [duration], the crew exercised [completed / planned] cases on [revision].  
-> [Case] produced [observed effect] after [trigger]. The replay showed [actual outcome].  
-> [Failure or uncertainty] still needs attention because [reason].  
-> Please [review the linked change / inspect the trace / resolve the missing prerequisite].  
-> [Original evidence] · [Replay] · [Diff] · [Analysis] · [Run log]
+Every clip must be a real recording; label cuts and speed-ups on screen.
 
-Use a joke only if the evidence supports it. Replace every bracketed item. Surface failed and incomplete work even if no repair succeeds.
+| Time | Screen | Narration | Source |
+|---|---|---|---|
+| 0:00–0:15 | `npm run reproduce` printing `Reproduction invoice count: 2` | "We ordered once. The worker crashed after the invoice was committed. The retry succeeded. Why are there two invoices?" | Terminal |
+| 0:15–0:35 | Tirion headless session log and a commit naming the Tirion task; SonarQube project page | "Tirion built this crew: the harness, the verifier, the Omega workflow. SonarQube checks every push." | `.private/tirion-build` stream, GitHub commits, SonarQube Cloud |
+| 0:35–1:00 | `npm run investigate -- --run demo --scenarios T03` with events scrolling; the investigator's rationale | "The investigator picks the crash. The experiment kills the worker between commit and acknowledgement, twice, and freezes the case." | Live run, `events.jsonl` |
+| 1:00–1:25 | The repair task, Tirion's one-file diff, the verification table | "The repairer briefs Tirion. Tirion sends the operation id as an idempotency key. The verifier replays the frozen case: two invoices before, one after, and all seven controls, including a crash before the write and a second legitimate order." | `runs/t03-live-20261219b` |
+| 1:25–2:00 | Pull the plug during `verify`: close the terminal, run `npm run resume`, events show `owner.reclaimed`, `batch.resumed next verify` | "We pull the plug in the middle of verification. Resume takes over the dead controller's lock and continues at verify. Nothing finished runs again, and Tirion is not asked twice." | Fresh drill, same as `runs/drill-t04-20261219` |
+| 2:00–2:25 | The overnight shift's report: span, slots, waits, rechecks | "Overnight the shift investigated every scenario and soaked each verified repair with new seeds. Waits are logged as waits." | `night-20261219` report, clearly labelled as a separate run |
+| 2:25–2:50 | A blocked case and `AWAITING_ANALYSIS`, then the replay command | "It admits what failed: here Tirion could not read its checkout, and the case was blocked. Nothing is ready until SonarQube passes that exact revision. Anyone can replay the evidence without a model." | `runs/t03-live-20261219`, `npm run replay` |
 
-## Project description draft
+Never imply the demo drill is the qualifying unattended run. Keep the uncut originals.
 
-Déjà Queue investigates what happens when a background worker finishes an action but loses the acknowledgement. Omega agents run controlled experiments against a local sample, collect a reproducible failure and ask Tirion to repair the worker. An independent verifier compares ledger entries before and after the change, tests a second legitimate request and checks SonarQube. The morning report shows what changed, what remains uncertain and what a maintainer should review.
+## Feedback for the sponsors (from this build)
 
-Edit this draft to match delivered functionality. Include the actual tested revision, scenario count, supported workflows and limitations.
+**Tirion**
+- Worked: headless `--prompt` with `--result-file`, caller-chosen `--session-id`, `--resume` and `--max-model-requests` made it practical to supervise Tirion as a subagent. Deny rules in `tirion-settings.toml` refused every `git commit` Tirion attempted during development. `tirion permissions check` explained a denial exactly, down to the rule and its source.
+- Friction: in a workspace whose path has non-ASCII characters (`D:\...\Déjà Queue`), Tirion resolved the path to a different spelling and treated every file as outside the workspace. Impact: the first live repair stopped after one model request under `fail-on-ask`; we moved candidate checkouts to an ASCII folder. Also, Local settings belong to the repository, so a deny rule meant for the main checkout also blocked edits in every linked worktree.
+- Missing: per-checkout settings for linked worktrees, and pacing for free-tier per-minute token limits (long sessions resend their context on every request and hit 250,000 input tokens per minute).
+
+**Omega**
+- Worked: write-through checkpoints through `onEvent` plus `runner.resume` made the pull-the-plug test straightforward; the file tool journal with idempotent tools; branch and fallback edges for the one-revision repair loop; `SubagentSupervisor` with a file session store for supervising Tirion; `scriptedModel` and `functionModel` for model-free tests of the whole workflow.
+- Friction: the lock-file helpers (`createLockFile`, `lockOwnerRecord` and others) appear in the type declarations but are not exported from the package root; we used `withFileLock` with a long stale time to hold a controller lock for hours.
+- Missing: a documented long-held owner lease for controllers, and a durable scheduler that works with any provider (the recipe 41 CLI worker drains only some providers).
 
 ## Final checklist
 
-- [ ] Confirm each participant registered and belongs to only one team. Current rules allow anyone worldwide, solo or up to four.
-- [ ] Confirm the code, agents and SonarQube project were created during the event window, 17 December 12:01 AM through 23 December 11:59 PM IST. Use personal equipment and permitted material. No employer code, data or secrets.
-- [ ] Provide the public GitHub URL, open-source license, credits and README. Include setup, environment variable names, exact commands, expected observations, recovery instructions, costs, target provenance and limitations.
-- [ ] State how Tirion was the primary builder and disclose other AI tools, including Codex planning assistance. Give actual Omega roles and evidence links.
-- [ ] Link the SonarQube Cloud project. Check the unchanged event gate passes on the latest main revision. Confirm the gate configuration with organizers if unclear.
-- [ ] Provide a direct, accessible link to a real log spanning six consecutive unattended hours during the event. Answering an agent interrupts that window.
-- [ ] Check video length is at most three minutes, links work signed out, audio is clear and no credentials or private data appear.
-- [ ] Complete the required Tirion and Omega feedback form in the submission flow. For each tool describe what worked, a specific failure or friction, its impact and a missing feature. Use actual experience.
-- [ ] Add the links and feedback through the WeMakeDevs project page. Check the live fields and submit before 23 December 2026 at 11:59 PM IST. Save confirmation and revisit the submitted links.
-- [ ] Optional extras include showing the report in the demo, entering the social bonus per the current prize instructions and starring [Omega](https://github.com/future-agi/omega) by the deadline for the draw. None replaces a required deliverable.
-
-The public instructions do not establish a specific video host or the account-specific feedback URL. Use the current submission flow. For clarification use the [event Discord](https://discord.gg/wemakedevs).
+- [ ] Each participant registered and on one team. (Participant)
+- [x] Code, agents and runs created during the event window, on personal equipment, with no employer material.
+- [x] Public GitHub repository with the MIT license, credits and README (setup, variable names, commands, expected observations, recovery, cost, target provenance, limitations).
+- [x] Tirion as the primary builder, other AI tools disclosed in the README (Claude through Kiro as supervisor, OpenAI Codex, Kiro Crew). Add ChatGPT if it was used for planning.
+- [ ] SonarQube Cloud project imported (needs the participant's GitHub sign-in), the unchanged event gate passing on the latest main revision, and the project link added to the README.
+- [ ] A direct link to a real log spanning six consecutive unattended hours: `runs/night-20261219/events.jsonl` once the shift ends and is validated.
+- [ ] Video at most three minutes, links work signed out, clear audio, no credentials or private paths. (Participant records the narration.)
+- [ ] Feedback form completed in the submission flow, using the notes above.
+- [ ] Links and feedback added on the WeMakeDevs project page and submitted before 23 December 2026, 11:59 PM IST; confirmation saved. (Participant)
+- [ ] Optional: report in the demo (planned), social posts, star Omega.

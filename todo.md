@@ -49,9 +49,12 @@ omega setup
 
 ## Sunday 20 December · Prove recovery and start the first full shift
 
-- [ ] Implement T08–T13 and rehearse [the recovery drill](TEST-PLAN.md). Fix repeated work before proceeding.
-- [ ] Implement the report and receipt in DESIGN.md. Link every claim to a real artifact. Add CLI help, install steps and a preflight check.
-- [ ] Implement and document these proposed commands. Verify on a clean checkout. Substitute actual IDs when running.
+- [x] Implement T08–T13 and rehearse [the recovery drill](TEST-PLAN.md). Fix repeated work before proceeding.
+  - 19 Dec: T08 (unconfirmed trigger is inconclusive) and T10 (stale, failed or late analysis) are unit tests; T09 (protected edit rejected before evaluation), T11 (controller killed mid-verification resumes with no repeated step and one receipt) and T12 (a damaged or changed saved file stops with its path) are integration tests; T13 (a failed tool or slot is logged and the shift continues) is a shift unit test plus the first live attempt. Real drill: [runs/drill-t04-20261219](runs/drill-t04-20261219/NOTE.md), 0 completed steps repeated.
+- [x] Implement the report and receipt in DESIGN.md. Link every claim to a real artifact. Add CLI help, install steps and a preflight check.
+  - 19 Dec: `npm run report` writes report.html and report.json from exported files only; `npm run preflight` checks tools, keys by name, the candidate folder and the T01 baseline.
+- [x] Implement and document these proposed commands. Verify on a clean checkout. Substitute actual IDs when running.
+  - 19 Dec, 17:40 IST: fresh clone of e507325 from GitHub: `npm ci`, `npm run typecheck` and `npm test` (82 pass) exit 0, `npm run reproduce` exits 1 as labelled, and `npm run replay -- --run t03-live-20261219b --case T03-s1` rebuilds 2 invoices on the original and 1 with the saved patch, with no model. The shift's resume is `npm run resume -- --run RUN_ID`.
 
 ```text
 npm ci
@@ -67,7 +70,8 @@ npm run report -- --run RUN_ID
 
 > Implement the report from DESIGN.md using only exported facts. Add pending, blocked, inconclusive and missing-evidence states. Add the bounded nightly schedule and recovery drill from TEST-PLAN.md. Run a short real campaign and report all failures. Do not fabricate the six-hour record or label wireframe values as results.
 
-- [ ] Run a short preflight campaign end to end. Commit the tested revision. Reserve 10 PM to 5 AM for the first unattended run. Use the full runbook and keep the laptop awake.
+- [x] Run a short preflight campaign end to end. Commit the tested revision. Reserve 10 PM to 5 AM for the first unattended run. Use the full runbook and keep the laptop awake.
+  - 19 Dec: [runs/preflight-shift-20261219](runs/preflight-shift-20261219/NOTE.md), 5 of 5 slots succeeded. The first unattended seven-hour shift, `night-20261219`, started at 17:16 IST from a dedicated checkout at bc9dd2f with a keep-awake helper; it is planned to end at 00:16 IST on 20 Dec.
 
 ## Monday 21 December · Inspect evidence and extend coverage
 
@@ -79,6 +83,7 @@ npm run report -- --run RUN_ID
 ## Tuesday 22 December · Freeze and record
 
 - [ ] Reproduce everything from a fresh clone, including offline replay. Resolve final findings with Tirion. Confirm the main gate after the final code push.
+  - 19 Dec: the fresh-clone check and offline replay pass (see Sunday). Waiting for the SonarQube Cloud project to be imported before the gate can be read.
 - [ ] Capture the report, handoffs, interrupted worker, controller recovery, repair diff and verified results. Assemble the [video](SUBMISSION.md) from genuine recordings.
 - [ ] Reserve 10 PM to 5 AM as a recovery window for a replacement unattended run. Avoid changing the tested implementation afterward.
 
