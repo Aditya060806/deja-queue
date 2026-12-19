@@ -12,6 +12,7 @@
     "omega:smoke": "node --import tsx src/cli/omega-cli.ts smoke",
     "omega:resume": "node --import tsx src/cli/omega-cli.ts resume",
     "baseline": "node --import tsx src/cli/baseline.ts",
+    "preflight": "node --import tsx src/cli/preflight.ts",
     "investigate": "node --import tsx src/cli/campaign.ts investigate",
     "resume": "node --import tsx src/cli/campaign.ts resume",
     "shift": "node --import tsx src/cli/shift.ts"

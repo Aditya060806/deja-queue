@@ -1,30 +1,34 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { createCampaignContext } from '../workflows/campaign-tools.js';
+import { createCampaignContext, INVESTIGABLE_SCENARIOS } from '../workflows/campaign-tools.js';
+import { ScenarioId } from '../experiments/scenarios.js';
 import { withOwner } from '../workflows/campaign-runner.js';
 import { candidateRootProblem } from '../repair/candidate.js';
 import { createShiftPlan, readShiftPlan, runShift } from '../workflows/shift.js';
 
-const USAGE = 'usage: shift --run ID --hours H [--slot-minutes M]';
+const USAGE = 'usage: shift --run ID --hours H [--slot-minutes M] [--scenarios T03,T04]';
 const repoRoot = process.cwd();
 
 class UsageError extends Error {}
 class StopError extends Error {}
 
-function parseArgs(argv: string[]): { runId: string; hours: number; slotMinutes: number } {
+function parseArgs(argv: string[]): { runId: string; hours: number; slotMinutes: number; scenarios?: ScenarioId[] } {
   let runId = '';
   let hours = Number.NaN;
   let slotMinutes = 20;
+  let scenarios: ScenarioId[] | undefined;
   for (let i = 0; i < argv.length; i++) {
     const value = argv[i + 1];
     if (argv[i] === '--run' && value !== undefined) runId = argv[++i];
     else if (argv[i] === '--hours' && value !== undefined) hours = Number(argv[++i]);
     else if (argv[i] === '--slot-minutes' && value !== undefined) slotMinutes = Number(argv[++i]);
+    else if (argv[i] === '--scenarios' && value !== undefined) scenarios = argv[++i].split(',').map(s => s.trim()) as ScenarioId[];
     else throw new UsageError(USAGE);
   }
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(runId) || !Number.isFinite(hours) || !Number.isFinite(slotMinutes)) throw new UsageError(USAGE);
-  return { runId, hours, slotMinutes };
+  if (scenarios && (scenarios.length === 0 || scenarios.some(s => !INVESTIGABLE_SCENARIOS.includes(s)))) throw new UsageError(USAGE);
+  return { runId, hours, slotMinutes, scenarios };
 }
 
 async function main(): Promise<number> {
@@ -41,7 +45,7 @@ async function main(): Promise<number> {
   const plan = await withOwner(ctx, async () => {
     const saved = readShiftPlan(ctx);
     if (saved?.status === 'finished') throw new StopError(`The shift of run ${options.runId} already finished`);
-    if (!saved) createShiftPlan(ctx, { hours: options.hours, slotMinutes: options.slotMinutes });
+    if (!saved) createShiftPlan(ctx, { hours: options.hours, slotMinutes: options.slotMinutes, scenarios: options.scenarios });
     return runShift(ctx);
   });
   const failed = plan.slots.filter(s => s.status === 'failed').length;

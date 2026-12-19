@@ -7,6 +7,7 @@ import { campaignInput } from './campaign.js';
 import { agentModel } from './agents.js';
 import { verifiedAttempt } from './recheck.js';
 import { sonarConfigFromEnv } from '../verify/sonar.js';
+import { ScenarioId } from '../experiments/scenarios.js';
 
 export type SlotKind = 'investigate' | 'recheck' | 'analysis' | 'resume';
 
@@ -29,6 +30,7 @@ export type ShiftPlan = {
   endsAt: string;
   hours: number;
   slotMinutes: number;
+  scenarios: ScenarioId[];
   recheckSeeds: number[];
   maxRepairAttempts: 2;
   agentModel: string;
@@ -65,7 +67,9 @@ export function readShiftPlan(ctx: CampaignContext): ShiftPlan | null {
   return readIfExists(shiftPath(ctx));
 }
 
-export function createShiftPlan(ctx: CampaignContext, opts: { hours: number; slotMinutes: number }, now: number = Date.now()): ShiftPlan {
+export function createShiftPlan(ctx: CampaignContext, opts: { hours: number; slotMinutes: number; scenarios?: ScenarioId[] }, now: number = Date.now()): ShiftPlan {
+  const scenarios = opts.scenarios ?? [...INVESTIGABLE_SCENARIOS];
+  if (scenarios.length === 0 || scenarios.some(s => !INVESTIGABLE_SCENARIOS.includes(s))) throw new Error(`Unknown scenario in ${scenarios.join(',')}`);
   if (!Number.isFinite(opts.hours) || opts.hours < 0.05 || opts.hours > 12) throw new Error('Hours must be between 0.05 and 12');
   if (!Number.isFinite(opts.slotMinutes) || opts.slotMinutes < 1 || opts.slotMinutes > 120) throw new Error('Slot minutes must be between 1 and 120');
   if (fs.existsSync(shiftPath(ctx))) throw new Error(`Run ${ctx.runId} already has a shift plan`);
@@ -76,6 +80,7 @@ export function createShiftPlan(ctx: CampaignContext, opts: { hours: number; slo
     endsAt: new Date(now + opts.hours * 3_600_000).toISOString(),
     hours: opts.hours,
     slotMinutes: opts.slotMinutes,
+    scenarios,
     recheckSeeds: Array.from({ length: 59 }, (_, i) => i + 2),
     maxRepairAttempts: 2,
     agentModel: agentModel(),
@@ -105,7 +110,7 @@ function failedInvestigationsInARow(plan: ShiftPlan): number {
 // refresh outstanding SonarQube analyses, then soak verified candidates with new seeds.
 export function nextWork(ctx: CampaignContext, plan: ShiftPlan, now: number = Date.now()): Work {
   const casesDir = path.join(ctx.runDir, 'cases');
-  const untested = INVESTIGABLE_SCENARIOS.some(id => !fs.existsSync(path.join(casesDir, `${id}-s1`, 'experiment.json')));
+  const untested = (plan.scenarios ?? INVESTIGABLE_SCENARIOS).some(id => !fs.existsSync(path.join(casesDir, `${id}-s1`, 'experiment.json')));
   if (untested && failedInvestigationsInARow(plan) < MAX_FAILED_INVESTIGATIONS) return { kind: 'investigate', seed: 1 };
 
   const verified = caseIds(ctx).filter(id => verifiedAttempt(path.join(casesDir, id)) !== null);
@@ -143,7 +148,7 @@ async function runSlot(ctx: CampaignContext, plan: ShiftPlan, work: Exclude<Work
 
   try {
     if (work.kind === 'investigate') {
-      const result = await runBatch(ctx, { batchId: slot.batchId!, input: campaignInput(ctx, { seed: work.seed }), deps });
+      const result = await runBatch(ctx, { batchId: slot.batchId!, input: campaignInput(ctx, { seed: work.seed, scenarios: plan.scenarios }), deps });
       slot.caseId = result.caseId ?? undefined;
       slot.status = result.status === 'succeeded' ? 'succeeded' : 'failed';
       slot.note = `verdict ${result.verdict ?? 'unknown'}`;
