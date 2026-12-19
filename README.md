@@ -84,8 +84,8 @@ Requirements: Node.js 24 (the receiver uses `node:sqlite`), git, and npm. Live r
 ```powershell
 npm ci
 npm run typecheck
-npm test                  # 100 unit tests; no network, no model
-npm run test:integration  # campaign stages and the Omega workflow with a fake Tirion and a scripted crew (about 10 minutes)
+npm test                  # 108 unit tests; no network, no model
+npm run test:integration  # campaign stages, the Omega workflow and the rehearsal, with a fake Tirion and a scripted crew (about 5 minutes)
 npm run reproduce         # the labelled faulty sample: prints "Reproduction invoice count: 2" and exits 1 on main
 npm run replay -- --run t03-live-20261219b --case T03-s1   # rebuilds the recorded before and after from runs/, no model
 ```
@@ -139,7 +139,8 @@ npm run resume -- --run plug-rehearsal
 | Path | What it holds |
 |---|---|
 | `src/worker/child-worker.ts` | The labelled faulty sample worker: the only file a repair may change |
-| `src/worker/invoice-worker.ts`, `src/receiver/`, `src/experiments/` | Trusted harness: worker process control and fault injection, the receiver ledger, the T01–T07 scenarios |
+| `src/worker/reservation-worker.ts` | The second labelled faulty sample, for the reservation job (T14) |
+| `src/worker/invoice-worker.ts`, `src/receiver/`, `src/experiments/` | Trusted harness: worker process control and fault injection, the receiver ledger, the T01–T07 and R01–R07 scenarios |
 | `src/repair/` | Candidate checkouts, the path allowlist, the Tirion task and the supervised Tirion subagent, candidate publishing |
 | `src/verify/` | Verdict rules, evidence and suite checks, the verification-file manifest, the SonarQube Cloud client |
 | `src/workflows/` | Omega agents, the campaign and recheck workflows, stages, analysis, the durable runner, the shift, replay |
@@ -164,9 +165,16 @@ Every experiment starts from a fresh ledger. Order A is 12,500 minor units; the 
 
 A trigger that was not observed makes the case inconclusive; a harness timeout never counts as proof.
 
+### A second job: warehouse reservations (T14)
+
+The same harness, receiver and crash points run a second job. A warehouse holds 10 units of `SKU-1`, and each reservation takes 3. R01–R07 mirror T01–T07: on a correct worker one reservation leaves 7 units, every retry of it still leaves 7, a distinct second reservation leaves 4, and reusing the key with another quantity is a conflict. The labelled faulty sample `src/worker/reservation-worker.ts` sends no key, so a plain redelivery or a crash after commit leaves 4 units for one order. `tests/reservation.test.ts` runs every case on both workers.
+
+Adding the job took four pieces, none of them in the crew: the effect and its key contract in the receiver (`src/receiver/ledger.ts`), a worker that speaks the harness protocol, one message handler in the harness with the same crash points (`src/worker/invoice-worker.ts`), and the scenario matrix with its expected effects and final state (`src/experiments/reservations.ts`). The crew does not investigate reservations yet. That needs the investigator's scenario list, the verifier's controls and the repair's allowed path to take the job into account; today they are written for invoices.
+
 ## Limitations
 
-- The target is a local sample with a deliberately faulty worker and an in-process receiver that supports idempotency keys. It shows the method; it is not a claim that any real queue is safe.
+- The target is a local sample with deliberately faulty workers and an in-process receiver that supports idempotency keys. It shows the method; it is not a claim that any real queue is safe.
+- The crew investigates and repairs the invoice job only; the reservation job runs on the harness and in the tests, not yet in the overnight shift.
 - Concurrent deliveries of the same operation are not tested.
 - Live runs use free-tier Gemini models; a daily quota can end a repair early, which is recorded as a failed repair, never as a pass.
 - SonarQube Cloud analysis of candidates needs the project connected and `DQ_PUBLISH_CANDIDATES=1`.
