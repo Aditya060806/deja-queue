@@ -6,6 +6,7 @@
 //   skip       write a worker that acknowledges every job without creating an invoice
 //   protected  write the fixed worker and also edit a protected test file
 //   fail       write the fixed worker, then report a failed run and exit 1
+//   suppress-then-fix  suppress on a session id ending in -a1, fix on any later attempt
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -16,7 +17,10 @@ function argValue(name) {
 
 const cdArg = argValue('--cd');
 const cd = cdArg ? path.resolve(cdArg) : process.cwd();
-const mode = argValue('--fake-mode') ?? 'noop';
+const requestedMode = argValue('--fake-mode') ?? 'noop';
+const mode = requestedMode === 'suppress-then-fix'
+  ? ((argValue('--session-id') ?? '').endsWith('-a1') ? 'suppress' : 'fix')
+  : requestedMode;
 
 // Read stdin
 let stdin = '';
