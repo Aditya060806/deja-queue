@@ -1,0 +1,55 @@
+{
+  "runId": "t03-live-20261219",
+  "caseId": "T03-s1",
+  "attempt": 1,
+  "requestId": "t03-live-20261219-T03-s1-a1",
+  "scenario": "T03",
+  "seed": 1,
+  "controlSeed": 2,
+  "verdict": "BLOCKED",
+  "reasons": [
+    "no change was proposed",
+    "repair status REPAIR_FAILED",
+    "required controls did not run: T01, T02, T03, T04, T05, T06, T07",
+    "candidate revision unknown",
+    "regression on candidate is inconclusive",
+    "test suite did not run (exit code null)"
+  ],
+  "nextAction": "no change was proposed",
+  "retry": false,
+  "feedback": [
+    "no change was proposed",
+    "repair status REPAIR_FAILED",
+    "required controls did not run: T01, T02, T03, T04, T05, T06, T07",
+    "candidate revision unknown",
+    "regression on candidate is inconclusive",
+    "test suite did not run (exit code null)"
+  ],
+  "facts": {
+    "pathCheck": {
+      "ok": false,
+      "noChanges": true,
+      "rejected": []
+    },
+    "verificationFilesIntact": true,
+    "regressionOnOriginal": "FAIL",
+    "regressionOnCandidate": "INCONCLUSIVE",
+    "controls": [],
+    "suiteExitCode": null,
+    "candidateRevision": "",
+    "analysis": {
+      "status": "missing"
+    },
+    "repairStatus": "REPAIR_FAILED",
+    "evidenceProblems": []
+  },
+  "regression": {
+    "original": null,
+    "candidate": null
+  },
+  "controls": [],
+  "originalControls": [],
+  "suite": null,
+  "startedAt": "2026-12-19T09:14:21.652Z",
+  "finishedAt": "2026-12-19T09:14:24.007Z"
+}

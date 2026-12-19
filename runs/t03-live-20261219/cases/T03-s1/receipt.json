@@ -1,0 +1,61 @@
+{
+  "runId": "t03-live-20261219",
+  "caseId": "T03-s1",
+  "scenario": "T03",
+  "title": "T03 crash after commit",
+  "seed": 1,
+  "generatedAt": "2026-12-19T09:14:26.582Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "3827101edfee5f8d8626902cff90fbdcebf56964",
+  "attempts": 1,
+  "verdict": "BLOCKED",
+  "reasons": [
+    "no change was proposed",
+    "repair status REPAIR_FAILED",
+    "required controls did not run: T01, T02, T03, T04, T05, T06, T07",
+    "candidate revision unknown",
+    "regression on candidate is inconclusive",
+    "test suite did not run (exit code null)"
+  ],
+  "nextAction": "no change was proposed",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 1,
+    "repairStatus": "REPAIR_FAILED",
+    "tirionStatus": "failed",
+    "tirionSessionId": "sess_7837ada693e6ecb9",
+    "changedPaths": [],
+    "diffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "candidateRevision": null
+  },
+  "comparison": null,
+  "analysis": {
+    "status": "missing"
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T03",
+      "accepted": true,
+      "rationale": "This is the only allowed scenario and tests the idempotency of the invoice receiver when a job is delivered again after the invoice was already committed."
+    },
+    "repairer": {
+      "notes": "Operation op-A-1 suffered a duplicate execution because the worker unconditionally issues a `COMMIT_REQUEST` for every run without checking if the commit already succeeded prior to the crash. During the first attempt (`dlv-T03-1-1`), the worker crashed post-commit after the invoice was successfully processed, leaving 1 invoice in the ledger. On the second attempt (`dlv-T03-2-1`), the worker repeated the commit request, causing a duplicate invoice to be added and resulting in an observed total of 2 invoices instead of the expected 1. The child worker script is at fault because it lacks idempotency or state-checking mechanisms before sending commit requests. The worker must be changed to verify the existing ledger state or track completion status to prevent duplicate commits on retry attempts."
+    },
+    "verifier": {
+      "summary": "No change was proposed and automated repair attempts failed completely, leaving the candidate revision unknown. The test suite did not execute because no code was provided, meaning critical verification controls (T01 through T07) could not run and any potential regression remains inconclusive. Since no changes were put forward for review, the maintainer should submit a valid code proposal or pull request before requesting verification."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "candidate-a1.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "experiment.json",
+    "repair-a1.json",
+    "repair-task-a1.md",
+    "verification-a1.json",
+    "receipt.json"
+  ]
+}

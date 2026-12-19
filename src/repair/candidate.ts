@@ -10,12 +10,36 @@ export function samePath(a: string, b: string): boolean {
   return process.platform === 'win32' ? ra.toLowerCase() === rb.toLowerCase() : ra === rb;
 }
 
+export function candidatesRoot(repoRoot: string): string {
+  return path.resolve(process.env.DQ_CANDIDATE_ROOT || path.resolve(repoRoot, '.private', 'candidates'));
+}
+
 export function candidateWorktreePath(repoRoot: string, candidateId: string): string {
   if (!/^[A-Za-z0-9_-]+$/.test(candidateId)) {
     throw new Error(`Invalid candidateId: ${candidateId}`);
   }
-  const candidatesRoot = process.env.DQ_CANDIDATE_ROOT || path.resolve(repoRoot, '.private', 'candidates');
-  return path.resolve(candidatesRoot, candidateId);
+  return path.resolve(candidatesRoot(repoRoot), candidateId);
+}
+
+// Tirion resolves a workspace whose path has non-ASCII characters to a different spelling and then
+// treats every file in it as outside the workspace, so a real repair cannot read the worker.
+export function candidateRootProblem(repoRoot: string): string | null {
+  const root = candidatesRoot(repoRoot);
+  return /[^\x20-\x7E]/.test(root)
+    ? `Candidate folder ${root} has non-ASCII characters, which Tirion cannot work in. Set DQ_CANDIDATE_ROOT to an ASCII folder such as D:\\dq-work\\candidates.`
+    : null;
+}
+
+// Node finds packages by walking up from a checkout. A candidate root outside the repository gets one
+// link to the repository's node_modules beside the checkouts, never inside one, so removing a
+// checkout can never reach the shared packages.
+function ensureModuleLink(repoRoot: string, root: string): void {
+  const rel = path.relative(path.resolve(repoRoot), root);
+  if (rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel)) return;
+  const link = path.join(root, 'node_modules');
+  if (fs.existsSync(link)) return;
+  fs.mkdirSync(root, { recursive: true });
+  fs.symlinkSync(path.resolve(repoRoot, 'node_modules'), link, process.platform === 'win32' ? 'junction' : 'dir');
 }
 
 export function createCandidate(options: { repoRoot: string; baseRevision: string; candidateId: string }): { worktreePath: string; baseRevision: string; reused: boolean } {
@@ -55,6 +79,7 @@ export function createCandidate(options: { repoRoot: string; baseRevision: strin
   }
 
   fs.mkdirSync(path.dirname(worktreePath), { recursive: true });
+  ensureModuleLink(repoRoot, path.dirname(worktreePath));
   execFileSync('git', ['worktree', 'add', '--detach', worktreePath, baseRevision], {
     cwd: repoRoot,
     encoding: 'utf8'

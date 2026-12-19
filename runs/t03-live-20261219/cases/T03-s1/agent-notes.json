@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T03",
+    "accepted": true,
+    "rationale": "This is the only allowed scenario and tests the idempotency of the invoice receiver when a job is delivered again after the invoice was already committed."
+  },
+  "repairer": {
+    "notes": "Operation op-A-1 suffered a duplicate execution because the worker unconditionally issues a `COMMIT_REQUEST` for every run without checking if the commit already succeeded prior to the crash. During the first attempt (`dlv-T03-1-1`), the worker crashed post-commit after the invoice was successfully processed, leaving 1 invoice in the ledger. On the second attempt (`dlv-T03-2-1`), the worker repeated the commit request, causing a duplicate invoice to be added and resulting in an observed total of 2 invoices instead of the expected 1. The child worker script is at fault because it lacks idempotency or state-checking mechanisms before sending commit requests. The worker must be changed to verify the existing ledger state or track completion status to prevent duplicate commits on retry attempts."
+  },
+  "verifier": {
+    "summary": "No change was proposed and automated repair attempts failed completely, leaving the candidate revision unknown. The test suite did not execute because no code was provided, meaning critical verification controls (T01 through T07) could not run and any potential regression remains inconclusive. Since no changes were put forward for review, the maintainer should submit a valid code proposal or pull request before requesting verification."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "runId": "t03-live-20261219",
+  "caseId": "T03-s1",
+  "attempt": 1,
+  "verdict": "BLOCKED",
+  "reasons": [
+    "no change was proposed",
+    "repair status REPAIR_FAILED",
+    "required controls did not run: T01, T02, T03, T04, T05, T06, T07",
+    "candidate revision unknown",
+    "regression on candidate is inconclusive",
+    "test suite did not run (exit code null)"
+  ],
+  "nextAction": "no change was proposed",
+  "retry": false,
+  "feedback": [
+    "no change was proposed",
+    "repair status REPAIR_FAILED",
+    "required controls did not run: T01, T02, T03, T04, T05, T06, T07",
+    "candidate revision unknown",
+    "regression on candidate is inconclusive",
+    "test suite did not run (exit code null)"
+  ],
+  "analysis": {
+    "status": "missing"
+  },
+  "publish": null,
+  "decidedAt": "2026-12-19T09:14:24.200Z"
+}

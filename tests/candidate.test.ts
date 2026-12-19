@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { createCandidate, inspectCandidate, commitCandidate, removeCandidate } from '../src/repair/candidate.js';
+import { createCandidate, inspectCandidate, commitCandidate, removeCandidate, candidateRootProblem } from '../src/repair/candidate.js';
 
 test('candidate management and inspection workflow', () => {
   const rand = Math.random().toString(36).substring(2, 8);
@@ -114,5 +115,44 @@ test('candidate management respects DQ_CANDIDATE_ROOT env var', () => {
         fs.rmSync(customRoot, { recursive: true, force: true });
       } catch {}
     }
+  }
+});
+
+test('a candidate root outside the repository links node_modules beside the checkouts, and a non-ASCII root is refused', () => {
+  const rand = Math.random().toString(36).substring(2, 8);
+  const tmpRepo = path.resolve('.private', `tmp-git-link-${rand}`);
+  const outsideRoot = path.join(os.tmpdir(), `dq-candidates-${rand}`);
+  const oldEnv = process.env.DQ_CANDIDATE_ROOT;
+  fs.mkdirSync(path.join(tmpRepo, 'node_modules', 'marker-pkg'), { recursive: true });
+  fs.writeFileSync(path.join(tmpRepo, 'node_modules', 'marker-pkg', 'index.js'), 'module.exports = 1;\n');
+  try {
+    process.env.DQ_CANDIDATE_ROOT = path.join(tmpRepo, 'D\u00e9j\u00e0');
+    assert.match(candidateRootProblem(tmpRepo) ?? '', /non-ASCII/);
+    process.env.DQ_CANDIDATE_ROOT = outsideRoot;
+    assert.strictEqual(candidateRootProblem(tmpRepo), null);
+
+    execFileSync('git', ['init'], { cwd: tmpRepo, encoding: 'utf8' });
+    execFileSync('git', ['config', 'user.name', 'test'], { cwd: tmpRepo, encoding: 'utf8' });
+    execFileSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: tmpRepo, encoding: 'utf8' });
+    fs.writeFileSync(path.join(tmpRepo, '.gitignore'), 'node_modules/\n');
+    fs.writeFileSync(path.join(tmpRepo, 'a.txt'), 'a\n');
+    execFileSync('git', ['add', '.'], { cwd: tmpRepo, encoding: 'utf8' });
+    execFileSync('git', ['commit', '-m', 'initial'], { cwd: tmpRepo, encoding: 'utf8' });
+    const base = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: tmpRepo, encoding: 'utf8' }).trim();
+
+    const cand = createCandidate({ repoRoot: tmpRepo, baseRevision: base, candidateId: `link-${rand}` });
+    const link = path.join(outsideRoot, 'node_modules');
+    assert.ok(fs.lstatSync(link).isSymbolicLink() || fs.lstatSync(link).isDirectory());
+    assert.ok(fs.existsSync(path.join(link, 'marker-pkg', 'index.js')));
+    assert.ok(!fs.existsSync(path.join(cand.worktreePath, 'node_modules')));
+
+    removeCandidate(tmpRepo, cand.worktreePath);
+    assert.ok(fs.existsSync(path.join(tmpRepo, 'node_modules', 'marker-pkg', 'index.js')), 'removing a checkout must not touch the shared packages');
+  } finally {
+    if (oldEnv === undefined) delete process.env.DQ_CANDIDATE_ROOT;
+    else process.env.DQ_CANDIDATE_ROOT = oldEnv;
+    try { fs.unlinkSync(path.join(outsideRoot, 'node_modules')); } catch { try { fs.rmdirSync(path.join(outsideRoot, 'node_modules')); } catch {} }
+    fs.rmSync(outsideRoot, { recursive: true, force: true });
+    fs.rmSync(tmpRepo, { recursive: true, force: true });
   }
 });

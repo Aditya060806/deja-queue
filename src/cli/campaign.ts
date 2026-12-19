@@ -5,6 +5,7 @@ import { createCampaignContext, INVESTIGABLE_SCENARIOS } from '../workflows/camp
 import { appendEvent, withOwner, runBatch, nextBatchId, unfinishedBatch, BatchResult } from '../workflows/campaign-runner.js';
 import { campaignInput } from '../workflows/campaign.js';
 import { ScenarioId } from '../experiments/scenarios.js';
+import { candidateRootProblem } from '../repair/candidate.js';
 
 const USAGE = 'usage: investigate --run ID [--seed N] [--scenarios T03,T04] | resume --run ID';
 const repoRoot = process.cwd();
@@ -39,6 +40,8 @@ async function main(): Promise<number> {
   const existed = fs.existsSync(manifestPath);
 
   if (options.command === 'resume' && !existed) throw new StopError(`No run ${options.runId}`);
+  const rootProblem = candidateRootProblem(repoRoot);
+  if (rootProblem) throw new StopError(rootProblem);
   if (options.command === 'investigate' && !existed) {
     const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: repoRoot, encoding: 'utf8' });
     if (dirty.trim() !== '') throw new StopError('Commit or stash tracked changes before starting a run');
