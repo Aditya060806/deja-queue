@@ -7,6 +7,8 @@ export interface Job {
   operationId: string;
   amount: number;
   attempt: number;
+  sku?: string;
+  quantity?: number;
 }
 
 export type FaultType = 'none' | 'post_commit' | 'lost_reply' | 'pre_write';
@@ -176,6 +178,54 @@ export async function runWorkerJob(
         }
 
         child.send({ type: 'COMMIT_RESPONSE', status: res.status, invoiceId: res.invoiceId });
+      } else if (msg.type === 'RESERVE_REQUEST') {
+        if (fault === 'pre_write') {
+          barrierObserved = true;
+          onBarrier();
+          try {
+            ledger.recordBarrier('trigger_pre_write');
+          } catch {}
+          killed = child.kill('SIGTERM');
+          return;
+        }
+
+        const res = ledger.createReservation({
+          reservationId: msg.reservationId,
+          operationId: msg.operationId,
+          sku: msg.sku,
+          quantity: msg.quantity,
+          idempotencyKey: msg.idempotencyKey
+        });
+        if (res.status === 'conflict') {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timeout);
+            try { child.kill(); } catch {}
+            reject(new Error('RECEIVER_CONFLICT'));
+          }
+          return;
+        }
+        if (res.status === 'insufficient') {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timeout);
+            try { child.kill(); } catch {}
+            reject(new Error('RECEIVER_INSUFFICIENT_STOCK'));
+          }
+          return;
+        }
+
+        if (fault === 'lost_reply') {
+          barrierObserved = true;
+          onBarrier();
+          try {
+            ledger.recordBarrier('trigger_lost_reply');
+          } catch {}
+          killed = child.kill('SIGTERM');
+          return;
+        }
+
+        child.send({ type: 'RESERVE_RESPONSE', status: res.status, reservationId: res.reservationId });
       } else if (msg.type === 'BARRIER_REACHED') {
         barrierObserved = true;
         onBarrier();
