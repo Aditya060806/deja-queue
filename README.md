@@ -112,6 +112,15 @@ npm run analyze -- --run my-run                   # SonarQube analysis of verifi
 
 The resumed batch starts at the step after the last saved checkpoint. Compare `runs/plug-test/events.jsonl` before and after: completed steps do not start again, the repair keeps its Tirion session, revision and diff hash, and the case has one receipt. `npm run resume` also continues an interrupted shift.
 
+No Gemini key or Tirion at hand? Rehearse the same test with scripted agents and a scripted Tirion. Nothing else changes: the Omega workflow, checkpoints, tool journal, crash experiment and verification are real, and the run says it is a rehearsal on the console and in its log.
+
+```powershell
+npm run investigate -- --run plug-rehearsal --scenarios T06 --rehearsal   # kill it while .private/runs/plug-rehearsal/events.jsonl shows verify
+npm run resume -- --run plug-rehearsal
+```
+
+`tests/integration/rehearsal-cli.test.ts` does exactly this, killing the controller once verification starts. The runs under `runs/` used real models; rehearsal runs are for trying the recovery yourself.
+
 ### Configuration
 
 | Variable | Purpose |
