@@ -42,7 +42,102 @@ export class ReceiverLedger {
         event TEXT NOT NULL,
         timestamp TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS stock (
+        sku TEXT PRIMARY KEY,
+        available INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS reservations (
+        id TEXT PRIMARY KEY,
+        operation_id TEXT NOT NULL,
+        sku TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
+        created_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS reservation_keys (
+        idempotency_key TEXT PRIMARY KEY,
+        operation_id TEXT NOT NULL,
+        sku TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
+        reservation_id TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
     `);
+  }
+
+  public setStock(sku: string, units: number): void {
+    const stmt = this.db.prepare('INSERT OR REPLACE INTO stock (sku, available) VALUES (?, ?)');
+    stmt.run(sku, units);
+  }
+
+  public getStock(sku: string): number | null {
+    const row = this.db.prepare('SELECT available FROM stock WHERE sku = ?').get(sku) as { available: number } | undefined;
+    return row ? row.available : null;
+  }
+
+  public createReservation(req: {
+    reservationId: string;
+    operationId: string;
+    sku: string;
+    quantity: number;
+    idempotencyKey?: string;
+  }): { status: 'created' | 'replayed' | 'conflict' | 'insufficient'; reservationId: string } {
+    const receivedAt = new Date().toISOString();
+
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      if (req.idempotencyKey) {
+        const existingKey = this.db.prepare(
+          'SELECT operation_id, sku, quantity, reservation_id FROM reservation_keys WHERE idempotency_key = ?'
+        ).get(req.idempotencyKey) as { operation_id: string; sku: string; quantity: number; reservation_id: string } | undefined;
+
+        if (existingKey) {
+          if (existingKey.operation_id === req.operationId && existingKey.sku === req.sku && existingKey.quantity === req.quantity) {
+            this.db.exec('COMMIT');
+            return { status: 'replayed', reservationId: existingKey.reservation_id };
+          } else {
+            this.db.exec('COMMIT');
+            return { status: 'conflict', reservationId: existingKey.reservation_id };
+          }
+        }
+      }
+
+      const stock = this.db.prepare('SELECT available FROM stock WHERE sku = ?').get(req.sku) as { available: number } | undefined;
+      if (!stock || stock.available < req.quantity) {
+        this.db.exec('COMMIT');
+        return { status: 'insufficient', reservationId: req.reservationId };
+      }
+
+      const resStmt = this.db.prepare(
+        'INSERT INTO reservations (id, operation_id, sku, quantity, created_at) VALUES (?, ?, ?, ?, ?)'
+      );
+      resStmt.run(req.reservationId, req.operationId, req.sku, req.quantity, receivedAt);
+
+      if (req.idempotencyKey) {
+        const keyStmt = this.db.prepare(
+          'INSERT INTO reservation_keys (idempotency_key, operation_id, sku, quantity, reservation_id, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+        );
+        keyStmt.run(req.idempotencyKey, req.operationId, req.sku, req.quantity, req.reservationId, receivedAt);
+      }
+
+      const stockStmt = this.db.prepare('UPDATE stock SET available = available - ? WHERE sku = ?');
+      stockStmt.run(req.quantity, req.sku);
+
+      this.db.exec('COMMIT');
+      return { status: 'created', reservationId: req.reservationId };
+    } catch (err) {
+      try { this.db.exec('ROLLBACK'); } catch {}
+      throw err;
+    }
+  }
+
+  public getReservations(): Array<{ id: string; operation_id: string; sku: string; quantity: number; created_at: string }> {
+    const stmt = this.db.prepare('SELECT * FROM reservations ORDER BY rowid');
+    return stmt.all() as any;
+  }
+
+  public getReservationCount(): number {
+    const row = this.db.prepare('SELECT COUNT(*) as count FROM reservations').get() as { count: number };
+    return row.count;
   }
 
   public createInvoice(req: {
