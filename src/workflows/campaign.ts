@@ -24,6 +24,7 @@ import { runAnalysis, AnalysisDeps } from './analysis.js';
 import { AGENT_RETRY, agentModel, buildAgents } from './agents.js';
 import { RECEIVER_CONTRACT } from '../repair/repair-task.js';
 import { mergeAgentNotes } from './campaign-tools.js';
+import { stripCodeFence } from './agent-text.js';
 
 export { mergeAgentNotes };
 import path from 'node:path';
@@ -60,7 +61,7 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
       const allowed = String(input.allowed ?? '').split(',').map(s => s.trim()).filter(Boolean);
       if (!allowed.includes(input.fallback)) throw new Error(`Fallback ${input.fallback} is not an allowed scenario`);
       // Models often wrap JSON in a code fence; the runner still decides whether the choice is allowed.
-      const selection = String(input.selection ?? '').replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
+      const selection = stripCodeFence(String(input.selection ?? ''));
       let chosen: string;
       let rationale = '';
       let accepted = true;

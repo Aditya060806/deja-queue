@@ -17,6 +17,7 @@ import {
 } from '@future-agi/omega-core';
 import { ReceiverLedger } from '../receiver/ledger.js';
 import { DisposableQueue, runWorkerJob } from '../worker/invoice-worker.js';
+import { stripCodeFence } from '../workflows/agent-text.js';
 
 function isValidId(id: string): boolean {
   return /^[a-zA-Z0-9_-]+$/.test(id);
@@ -31,7 +32,7 @@ function createRunWorkerTool(runDir: string, runId: string) {
     },
     execute: async (input: { selection?: string; scenario?: string }) => {
       let raw = input.selection || input.scenario || '';
-      raw = raw.replace(/^```json\s*([\s\S]*?)\s*```$/m, '$1').replace(/^```\s*([\s\S]*?)\s*```$/m, '$1').trim();
+      raw = stripCodeFence(raw);
       let scenario: 'normal' | 'post_commit';
       try {
         const parsed = JSON.parse(raw);
