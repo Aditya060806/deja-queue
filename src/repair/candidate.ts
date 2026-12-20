@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { git } from './git.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,7 +49,7 @@ export function createCandidate(options: { repoRoot: string; baseRevision: strin
   
   if (fs.existsSync(gitDir)) {
     try {
-      const registered = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: repoRoot, encoding: 'utf8' })
+      const registered = git(['worktree', 'list', '--porcelain'], { cwd: repoRoot, encoding: 'utf8' })
         .split(/\r?\n/)
         .filter(line => line.startsWith('worktree '))
         .map(line => line.slice('worktree '.length).trim());
@@ -57,15 +57,15 @@ export function createCandidate(options: { repoRoot: string; baseRevision: strin
         throw new Error(`Refusing to reuse candidate ${candidateId} at ${worktreePath}: not a managed worktree`);
       }
 
-      const commonDirWorktree = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: worktreePath, encoding: 'utf8' }).trim();
-      const commonDirRepo = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: repoRoot, encoding: 'utf8' }).trim();
+      const commonDirWorktree = git(['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: worktreePath, encoding: 'utf8' }).trim();
+      const commonDirRepo = git(['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: repoRoot, encoding: 'utf8' }).trim();
       if (!samePath(commonDirWorktree, commonDirRepo)) {
         throw new Error(`Refusing to reuse candidate ${candidateId} at ${worktreePath}: git common dir mismatch`);
       }
       
-      const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: worktreePath, encoding: 'utf8' }).trim();
+      const head = git(['rev-parse', 'HEAD'], { cwd: worktreePath, encoding: 'utf8' }).trim();
       if (head !== baseRevision) {
-        const headParent = execFileSync('git', ['rev-parse', 'HEAD^'], { cwd: worktreePath, encoding: 'utf8' }).trim();
+        const headParent = git(['rev-parse', 'HEAD^'], { cwd: worktreePath, encoding: 'utf8' }).trim();
         if (headParent !== baseRevision) {
           throw new Error(`Refusing to reuse candidate ${candidateId} at ${worktreePath}: HEAD mismatch`);
         }
@@ -80,7 +80,7 @@ export function createCandidate(options: { repoRoot: string; baseRevision: strin
 
   fs.mkdirSync(path.dirname(worktreePath), { recursive: true });
   ensureModuleLink(repoRoot, path.dirname(worktreePath));
-  execFileSync('git', ['worktree', 'add', '--detach', worktreePath, baseRevision], {
+  git(['worktree', 'add', '--detach', worktreePath, baseRevision], {
     cwd: repoRoot,
     encoding: 'utf8'
   });
@@ -89,17 +89,17 @@ export function createCandidate(options: { repoRoot: string; baseRevision: strin
 }
 
 export function inspectCandidate(worktreePath: string, baseRevision: string): { changedPaths: string[]; diff: string; diffSha256: string } {
-  execFileSync('git', ['add', '--intent-to-add', '--all'], {
+  git(['add', '--intent-to-add', '--all'], {
     cwd: worktreePath,
     encoding: 'utf8'
   });
 
-  const rawDiff = execFileSync('git', ['diff', '--no-color', '--no-ext-diff', baseRevision], {
+  const rawDiff = git(['diff', '--no-color', '--no-ext-diff', baseRevision], {
     cwd: worktreePath,
     encoding: 'utf8'
   });
 
-  const rawPaths = execFileSync('git', ['diff', '--name-only', baseRevision], {
+  const rawPaths = git(['diff', '--name-only', baseRevision], {
     cwd: worktreePath,
     encoding: 'utf8'
   });
@@ -118,17 +118,17 @@ export function inspectCandidate(worktreePath: string, baseRevision: string): { 
 }
 
 export function commitCandidate(worktreePath: string, message: string): string {
-  execFileSync('git', ['add', '--all'], {
+  git(['add', '--all'], {
     cwd: worktreePath,
     encoding: 'utf8'
   });
 
-  execFileSync('git', ['commit', '-m', message], {
+  git(['commit', '-m', message], {
     cwd: worktreePath,
     encoding: 'utf8'
   });
 
-  const commitSha = execFileSync('git', ['rev-parse', 'HEAD'], {
+  const commitSha = git(['rev-parse', 'HEAD'], {
     cwd: worktreePath,
     encoding: 'utf8'
   }).trim();
@@ -138,7 +138,7 @@ export function commitCandidate(worktreePath: string, message: string): string {
 
 export function removeCandidate(repoRoot: string, worktreePath: string): void {
   try {
-    execFileSync('git', ['worktree', 'remove', '--force', worktreePath], {
+    git(['worktree', 'remove', '--force', worktreePath], {
       cwd: repoRoot,
       encoding: 'utf8'
     });
