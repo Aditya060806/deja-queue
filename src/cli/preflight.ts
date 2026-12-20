@@ -3,6 +3,7 @@ import path from 'node:path';
 import url from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { candidateRootProblem } from '../repair/candidate.js';
+import { gitExecutable } from '../repair/git.js';
 import { tirionExecutable } from '../repair/tirion-worker.js';
 import { agentModel } from '../workflows/agents.js';
 import { sonarConfigFromEnv } from '../verify/sonar.js';
@@ -13,8 +14,18 @@ export interface Check { id: string; ok: boolean; required: boolean; detail: str
 export interface PreflightDeps { run?: Runner; env?: NodeJS.ProcessEnv; tirionPath?: string; skipBaseline?: boolean }
 
 // Commands run without a shell, so paths with spaces stay one argument and nothing is interpreted.
+// git runs from the absolute path src/repair/git.ts resolves; when none is found, the git check
+// fails with its fix instead of the preflight crashing.
 const defaultRun: Runner = (cmd, args, cwd) => {
-  const res = spawnSync(cmd, args, { cwd, encoding: 'utf8', timeout: 60_000, windowsHide: true });
+  let file = cmd;
+  if (cmd === 'git') {
+    try {
+      file = gitExecutable();
+    } catch {
+      return { status: null, stdout: '' };
+    }
+  }
+  const res = spawnSync(file, args, { cwd, encoding: 'utf8', timeout: 60_000, windowsHide: true });
   return { status: res.error ? null : res.status, stdout: res.stdout ?? '' };
 };
 
@@ -39,7 +50,7 @@ export async function runPreflight(repoRoot: string, deps: PreflightDeps = {}): 
   checks.push(check('node', (major > 22 || (major === 22 && minor >= 18)) && sqlite, true, `Node.js ${process.versions.node}${sqlite ? '' : ' without node:sqlite'}`, 'Install Node.js 24.'));
 
   const gitVersion = run('git', ['--version'], repoRoot);
-  checks.push(check('git', gitVersion.status === 0, true, gitVersion.status === 0 ? gitVersion.stdout.trim() : 'git did not run', 'Install git and put it on PATH.'));
+  checks.push(check('git', gitVersion.status === 0, true, gitVersion.status === 0 ? gitVersion.stdout.trim() : 'git did not run', 'Install git, or set DQ_GIT_PATH to the absolute path of git.'));
 
   const dirty = run('git', ['status', '--porcelain', '--untracked-files=no'], repoRoot);
   const clean = dirty.status === 0 && dirty.stdout.trim() === '';

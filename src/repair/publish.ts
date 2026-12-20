@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { gitExecutable } from './git.js';
 
 export type CommandResult = { status: number | null; stdout: string; stderr: string };
 export type CommandRunner = (command: string, args: string[], cwd: string) => CommandResult;
 
+// git runs from the absolute path src/repair/git.ts resolves, like every other git call.
 export const defaultRunner: CommandRunner = (command, args, cwd) => {
-  const result = spawnSync(command, args, {
+  const result = spawnSync(command === 'git' ? gitExecutable() : command, args, {
     cwd,
     encoding: 'utf8',
     timeout: 120000,
