@@ -25,7 +25,8 @@ async function capture(fn: () => void): Promise<string> {
   return lines.join('\n');
 }
 
-const base = { tirionPath: process.execPath, skipBaseline: true };
+// No test reaches the network: the key check that fix B adds is left out here and tested in model-key-check.test.ts.
+const base = { tirionPath: process.execPath, skipBaseline: true, skipKeyCheck: true };
 
 test('a clean, configured machine passes and an unconfigured SonarQube project is only a warning', async () => {
   const checks = await runPreflight(process.cwd(), { ...base, run: fakeRun(), env: { GEMINI_API_KEY: 'value-not-for-print' } });
@@ -46,7 +47,7 @@ test('a dirty tree, a changed sample, missing Tirion auth and a missing key fail
 });
 
 test('a missing Tirion executable fails without running it', async () => {
-  const checks = await runPreflight(process.cwd(), { skipBaseline: true, tirionPath: 'Z:/no/such/tirion.exe', run: fakeRun(), env: { GEMINI_API_KEY: 'x' } });
+  const checks = await runPreflight(process.cwd(), { skipBaseline: true, skipKeyCheck: true, tirionPath: 'Z:/no/such/tirion.exe', run: fakeRun(), env: { GEMINI_API_KEY: 'x' } });
   assert.strictEqual(checks.find(c => c.id === 'tirion')!.ok, false);
   assert.strictEqual(checks.find(c => c.id === 'tirion-auth')!.ok, false);
 });

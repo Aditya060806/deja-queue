@@ -7,11 +7,19 @@ import { gitExecutable } from '../repair/git.js';
 import { tirionExecutable } from '../repair/tirion-worker.js';
 import { agentModel } from '../workflows/agents.js';
 import { sonarConfigFromEnv } from '../verify/sonar.js';
+import { checkModelKey } from './model-key-check.js';
 import { buildScenario, runScenario } from '../experiments/scenarios.js';
 
 export type Runner = (cmd: string, args: string[], cwd?: string) => { status: number | null; stdout: string };
 export interface Check { id: string; ok: boolean; required: boolean; detail: string; fix?: string }
-export interface PreflightDeps { run?: Runner; env?: NodeJS.ProcessEnv; tirionPath?: string; skipBaseline?: boolean }
+export interface PreflightDeps {
+  run?: Runner;
+  env?: NodeJS.ProcessEnv;
+  tirionPath?: string;
+  skipBaseline?: boolean;
+  fetchImpl?: typeof fetch;
+  skipKeyCheck?: boolean;
+}
 
 // Commands run without a shell, so paths with spaces stay one argument and nothing is interpreted.
 // git runs from the absolute path src/repair/git.ts resolves; when none is found, the git check
@@ -76,6 +84,11 @@ export async function runPreflight(repoRoot: string, deps: PreflightDeps = {}): 
   const keyName = ['GEMINI_API_KEY', 'GOOGLE_API_KEY'].find(name => Boolean(env[name]));
   const keyOk = provider !== 'google' || keyName !== undefined;
   checks.push(check('agent-key', keyOk, true, provider === 'google' ? (keyName ? `${keyName} is set` : 'no Gemini key variable is set') : `agents use ${provider}`, 'Set GEMINI_API_KEY for the Omega agents.'));
+
+  if (provider === 'google' && !deps.skipKeyCheck && keyOk) {
+    const keyCheck = await checkModelKey({ env, model: agentModel(env.DQ_AGENT_MODEL), fetchImpl: deps.fetchImpl });
+    checks.push(check('agent-key-works', keyCheck.ok, true, keyCheck.detail, keyCheck.fix ?? ''));
+  }
 
   if (!deps.skipBaseline) {
     let baselineOk = false;
