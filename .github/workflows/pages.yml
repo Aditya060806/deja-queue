@@ -1,0 +1,38 @@
+name: pages
+
+# Publishes the morning reports in runs/ as a static site, so a reviewer can open them in a browser
+# without cloning. The site is a copy of runs/ plus an index built by scripts/build-pages.mjs.
+on:
+  push:
+    branches: [main]
+    paths: ['runs/**', 'scripts/build-pages.mjs', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/build-pages.mjs _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
