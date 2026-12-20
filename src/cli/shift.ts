@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { createCampaignContext, INVESTIGABLE_SCENARIOS } from '../workflows/campaign-tools.js';
 import { ScenarioId } from '../experiments/scenarios.js';
 import { withOwner } from '../workflows/campaign-runner.js';
 import { candidateRootProblem } from '../repair/candidate.js';
 import { createShiftPlan, readShiftPlan, runShift } from '../workflows/shift.js';
+import { git } from '../repair/git.js';
 
 const USAGE = 'usage: shift --run ID --hours H [--slot-minutes M] [--scenarios T03,T04]';
 const repoRoot = process.cwd();
@@ -37,7 +37,7 @@ async function main(): Promise<number> {
   if (rootProblem) throw new StopError(rootProblem);
   const existed = fs.existsSync(path.join(repoRoot, '.private', 'runs', options.runId, 'manifest.json'));
   if (!existed) {
-    const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: repoRoot, encoding: 'utf8' });
+    const dirty = git(['status', '--porcelain', '--untracked-files=no'], { cwd: repoRoot, encoding: 'utf8' });
     if (dirty.trim() !== '') throw new StopError('Commit or stash tracked changes before starting a run');
   }
 

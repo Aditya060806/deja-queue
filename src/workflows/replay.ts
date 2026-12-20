@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { assertCaseId, assertAttempt } from './campaign-tools.js';
 import { createCandidate, removeCandidate } from '../repair/candidate.js';
+import { git } from '../repair/git.js';
 import { runScenario, ScenarioDefinition, ScenarioObservation } from '../experiments/scenarios.js';
 
 export interface ReplaySide {
@@ -61,7 +61,7 @@ export async function replayCase(repoRoot: string, req: { runId: string; caseId:
   const baseRevision: string = receipt.originalRevision;
   if (!/^[0-9a-f]{40}$/.test(baseRevision ?? '')) throw new Error('The receipt names no original revision');
   try {
-    execFileSync('git', ['cat-file', '-e', `${baseRevision}^{commit}`], { cwd: repoRoot, stdio: 'ignore' });
+    git(['cat-file', '-e', `${baseRevision}^{commit}`], { cwd: repoRoot, stdio: 'ignore' });
   } catch {
     throw new Error(`Revision ${baseRevision} is not in this repository; fetch it first`);
   }
@@ -74,11 +74,11 @@ export async function replayCase(repoRoot: string, req: { runId: string; caseId:
     const patched = createCandidate({ repoRoot, baseRevision, candidateId: `${req.runId}-${req.caseId}-replay-patched-${stamp}` }).worktreePath;
     made.push(patched);
     try {
-      execFileSync('git', ['apply', '--whitespace=nowarn', diffFile], { cwd: patched, stdio: ['ignore', 'ignore', 'pipe'] });
+      git(['apply', '--whitespace=nowarn', diffFile], { cwd: patched, stdio: ['ignore', 'ignore', 'pipe'] });
     } catch {
       throw new Error(`The saved patch does not apply to ${baseRevision}`);
     }
-    const changed = execFileSync('git', ['diff', '--name-only'], { cwd: patched, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+    const changed = git(['diff', '--name-only'], { cwd: patched, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
     if (changed.length !== 1 || changed[0] !== 'src/worker/child-worker.ts') throw new Error(`The saved patch changes ${changed.join(', ') || 'nothing'}, not only the worker`);
 
     const scenario = JSON.parse(fs.readFileSync(caseFile, 'utf8')) as ScenarioDefinition;

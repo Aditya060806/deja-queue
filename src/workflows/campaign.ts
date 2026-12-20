@@ -29,7 +29,7 @@ import { stripCodeFence } from './agent-text.js';
 export { mergeAgentNotes };
 import path from 'node:path';
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { git } from '../repair/git.js';
 
 export const SCENARIO_NOTES: Record<string, string> = {
   T02: 'Two identical delivery attempts are made for the same invoice.',
@@ -377,7 +377,7 @@ export function campaignInput(ctx: CampaignContext, { seed, scenarios = INVESTIG
   const allowedText = allowed.map(id => `${id}: ${SCENARIO_NOTES[id]}`).join('\n');
   const history = fs.existsSync(casesDir) ? fs.readdirSync(casesDir).filter(n => /T0[2-7]-s[0-9]+/.test(n)) : [];
   const historyText = history.length > 0 ? history.join(', ') : 'none';
-  const workerSource = execFileSync('git', ['show', `${ctx.baseRevision}:src/worker/child-worker.ts`], { cwd: ctx.repoRoot, encoding: 'utf8' });
+  const workerSource = git(['show', `${ctx.baseRevision}:src/worker/child-worker.ts`], { cwd: ctx.repoRoot, encoding: 'utf8' });
   return {
     seed,
     allowed: allowed.join(','),

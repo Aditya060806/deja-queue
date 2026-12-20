@@ -2,12 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import util from 'node:util';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { buildScenario, ScenarioId } from '../experiments/scenarios.js';
 import { hashVerificationFiles, compareManifests } from './manifest.js';
 import { candidateWorktreePath, samePath } from '../repair/candidate.js';
 import { checkChangedPaths } from '../repair/paths.js';
 import { safeChildEnv } from '../worker/invoice-worker.js';
+import { git as gitRepair } from '../repair/git.js';
 
 export interface SuiteStep { exitCode: number | null; tail: string }
 export interface SuiteResult { typecheck: SuiteStep; tests: SuiteStep; reproduce: SuiteStep; suiteExitCode: number | null }
@@ -17,7 +18,7 @@ function sha256(bytes: Buffer): string {
 }
 
 function git(cwd: string, args: string[]): string {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).trim();
+  return gitRepair(args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).trim();
 }
 
 // Runs the repository's own checks inside a candidate checkout, without API keys or DQ_ overrides.

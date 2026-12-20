@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import url from 'node:url';
 import { buildScenario, runScenario, ScenarioId, ScenarioDefinition, ScenarioObservation } from '../experiments/scenarios.js';
 import { createCandidate, inspectCandidate, commitCandidate, candidateWorktreePath } from '../repair/candidate.js';
+import { git } from '../repair/git.js';
 import { checkChangedPaths } from '../repair/paths.js';
 import { composeRepairTask } from '../repair/repair-task.js';
 import { runTirionRepair } from '../repair/tirion-worker.js';
@@ -81,7 +81,7 @@ export function createCampaignContext(repoRoot: string, runId: string, baseRevis
     return { repoRoot, runId, baseRevision: manifest.baseRevision, runDir, publicDir };
   }
 
-  const actualBaseRevision = baseRevision || execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim();
+  const actualBaseRevision = baseRevision || git(['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim();
   const manifest = {
     runId,
     baseRevision: actualBaseRevision,
@@ -251,7 +251,7 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
       let head: string;
       let liveDiffSha256: string;
       try {
-        head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: candidatePath, encoding: 'utf8' }).trim();
+        head = git(['rev-parse', 'HEAD'], { cwd: candidatePath, encoding: 'utf8' }).trim();
         liveDiffSha256 = inspectCandidate(candidatePath, ctx.baseRevision).diffSha256;
       } catch {
         throw changed('candidate checkout is unreadable');
@@ -308,7 +308,7 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
   const inspected = inspectCandidate(candidate.worktreePath, baseRevision);
   const pathCheck = checkChangedPaths(inspected.changedPaths);
 
-  const candidateHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: candidate.worktreePath, encoding: 'utf8' }).trim();
+  const candidateHead = git(['rev-parse', 'HEAD'], { cwd: candidate.worktreePath, encoding: 'utf8' }).trim();
 
   const tirionStatus = (result.status === 'reused' ? result.previousStatus : result.status) ?? 'unknown';
   let status = 'INDETERMINATE';

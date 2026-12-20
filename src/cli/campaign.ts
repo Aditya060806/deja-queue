@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { createCampaignContext, INVESTIGABLE_SCENARIOS, writeJsonAtomic, readSavedJson } from '../workflows/campaign-tools.js';
 import { appendEvent, withOwner, runBatch, nextBatchId, unfinishedBatch, BatchResult, CampaignRunDeps } from '../workflows/campaign-runner.js';
 import { campaignInput } from '../workflows/campaign.js';
 import { ScenarioId } from '../experiments/scenarios.js';
 import { candidateRootProblem } from '../repair/candidate.js';
 import { readShiftPlan, runShift } from '../workflows/shift.js';
+import { git } from '../repair/git.js';
 
 const USAGE = 'usage: investigate --run ID [--seed N] [--scenarios T03,T04] [--rehearsal] | resume --run ID';
 const repoRoot = process.cwd();
@@ -73,7 +73,7 @@ async function main(): Promise<number> {
   const rootProblem = rehearsal ? null : candidateRootProblem(repoRoot);
   if (rootProblem) throw new StopError(rootProblem);
   if (options.command === 'investigate' && !existed) {
-    const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: repoRoot, encoding: 'utf8' });
+    const dirty = git(['status', '--porcelain', '--untracked-files=no'], { cwd: repoRoot, encoding: 'utf8' });
     if (dirty.trim() !== '') throw new StopError('Commit or stash tracked changes before starting a run');
   }
 
