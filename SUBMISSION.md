@@ -148,7 +148,8 @@ Before you record again, delete `.private/runs/plug` and `runs/plug`, or use a n
 - [x] Tirion as the primary builder, with every AI tool disclosed in the README: Tirion, Omega's agents, Gemini, Claude through Kiro as supervisor, ChatGPT and OpenAI Codex, and Kiro Crew.
 - [x] SonarQube Cloud project imported (19 Dec, `Aditya060806_deja-queue`) with the default Sonar way gate, unchanged. The project link and badge are in the README.
 - [x] The 39 issues from the first analysis fixed with Tirion, and SonarQube Cloud shows all of them closed as fixed: 0 open issues from fb274a1 on ([record](runs/sonarqube-main-20261220/NOTE.md)).
-- [ ] The main gate checked again after the final push.
+- [x] The main gate checked again after the final code push: OK at 35ca1c5, with 0 open issues (20 Dec). Later commits change only documents; check the badge once more before submitting.
+- [x] A fresh clone of 35ca1c5 passes typecheck, 140 unit tests, 19 integration tests and preflight, reproduces the labelled duplicate, and replays three saved repairs with no model (20 Dec).
 - [x] A direct link to a real log spanning six or more consecutive unattended hours: [night-20261219/events.jsonl](runs/night-20261219/events.jsonl). It covers 7.000 hours, with 596 events from one controller and no restart ([note](runs/night-20261219/NOTE.md)).
 - [x] A pull-the-plug drill recorded on the release code ([drill-t03-20261220](runs/drill-t03-20261220/NOTE.md)).
 - [ ] Video at most three minutes, with links that work signed out, clear audio and no credentials or private paths. (Participant)

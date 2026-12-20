@@ -104,13 +104,17 @@ npm run report -- --run RUN_ID
 
 ## Tuesday 22 December · Freeze and record
 
-- [ ] Reproduce everything from a fresh clone, including offline replay. Resolve final findings with Tirion. Confirm the main gate after the final code push.
+- [x] Reproduce everything from a fresh clone, including offline replay. Resolve final findings with Tirion. Confirm the main gate after the final code push.
+  - 20 Dec, 23:05 IST: a fresh clone of 35ca1c5 from GitHub, with no key needed: `npm ci`, `npm run typecheck`, `npm test` (140 of 140) and `npm run test:integration` (19 of 19) exit 0. `npm run preflight` exits 0, with SonarQube as a warning; its key check passed only because the refused key is still set. `npm run reproduce` exits 1 with 2 invoices where 1 is expected, as labelled. Replay from the saved files repairs t03-live-20261219b T03, shift-20261220 T07 and t03-t04-live-20261220 T04, with no model. SonarQube Cloud analysed 35ca1c5: gate OK, 0 open issues. Tirion fixed all 39 original findings and one later one ([record](runs/sonarqube-main-20261220/NOTE.md)).
   - 19 Dec: the fresh-clone check and offline replay pass (see Sunday). The main gate passes since 6c31c18. The 39 issues of the first analysis are next, with Tirion, once its free quota resets on 20 Dec at about 13:30 IST; prompts 2b-18a to 2b-18d are written.
   - 19 Dec: GitHub Actions now repeats the clean-checkout check on every push: typecheck, 90 unit tests and the labelled reproduction on Windows and Ubuntu, and the integration tests on Windows. The first runs passed (17 of 17 integration tests).
 - [ ] Capture the report, handoffs, interrupted worker, controller recovery, repair diff and verified results. Assemble the [video](SUBMISSION.md) from genuine recordings.
 - [ ] Reserve 10 PM to 5 AM as a recovery window for a replacement unattended run. Avoid changing the tested implementation afterward.
 - [ ] Replace the Gemini key (participant). Since some time between 18:33 and 18:53 IST on 20 December (13:03–13:23 UTC), Google answers every request with 401 UNAUTHENTICATED, "The bound service account is deleted or disabled", for the Omega agents and for Tirion alike. Until a new free-tier key is set in `GEMINI_API_KEY` and in Tirion's provider profile, no live run or Tirion session can start. A search of every branch and of `runs/` found no copy of the old key.
-- [ ] With Tirion, once it has a key: record each run's candidate folder in its manifest and use it when exporting, so an export without `DQ_CANDIDATE_ROOT` cannot leave that folder's path in failure output. On 20 December the supervisor's export scan caught four such paths in a first export of shift-20261220; the copy was deleted and exported again with the variable set.
+- [ ] With Tirion, once it has a key. None of these is needed for the submission; each changes tested code, so run the fresh-clone check and the browser check again after it.
+  - Record each run's candidate folder in its manifest and use it when exporting, so an export without `DQ_CANDIDATE_ROOT` cannot leave that folder's path in failure output. On 20 December the supervisor's export scan caught four such paths in a first export of shift-20261220; the copy was deleted and exported again with the variable set.
+  - A recheck whose explanation agent fails should still finish with its saved verdict, instead of failing its slot as "recheck unknown". In shift-20261220 nine slots failed this way although every recheck held.
+  - `npm run preflight` should ask Google once whether the key works, without printing it. On 20 December preflight would have passed with the refused key.
 
 ## Wednesday 23 December · Submit
 

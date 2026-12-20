@@ -122,15 +122,15 @@ npm run analyze -- --run my-run                   # SonarQube analysis of verifi
 ### The pull-the-plug test
 
 1. Start a batch: `npm run investigate -- --run plug-test --scenarios T04`.
-2. When the log shows the `verify` step (or at any moment), close the terminal, press Ctrl+C, or run `taskkill /PID <pid> /T /F`.
+2. The console prints one line per step, such as `11:55:37 b01 verify started`. When it prints that line (or at any moment), close the terminal, press Ctrl+C, or run `taskkill /PID <pid> /T /F`.
 3. Run `npm run resume -- --run plug-test`.
 
-The resumed batch starts at the step after the last saved checkpoint. Compare `runs/plug-test/events.jsonl` before and after: completed steps do not start again, the repair keeps its Tirion session, revision and diff hash, and the case has one receipt. `npm run resume` also continues an interrupted shift.
+The resumed batch prints `owner reclaimed: previous controller pid … had stopped` and `b01 resumed: next verify`, and starts at the step after the last saved checkpoint. Compare `runs/plug-test/events.jsonl` before and after: completed steps do not start again, the repair keeps its Tirion session, revision and diff hash, and the case has one receipt. `npm run resume` also continues an interrupted shift.
 
-No Gemini key or Tirion at hand? Rehearse the same test with scripted agents and a scripted Tirion. Nothing else changes: the Omega workflow, checkpoints, tool journal, crash experiment and verification are real, and the run says it is a rehearsal on the console and in its log.
+No Gemini key or Tirion at hand? Rehearse the same test with scripted agents and a scripted Tirion. Nothing else changes: the Omega workflow, checkpoints, tool journal, crash experiment and verification are real, and the run says it is a rehearsal on the console and in its log. A rehearsal ignores the publishing and SonarQube settings, so its canned repair never becomes a pull request.
 
 ```powershell
-npm run investigate -- --run plug-rehearsal --scenarios T06 --rehearsal   # kill it while .private/runs/plug-rehearsal/events.jsonl shows verify
+npm run investigate -- --run plug-rehearsal --scenarios T06 --rehearsal   # kill it when the console prints "b01 verify started"
 npm run resume -- --run plug-rehearsal
 ```
 
@@ -193,6 +193,8 @@ Adding the job took four pieces, none of them in the crew: the effect and its ke
 - The crew investigates and repairs the invoice job only; the reservation job runs on the harness and in the tests, not yet in the overnight shift.
 - Concurrent deliveries of the same operation are not tested.
 - Live runs use free-tier Gemini models; a daily quota can end a repair early, which is recorded as a failed repair, never as a pass.
+- A recheck ends with an agent's short explanation. When that agent cannot run, as when Google refused the key during the second shift, the recheck's result is saved but its slot is logged as failed with the note "recheck unknown". The report reads the saved result, so the recheck still counts.
+- `npm run preflight` checks that a model key is set, not that Google accepts it.
 - Candidate analysis needs `DQ_SONAR_PROJECT_KEY` and `DQ_PUBLISH_CANDIDATES=1`, because SonarQube Cloud analyses a candidate only as a pull request. The first night shift ran before the project was connected, so its candidates were analysed after it ended.
 
 ## Cost
@@ -205,12 +207,13 @@ All model use so far ran on the Google AI free tier: $0. The first verified repa
   - the worker harness, scenarios and receiver contract;
   - the verdict rules, candidate handling and the Tirion worker;
   - the campaign stages, the SonarQube client, the Omega workflow, the runner, the CLI and the shift scheduling;
-  - the reservation job, the shift's resume cap, and the fixes for all 40 SonarQube Cloud findings on main.
+  - the reservation job, the shift's resume cap, and the fixes for all 40 SonarQube Cloud findings on main;
+  - the brief's request log and job fields, the console progress lines, the report's attempt history, pull requests and slots, and a first draft of the report's new sections.
   
   Most sessions ran on Gemini 3.1 Flash Lite, one on Gemini 3 Flash, and the SonarQube fixes on Gemini 3.5 Flash Lite. At runtime, Tirion is also the repair agent the crew calls, on Gemini 3.5 Flash Lite.
 - **Omega** (Future AGI) is the runtime framework: the three agents, the workflows, the durable checkpoints, the tool journal and the controller lock. Omega's agents run on Gemini 3.5 Flash Lite.
 - **Gemini** (Google), on the free tier, is the model behind every Tirion session and every Omega agent.
-- **Claude, through Kiro**, supervised the Tirion sessions. It wrote each task prompt, reviewed every change, and wrote the acceptance tests, test fixtures, CI workflow, browser checks, evidence notes and documentation. Where review found defects, it made integration corrections and, for some modules, rewrote Tirion's draft. The commit messages say which, notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock, the shift loop and the rehearsal mode.
+- **Claude, through Kiro**, supervised the Tirion sessions. It wrote each task prompt, reviewed every change, and wrote the acceptance tests, test fixtures, CI workflow, browser checks, evidence notes and documentation. Where review found defects, it made integration corrections and, for some modules, rewrote Tirion's draft. The commit messages say which, notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock, the shift loop, the rehearsal mode and the report's new sections (the night in numbers, the attempt list, the SonarQube column and the slot list). After Google stopped accepting the key on 20 December, it also made the one-line key pattern in the publisher that Tirion could not.
 - **ChatGPT and OpenAI Codex** (OpenAI) were used for ideation, competitive evaluation, planning, documentation and supervisory guidance. Codex also helped with dependency setup and the early documentation.
 - **Kiro Crew** helped with the initial Git and tool setup.
 

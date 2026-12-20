@@ -7,7 +7,7 @@
 - [events.jsonl](events.jsonl) runs from `shift.started` at 09:23:23.033 UTC to `shift.finished` at 16:23:23.058 UTC: 7.000 hours.
 - One controller process (pid 22352) wrote all 524 events, with sequence numbers 1 to 524 and no gap.
 - The log has no resume, takeover or stop request. Every one of the 21 slots started on its 20-minute boundary, within 0.4 seconds, and the longest gap between two events is a 19.9-minute scheduled wait.
-- Nobody changed the shift's checkout, process or files until after its planned end; they were only read, to watch progress. Development continued in the main checkout and in a second dedicated checkout of the same repository.
+- Nobody changed the shift's checkout, process or files until after its planned end; they were only read, to watch progress. Development continued in the main checkout and in other checkouts of the same repository: Tirion development sessions, and the live check [t03-t04-live-20261220](../t03-t04-live-20261220/NOTE.md) from 11:54 to 12:06 UTC.
 - This file is byte-for-byte the controller's own log (sha256 `aa835f36cf9539b88f7575ace3912b9945801e067899308791372f0360be8b76`).
 
 ## What the crew did
