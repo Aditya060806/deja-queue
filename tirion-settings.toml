@@ -19,4 +19,6 @@ deny = [
   "Bash(*git stash*)",
   "Read(.env)",
   "Read(.env.*)",
+  # The supervisor writes every acceptance test; a Tirion session must not change one to pass it.
+  "Edit(tests/**)",
 ]
