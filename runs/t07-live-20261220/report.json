@@ -1,0 +1,172 @@
+{
+  "runId": "t07-live-20261220",
+  "generatedAt": "2026-12-20T08:12:55.127Z",
+  "shift": null,
+  "timeline": {
+    "firstEventAt": "2026-12-20T08:05:42.786Z",
+    "lastEventAt": "2026-12-20T08:11:00.667Z",
+    "elapsedMinutes": 5,
+    "events": 50,
+    "workflowSteps": 15,
+    "waits": 0,
+    "waitMinutes": 0,
+    "resumes": 0,
+    "ownerReclaims": 0,
+    "failures": 0
+  },
+  "repeatedAfterRestart": [],
+  "repeatedCount": 0,
+  "trace": [
+    {
+      "ts": "2026-12-20T08:05:42.786Z",
+      "seq": 1,
+      "pid": 21988,
+      "kind": "campaign.started",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "base ed9bc9ecdcc852b5b9e4da16cf6ab80eea72a24d"
+    },
+    {
+      "ts": "2026-12-20T08:05:42.901Z",
+      "seq": 2,
+      "pid": 21988,
+      "kind": "batch.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T08:11:00.667Z",
+      "seq": 50,
+      "pid": 21988,
+      "kind": "batch.finished",
+      "batchId": "b01",
+      "caseId": "T07-s1",
+      "status": "BLOCKED",
+      "note": null
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "T07-s1",
+      "scenario": "T07",
+      "title": "T07 key reuse",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "BLOCKED",
+      "reasons": [
+        "regression on candidate failed",
+        "control T02 failed",
+        "control T03 failed",
+        "control T04 failed",
+        "control T06 failed",
+        "control T07 failed",
+        "test suite exited with code 1"
+      ],
+      "nextAction": "regression on candidate failed",
+      "attempts": 2,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_bc79685714c3d57e",
+      "candidateRevision": "5d32c317388d90533f169eb12b549b7b2b40ac32",
+      "diffSha256": "5c43b10afb79c29d6ad7a11cc1ca7dbc8e9dbdb425814c0015eb7b13ecbd106b",
+      "originalRevision": "ed9bc9ecdcc852b5b9e4da16cf6ab80eea72a24d",
+      "invoices": {
+        "original": 2,
+        "candidate": 2
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        }
+      ],
+      "analysis": {
+        "status": "missing"
+      },
+      "notes": {
+        "investigator": "Since no cases have been run yet, T07 is the only available scenario to test how the invoice worker handles duplicate delivery attempts with conflicting payload data.",
+        "repairer": "The worker failed because it omitted the `idempotencyKey` field from the `COMMIT_REQUEST` IPC message sent to the parent ledger. Consequently, the receiver treated the second delivery of operation `op-A-1` with a conflicting amount as a new invoice instead of detecting a conflict. The IPC message construction in the child worker script must be updated to include the `idempotencyKey` property using `job.id` or the appropriate key.",
+        "verifier": "Controls T02, T03, T04, T06, and T07 failed, causing the test suite to exit with code 1 and resulting in a regression on the candidate. The verification check compared the original and candidate invoices across seven controls, with multiple controls failing in both sets. The maintainer must investigate the failing controls, resolve the regressions, and ensure all checks pass before submitting for review."
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "analysis-a2.json",
+        "candidate-a1.diff",
+        "candidate-a2.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "decision-a2.json",
+        "experiment.json",
+        "repair-a1.json",
+        "repair-a2.json",
+        "repair-task-a1.md",
+        "repair-task-a2.md",
+        "verification-a1.json",
+        "verification-a2.json",
+        "receipt.json"
+      ]
+    }
+  ],
+  "measures": {
+    "scenariosPlanned": 6,
+    "scenariosRun": 1,
+    "confirmedFailures": 1,
+    "repairsAttempted": 1,
+    "repairsVerified": 0,
+    "readyForReview": 0,
+    "awaitingAnalysis": 0,
+    "blocked": 1,
+    "inconclusive": 0,
+    "noFailureObserved": 0,
+    "rechecks": 0,
+    "rechecksHeld": 0,
+    "rechecksRegressed": 0
+  },
+  "headline": "Good morning. One order had a twin. 1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 0 of 1 Tirion repairs passed independent verification. 1 blocked and 0 inconclusive need attention.",
+  "needsYou": [
+    {
+      "caseId": "T07-s1",
+      "title": "T07 key reuse",
+      "verdict": "BLOCKED",
+      "nextAction": "regression on candidate failed"
+    }
+  ],
+  "problems": []
+}

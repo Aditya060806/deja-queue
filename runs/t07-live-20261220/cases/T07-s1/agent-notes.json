@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T07",
+    "accepted": true,
+    "rationale": "Since no cases have been run yet, T07 is the only available scenario to test how the invoice worker handles duplicate delivery attempts with conflicting payload data."
+  },
+  "repairer": {
+    "notes": "The worker failed because it omitted the `idempotencyKey` field from the `COMMIT_REQUEST` IPC message sent to the parent ledger. Consequently, the receiver treated the second delivery of operation `op-A-1` with a conflicting amount as a new invoice instead of detecting a conflict. The IPC message construction in the child worker script must be updated to include the `idempotencyKey` property using `job.id` or the appropriate key."
+  },
+  "verifier": {
+    "summary": "Controls T02, T03, T04, T06, and T07 failed, causing the test suite to exit with code 1 and resulting in a regression on the candidate. The verification check compared the original and candidate invoices across seven controls, with multiple controls failing in both sets. The maintainer must investigate the failing controls, resolve the regressions, and ensure all checks pass before submitting for review."
+  }
+}

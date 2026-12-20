@@ -1,0 +1,26 @@
+{
+  "caseId": "T07-s1",
+  "attempt": 2,
+  "requestId": "t07-live-20261220-T07-s1-a2",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I updated `src/worker/child-worker.ts` to include the `idempotencyKey: job.id` property in the `COMMIT_REQUEST` IPC message. This ensures the receiver properly detects retry conflicts and enforces idempotency as required by the receiver contract.",
+    "tirionSessionId": "sess_bc79685714c3d57e",
+    "subagentSessionId": "subagent_session_ec25009f-8a2c-499c-9344-718d2930f8e7",
+    "exitCode": 0,
+    "startedAt": "2026-12-20T08:08:01.812Z",
+    "finishedAt": "2026-12-20T08:08:26.216Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "5c43b10afb79c29d6ad7a11cc1ca7dbc8e9dbdb425814c0015eb7b13ecbd106b",
+  "candidateRevision": "5d32c317388d90533f169eb12b549b7b2b40ac32",
+  "baseRevision": "ed9bc9ecdcc852b5b9e4da16cf6ab80eea72a24d"
+}
