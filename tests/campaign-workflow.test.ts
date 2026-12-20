@@ -22,19 +22,20 @@ describe('Campaign Workflow', () => {
     } catch {}
   });
 
-  it('has the 15 steps and 16 edges of the campaign graph', () => {
+  it('has the 16 steps and 18 edges of the campaign graph', () => {
     const graph = buildCampaign(ctx).workflow.workflow;
     assert.deepStrictEqual(graph.nodes.map((n: any) => n.id), [
       'input', 'investigate', 'experiment', 'plan_repair', 'repair',
       'verify', 'analyze', 'repair_retry', 'verify_retry', 'analyze_retry',
-      'latest', 'explain', 'record_explanation', 'report', 'final'
+      'latest', 'explain', 'record_explanation', 'explanation_unavailable', 'report', 'final'
     ]);
     const edges = graph.edges.map((e: any) => `${e.source}>${e.target}:${e.kind ?? 'next'}`);
     assert.deepStrictEqual(edges, [
       'input>investigate:next', 'investigate>experiment:next', 'experiment>plan_repair:branch', 'experiment>report:fallback',
       'plan_repair>repair:next', 'repair>verify:next', 'verify>analyze:next', 'analyze>repair_retry:branch',
       'analyze>latest:fallback', 'repair_retry>verify_retry:next', 'verify_retry>analyze_retry:next', 'analyze_retry>latest:next',
-      'latest>explain:next', 'explain>record_explanation:next', 'record_explanation>report:next', 'report>final:next'
+      'latest>explain:next', 'explain>record_explanation:next', 'explain>explanation_unavailable:error',
+      'record_explanation>report:next', 'explanation_unavailable>report:next', 'report>final:next'
     ]);
     const condition = (target: string) => {
       const edge: any = graph.edges.find((e: any) => e.target === target && e.kind === 'branch');
@@ -66,7 +67,14 @@ describe('Campaign Workflow', () => {
     assert.ok(plan.includes(JSON.stringify(`Job fields: ${WORKER_JOB}`).slice(1, -1)), 'the same job fields Tirion reads');
     assert.match(instructions, /only fields the job has/);
   });
-  it('agents have no tools and tools are idempotent', () => {
+  // Supervisor-written, fix A: an explanation that cannot run is recorded and the receipt is still
+  // written from the saved decisions, so a refused key never fails a verified batch at its last step.
+  it('routes a failed explanation to a recorded step before the receipt', () => {
+    const graph: any = buildCampaign(ctx).workflow.workflow;
+    const explain = graph.nodes.find((n: any) => n.id === 'explain');
+    assert.strictEqual(typeof explain.onError, 'function');
+    assert.ok(graph.nodes.some((n: any) => n.id === 'explanation_unavailable' && n.kind === 'tool'));
+  });  it('agents have no tools and tools are idempotent', () => {
     const { agents, tools } = buildCampaign(ctx);
     for (const agent of agents) {
       assert.strictEqual(agent.tools.length, 0);

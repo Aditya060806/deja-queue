@@ -22,6 +22,7 @@ import {
 } from './campaign-tools.js';
 import { runAnalysis, AnalysisDeps } from './analysis.js';
 import { AGENT_RETRY, agentModel, buildAgents } from './agents.js';
+import { retryModelFailure, kindFromCode, failureSentence } from './model-failure.js';
 import { RECEIVER_CONTRACT, REPAIR_RULES, WORKER_JOB } from '../repair/repair-task.js';
 import { mergeAgentNotes } from './campaign-tools.js';
 import { stripCodeFence } from './agent-text.js';
@@ -251,6 +252,17 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
     }
   });
 
+  const record_explanation_unavailable = tool({
+    name: 'record_explanation_unavailable',
+    description: 'Record that an explanation was unavailable',
+    inputSchema: { caseId: 'string', reason: 'string' },
+    annotations: { idempotent: true },
+    execute: async (input: { caseId: string; reason: string }) => {
+      mergeAgentNotes(ctx, input.caseId, { verifier: { summary: failureSentence(input.reason), explanation: 'unavailable', reason: input.reason } });
+      return { caseId: input.caseId, saved: true };
+    }
+  });
+
   const write_case_receipt = tool({
     name: 'write_case_receipt',
     description: 'Write final case receipt',
@@ -260,11 +272,17 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
       const res = writeCaseReceipt(ctx, input.caseId);
       const caseDir = caseDirFor(ctx, input.caseId);
       const attempts = [2, 1].find(a => fs.existsSync(path.join(caseDir, `repair-a${a}.json`))) || 0;
+      const notes = readIfExists(path.join(caseDir, 'agent-notes.json')) ?? {};
+      const verifierNote = notes.verifier ?? {};
+      const explanation = verifierNote.explanation === 'unavailable' ? 'unavailable' : 'recorded';
+      const explanationFailure = verifierNote.reason ?? null;
       return {
         caseId: input.caseId,
         verdict: res.verdict,
         nextAction: res.nextAction,
-        attempts
+        attempts,
+        explanation,
+        explanationFailure
       };
     }
   });
@@ -280,6 +298,7 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
     check_revision_analysis,
     latest_decision,
     record_explanation,
+    record_explanation_unavailable,
     write_case_receipt
   ];
 
@@ -289,7 +308,7 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
     steps: [
       inputStep(),
       agentStep('investigate', investigator, {
-        retry: AGENT_RETRY,
+        retry: deps.agentRetry ?? AGENT_RETRY,
         input: 'Allowed scenarios:\n{{input.allowedText}}\nCases already run: {{input.historyText}}\nChoose the next experiment.'
       }),
       toolStep('experiment', run_experiment, {
@@ -301,7 +320,7 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
         }
       }),
       agentStep('plan_repair', repairer, {
-        retry: AGENT_RETRY,
+        retry: deps.agentRetry ?? AGENT_RETRY,
         input: `Case: {{nodes.experiment.content.caseId}} - {{nodes.experiment.content.title}}\nReceiver contract: ${RECEIVER_CONTRACT}\nRules: ${REPAIR_RULES}\nJob fields: ${WORKER_JOB}\nFacts:\n{{nodes.experiment.content.factsText}}\nFailing Checks:\n{{nodes.experiment.content.failingText}}\nWorker Source:\n{{input.workerSource}}`
       }),
       toolStep('repair', request_tirion_repair, {
@@ -332,13 +351,20 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
         arguments: { caseId: '{{nodes.experiment.content.caseId}}' }
       }),
       agentStep('explain', verifier, {
-        retry: AGENT_RETRY,
+        retry: { ...(deps.agentRetry ?? AGENT_RETRY), retryOn: retryModelFailure },
+        onError: error => ({ goto: 'explanation_unavailable', update: { reason: kindFromCode(error.code) } }),
         input: 'Verdict: {{nodes.latest.content.verdict}}\nReasons: {{nodes.latest.content.reasonsText}}\nNext Action: {{nodes.latest.content.nextAction}}\nOriginal Invoices: {{nodes.latest.content.originalInvoices}}\nCandidate Invoices: {{nodes.latest.content.candidateInvoices}}\nControls:\n{{nodes.latest.content.controlsText}}'
       }),
       toolStep('record_explanation', record_explanation, {
         arguments: {
           caseId: '{{nodes.experiment.content.caseId}}',
           summary: '{{nodes.explain.content}}'
+        }
+      }),
+      toolStep('explanation_unavailable', record_explanation_unavailable, {
+        arguments: {
+          caseId: '{{nodes.experiment.content.caseId}}',
+          reason: '{{nodes.explain.reason}}'
         }
       }),
       toolStep('report', write_case_receipt, {
@@ -363,7 +389,9 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
       workflowEdge('analyze_retry', 'latest'),
       workflowEdge('latest', 'explain'),
       workflowEdge('explain', 'record_explanation'),
+      workflowEdge('explain', 'explanation_unavailable', { kind: 'error' }),
       workflowEdge('record_explanation', 'report'),
+      workflowEdge('explanation_unavailable', 'report'),
       workflowEdge('report', 'final')
     ]
   });
