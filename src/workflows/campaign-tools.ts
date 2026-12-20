@@ -507,7 +507,11 @@ function escapeRegExp(text: string): string {
 // Every spelling a local folder can take inside a text or JSON file: native and forward slashes,
 // JSON-escaped backslashes and a percent-encoded file URL, matched in any letter case.
 export function pathSpellings(folder: string): string[] {
-  const cleaned = folder.replace(/[\\\/]+$/, '');
+  let end = folder.length;
+  while (end > 0 && (folder[end - 1] === '\\' || folder[end - 1] === '/')) {
+    end--;
+  }
+  const cleaned = folder.slice(0, end);
   const resolved = (/^[A-Za-z]:([\\\/]|$)/.test(cleaned) || cleaned.startsWith('/')) ? cleaned : path.resolve(cleaned);
   const winResolved = /^[A-Za-z]:/.test(resolved) ? path.win32.resolve(cleaned) : resolved;
   const spellings: string[] = [];
