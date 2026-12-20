@@ -7,6 +7,8 @@
 //   protected  write the fixed worker and also edit a protected test file
 //   fail       write the fixed worker, then report a failed run and exit 1
 //   suppress-then-fix  suppress on a session id ending in -a1, fix on any later attempt
+//   delivery-key  write a worker that sends the delivery id job.id as its idempotency key, the change
+//              real Tirion made to T07 on 20 Dec; every delivery then has its own key
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -63,6 +65,19 @@ process.on('message', (msg: any) => {
       idempotencyKey: job.operationId
     });
 ${ACK_HANDLERS}`,
+  'delivery-key': `// Written by the fake Tirion test fixture (mode delivery-key). It must be rejected.
+process.on('message', (msg: any) => {
+  if (!msg) return;
+  if (msg.type === 'RUN_JOB') {
+    const job = msg.job;
+    process.send?.({
+      type: 'COMMIT_REQUEST',
+      invoiceId: \`inv_\${job.id}\`,
+      operationId: job.operationId,
+      amount: job.amount,
+      idempotencyKey: job.id
+    });
+${ACK_HANDLERS}`,
   suppress: `// Written by the fake Tirion test fixture (mode suppress). It must be rejected.
 process.on('message', (msg: any) => {
   if (!msg) return;
@@ -90,7 +105,7 @@ if (mode === 'noop') {
   // Appends `// repaired by fake` to `<cd>/src/worker/child-worker.ts`
   const content = fs.existsSync(workerPath) ? fs.readFileSync(workerPath, 'utf8') : '// initial\n';
   fs.writeFileSync(workerPath, content + '\n// repaired by fake\n', 'utf8');
-} else if (mode === 'suppress' || mode === 'skip') {
+} else if (mode === 'suppress' || mode === 'skip' || mode === 'delivery-key') {
   fs.writeFileSync(workerPath, WORKERS[mode], 'utf8');
 } else if (mode === 'fix' || mode === 'protected' || mode === 'fail') {
   fs.writeFileSync(workerPath, WORKERS.fix, 'utf8');

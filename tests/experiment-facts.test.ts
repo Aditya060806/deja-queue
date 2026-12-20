@@ -46,6 +46,19 @@ test('a single run states each delivery without naming runs', () => {
   assert.ok(!facts.some(f => f.includes('both runs') || f.startsWith('Run ')), JSON.stringify(facts));
 });
 
+test("the receiver's request log of the last run is stated after the ledger counts", () => {
+  const last = observation([1, 2]);
+  last.requests = [
+    { seq: 1, receivedAt: '2026-12-20T00:00:00.000Z', idempotencyKey: null, operationId: 'op-A-1', amount: 12500, status: 'created' },
+    { seq: 2, receivedAt: '2026-12-20T00:00:01.000Z', idempotencyKey: null, operationId: 'op-A-1', amount: 12500, status: 'created' }
+  ];
+  const facts = experimentFacts(def, [observation([1, 2]), last]);
+  const ledger = facts.indexOf('For operation op-A-1, the ledger ended with 2 invoice(s).');
+  const receiver = facts.indexOf('The receiver got 2 requests for operation op-A-1 (amounts 12500, 12500), and none carried an idempotency key, so it could not recognise the repeat.');
+  const trigger = facts.indexOf('Trigger post_commit for delivery dlv-T03-1-1 was confirmed in 2 of 2 runs.');
+  assert.ok(ledger >= 0 && receiver === ledger + 1 && trigger === receiver + 1, JSON.stringify(facts));
+});
+
 test('a case without a fault says so', () => {
   const t02 = buildScenario('T02', 1);
   const obs: any = {

@@ -225,6 +225,7 @@ test('campaign stages against fake Tirion candidates (automated test, not a real
       assert.strictEqual(v1.facts.regressionOnCandidate, 'FAIL');
       assert.ok(hasReason(v1, 'regression on candidate failed'));
       assert.ok(Array.isArray(v1.feedback) && v1.feedback.length > 0);
+      assert.ok(v1.feedback.includes('regression: The receiver got 2 requests for operation op-A-1 (amounts 12500, 12500), and none carried an idempotency key, so it could not recognise the repeat.'), JSON.stringify(v1.feedback));
 
       const r2: any = await runRepair(ctx, { caseId: 'T02-s1', notes: 'stop the duplicate', attempt: 2, feedback: v1.feedback }, fake('fix'));
       assert.strictEqual(r2.status, 'PROPOSED');
@@ -233,6 +234,19 @@ test('campaign stages against fake Tirion candidates (automated test, not a real
       assert.strictEqual(v2.verdict, 'AWAITING_ANALYSIS', JSON.stringify(v2.reasons));
 
       await assert.rejects(async () => runRepair(ctx, { caseId: 'T02-s1', notes: 'again', attempt: 3 }, fake('fix')), /at most 2 repair attempts/);
+    });
+
+    // The change real Tirion made to T07 on 20 Dec, twice: the delivery id as the key.
+    await t.test('a candidate keyed by the delivery id is blocked, and the feedback says why', async () => {
+      const exp: any = await runExperiment(ctx, 'T07', 2);
+      assert.strictEqual(exp.status, 'BUG_CONFIRMED');
+      assert.ok(exp.facts.includes('The receiver got 2 requests for operation op-A-2 (amounts 12500, 99999), and none carried an idempotency key, so it could not recognise the repeat.'), JSON.stringify(exp.facts));
+      await runRepair(ctx, { caseId: 'T07-s2', notes: 'n', attempt: 1 }, fake('delivery-key'));
+      const v1: any = await runVerify(ctx, { caseId: 'T07-s2', attempt: 1 });
+      assert.strictEqual(v1.verdict, 'BLOCKED');
+      assert.strictEqual(v1.retry, true);
+      assert.ok(v1.feedback.includes('regression: The receiver got 2 requests for operation op-A-2 with 2 different idempotency keys (dlv-T07-1-2, dlv-T07-2-2), so it could not recognise the repeat.'), JSON.stringify(v1.feedback));
+      assert.ok(v1.feedback.includes('regression: Each idempotency key of operation op-A-2 is a delivery id (dlv-T07-1-2, dlv-T07-2-2), which changes on every delivery.'), JSON.stringify(v1.feedback));
     });
 
     await t.test('a candidate that suppresses retries is blocked, and an edit to a protected test is rejected', async () => {

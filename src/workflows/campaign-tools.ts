@@ -10,6 +10,7 @@ import { checkChangedPaths } from '../repair/paths.js';
 import { composeRepairTask } from '../repair/repair-task.js';
 import { runTirionRepair } from '../repair/tirion-worker.js';
 import { hashVerificationFiles, compareManifests, byCodeUnit } from '../verify/manifest.js';
+import { requestLogFacts } from '../verify/request-log.js';
 import { decideVerdict, VerificationFacts, AnalysisResult, REQUIRED_CONTROL_IDS } from '../verify/verdict.js';
 import { caseEvidenceProblems, candidateEvidenceProblems, originalEvidenceProblems, protectedFileProblems, runSuite, SuiteResult } from '../verify/checks.js';
 
@@ -139,6 +140,7 @@ export function experimentFacts(def: ScenarioDefinition, observations: ScenarioO
     const count = observations[observations.length - 1].invoices.filter(inv => inv.operationId === opId).length;
     facts.push(`For operation ${opId}, the ledger ended with ${count} invoice(s).`);
   }
+  facts.push(...requestLogFacts(observations[observations.length - 1]));
 
   const faultDeliveries = def.deliveries.filter(d => d.fault !== 'none');
   if (faultDeliveries.length > 0) {
@@ -456,6 +458,7 @@ export async function runVerify(ctx: CampaignContext, req: { caseId: string; att
     ...decision.reasons,
     ...controls.filter(c => c.verdict === 'FAIL').flatMap(c => c.reasons.map(r => `${c.id}: ${r}`)),
     ...(regression.candidate?.verdict === 'FAIL' ? regression.candidate.reasons.map(r => `regression: ${r}`) : []),
+    ...(regression.candidate?.verdict === 'FAIL' ? requestLogFacts(regression.candidate).map(fact => `regression: ${fact}`) : []),
     ...suiteFeedback
   ];
 
