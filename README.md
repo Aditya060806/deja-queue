@@ -26,7 +26,9 @@ A retry is safe only when the receiver can recognise a repeat of the same logica
 
 A candidate is never called ready for review without a passing SonarQube Cloud analysis of its exact revision. The [SonarQube Cloud project](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue) was connected on 19 December. `npm run analyze` then published all seven verified candidates as draft pull requests: [#1](https://github.com/Aditya060806/deja-queue/pull/1) to [#3](https://github.com/Aditya060806/deja-queue/pull/3) from the first three runs above, and [#4](https://github.com/Aditya060806/deja-queue/pull/4) to [#7](https://github.com/Aditya060806/deja-queue/pull/7) from the night shift, after it ended. SonarQube Cloud analysed each at the candidate's own commit and every gate passed, so each case moved from `AWAITING_ANALYSIS` to `READY_FOR_REVIEW`. None is merged.
 
-The night shift's [morning report](runs/night-20261219/report.html) and its [seven-hour log](runs/night-20261219/events.jsonl) are in `runs/night-20261219`. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
+The night shift's [morning report](runs/night-20261219/report.html) and its [seven-hour log](runs/night-20261219/events.jsonl) are in `runs/night-20261219`.
+
+SonarQube Cloud's first analysis of main found 39 issues: 5 bugs, 27 vulnerabilities and 7 code smells. Tirion fixed all of them, and one more that a later analysis reported. Main had 0 open issues from fb274a1 on, with the gate passing; [the before-and-after record](runs/sonarqube-main-20261220/NOTE.md) is read from SonarQube Cloud's API. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
 
 ## How it works
 
@@ -132,6 +134,7 @@ npm run resume -- --run plug-rehearsal
 | `DQ_AGENT_MODEL` | Omega agent model, default `google:gemini-3.5-flash-lite`. |
 | `DQ_TIRION_PROFILE`, `DQ_TIRION_MODEL` | Tirion provider profile and model, default `google-2` and `gemini-3.5-flash-lite`. Tirion keeps its own key. |
 | `DQ_TIRION_PATH` | Path to the Tirion executable, when it is not in the default install location. |
+| `DQ_GIT_PATH` | Absolute path to git. Unset: the usual install location, else the first absolute PATH directory that holds git. git is never started by name. |
 | `DQ_CANDIDATE_ROOT` | Folder for candidate checkouts. Tirion cannot work in a path with non-ASCII characters. |
 | `DQ_SONAR_PROJECT_KEY`, `DQ_SONAR_HOST` | SonarQube Cloud project for candidate analysis; this repository's is `Aditya060806_deja-queue`. Unset: candidates stay `AWAITING_ANALYSIS`. |
 | `DQ_PUBLISH_CANDIDATES=1` | Push each verified candidate to a `candidate/...` branch and open a draft pull request for analysis. Never force-pushed, never merged. |
@@ -186,12 +189,20 @@ Adding the job took four pieces, none of them in the crew: the effect and its ke
 
 All model use so far ran on the Google AI free tier: $0. The first verified repair took 21 Tirion model requests and three Omega agent calls.
 
-## How it was built
+## How it was built (AI disclosure)
 
-- **Tirion** (Sonar) is the primary builder. Headless Tirion sessions on free Gemini models (mostly Gemini 3.1 Flash Lite, once Gemini 3 Flash) wrote the worker harness, scenarios, receiver contract, verdict rules, candidate handling, Tirion worker, campaign stages, SonarQube client, Omega workflow, runner, CLI and shift scheduling. At runtime, Tirion is also the repair agent the crew calls.
-- **Omega** (Future AGI) runs the agents, workflows, checkpoints, tool journal and controller lock.
-- **Claude, through Kiro**, supervised the Tirion sessions: it wrote each task prompt, reviewed every change and wrote the acceptance tests, test fixtures, CI workflow and documentation. Where review found defects it made integration corrections and, for some modules, rewrote Tirion's draft; the commit messages say which (notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock and the shift loop).
-- **OpenAI Codex** helped with planning, dependency setup and early documentation. Kiro Crew helped with the initial Git and tool setup.
+- **Tirion** (Sonar) is the primary builder. Headless Tirion sessions, one supervised task at a time, wrote the application code:
+  - the worker harness, scenarios and receiver contract;
+  - the verdict rules, candidate handling and the Tirion worker;
+  - the campaign stages, the SonarQube client, the Omega workflow, the runner, the CLI and the shift scheduling;
+  - the reservation job, the shift's resume cap, and the fixes for all 40 SonarQube Cloud findings on main.
+  
+  Most sessions ran on Gemini 3.1 Flash Lite, one on Gemini 3 Flash, and the SonarQube fixes on Gemini 3.5 Flash Lite. At runtime, Tirion is also the repair agent the crew calls, on Gemini 3.5 Flash Lite.
+- **Omega** (Future AGI) is the runtime framework: the three agents, the workflows, the durable checkpoints, the tool journal and the controller lock. Omega's agents run on Gemini 3.5 Flash Lite.
+- **Gemini** (Google), on the free tier, is the model behind every Tirion session and every Omega agent.
+- **Claude, through Kiro**, supervised the Tirion sessions. It wrote each task prompt, reviewed every change, and wrote the acceptance tests, test fixtures, CI workflow, browser checks, evidence notes and documentation. Where review found defects, it made integration corrections and, for some modules, rewrote Tirion's draft. The commit messages say which, notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock, the shift loop and the rehearsal mode.
+- **ChatGPT and OpenAI Codex** (OpenAI) were used for ideation, competitive evaluation, planning, documentation and supervisory guidance. Codex also helped with dependency setup and the early documentation.
+- **Kiro Crew** helped with the initial Git and tool setup.
 
 Do not put keys in the repository; `.env.example` lists the variable names only. Public evidence under `runs/` is sanitized: no keys, worktree paths or personal folders.
 

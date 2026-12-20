@@ -1,0 +1,507 @@
+{
+    "project":  "Aditya060806_deja-queue",
+    "branch":  "main",
+    "readAt":  "2026-12-20T06:50:10Z",
+    "source":  "https://sonarcloud.io/api/issues/search?componentKeys=Aditya060806_deja-queue\u0026branch=main\u0026resolved=false",
+    "analyses":  [
+                     {
+                         "date":  "2026-12-19T22:10:06+0000",
+                         "revision":  "a14b9d10d6fb65ad83ccd22ba69be61176e9ce38"
+                     },
+                     {
+                         "date":  "2026-12-19T16:25:49+0000",
+                         "revision":  "baef9e94c47ff09af750a638a03f38bcf8222c56"
+                     },
+                     {
+                         "date":  "2026-12-19T16:07:55+0000",
+                         "revision":  "6c31c1899157c0a9a4612ff3ae44f44e044fcf34"
+                     },
+                     {
+                         "date":  "2026-12-19T15:50:48+0000",
+                         "revision":  "86c389bbb34c6891da9d860ef4cd30d38540250b"
+                     }
+                 ],
+    "qualityGate":  {
+                        "status":  "OK",
+                        "conditions":  [
+                                           {
+                                               "metric":  "new_reliability_rating",
+                                               "comparator":  "GT",
+                                               "threshold":  "1",
+                                               "actual":  "1",
+                                               "status":  "OK"
+                                           },
+                                           {
+                                               "metric":  "new_security_rating",
+                                               "comparator":  "GT",
+                                               "threshold":  "1",
+                                               "actual":  "1",
+                                               "status":  "OK"
+                                           },
+                                           {
+                                               "metric":  "new_maintainability_rating",
+                                               "comparator":  "GT",
+                                               "threshold":  "1",
+                                               "actual":  "1",
+                                               "status":  "OK"
+                                           },
+                                           {
+                                               "metric":  "new_duplicated_lines_density",
+                                               "comparator":  "GT",
+                                               "threshold":  "3",
+                                               "actual":  "0.0",
+                                               "status":  "OK"
+                                           },
+                                           {
+                                               "metric":  "new_security_hotspots_reviewed",
+                                               "comparator":  "LT",
+                                               "threshold":  "100",
+                                               "actual":  "100.0",
+                                               "status":  "OK"
+                                           }
+                                       ]
+                    },
+    "measures":  {
+                     "reliability_rating":  "4.0",
+                     "bugs":  "5",
+                     "duplicated_lines_density":  "1.5",
+                     "code_smells":  "7",
+                     "security_rating":  "3.0",
+                     "ncloc":  "5090",
+                     "vulnerabilities":  "27",
+                     "security_hotspots":  "0",
+                     "sqale_rating":  "1.0"
+                 },
+    "openIssues":  39,
+    "issues":  [
+                   {
+                       "key":  "AaKO__gdEQk7E0BsaPZC",
+                       "rule":  "typescript:S7773",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MINOR",
+                       "file":  "src/cli/baseline.ts",
+                       "line":  14,
+                       "message":  "Prefer `Number.parseInt` over `parseInt`.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T13:42:57+0000"
+                   },
+                   {
+                       "key":  "AaKO__ggEQk7E0BsaPZG",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/cli/campaign.ts",
+                       "line":  76,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T09:13:03+0000"
+                   },
+                   {
+                       "key":  "AaKO__geEQk7E0BsaPZE",
+                       "rule":  "typescript:S8786",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/cli/omega-cli.ts",
+                       "line":  34,
+                       "message":  "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T07:30:29+0000"
+                   },
+                   {
+                       "key":  "AaKO__geEQk7E0BsaPZD",
+                       "rule":  "typescript:S8786",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/cli/omega-cli.ts",
+                       "line":  34,
+                       "message":  "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T07:30:29+0000"
+                   },
+                   {
+                       "key":  "AaKO__gfEQk7E0BsaPZF",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/cli/shift.ts",
+                       "line":  40,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T10:49:59+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZJ",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  52,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T07:27:55+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZK",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  60,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T07:27:55+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZL",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  61,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T07:27:55+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZM",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  66,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T07:27:55+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZN",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  68,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T07:27:55+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZO",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  83,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZP",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  92,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZQ",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  97,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZR",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  102,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZS",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  121,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZT",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  126,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZU",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  131,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gkEQk7E0BsaPZV",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/candidate.ts",
+                       "line":  141,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gjEQk7E0BsaPZI",
+                       "rule":  "typescript:S7773",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MINOR",
+                       "file":  "src/repair/publish.ts",
+                       "line":  97,
+                       "message":  "Prefer `Number.parseInt` over `parseInt`.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T08:20:29+0000"
+                   },
+                   {
+                       "key":  "AaKO__giEQk7E0BsaPZH",
+                       "rule":  "typescript:S2245",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MAJOR",
+                       "file":  "src/repair/tirion-worker.ts",
+                       "line":  304,
+                       "message":  "Make sure that using this pseudorandom number generator is safe here.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:39:49+0000"
+                   },
+                   {
+                       "key":  "AaKO__gwEQk7E0BsaPZn",
+                       "rule":  "typescript:S2871",
+                       "type":  "BUG",
+                       "severity":  "CRITICAL",
+                       "file":  "src/report/model.ts",
+                       "line":  194,
+                       "message":  "Provide a compare function to avoid sorting elements alphabetically.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T11:45:02+0000"
+                   },
+                   {
+                       "key":  "AaKO__gmEQk7E0BsaPZW",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/verify/checks.ts",
+                       "line":  20,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T07:55:03+0000"
+                   },
+                   {
+                       "key":  "AaKO__gnEQk7E0BsaPZY",
+                       "rule":  "typescript:S2871",
+                       "type":  "BUG",
+                       "severity":  "CRITICAL",
+                       "file":  "src/verify/manifest.ts",
+                       "line":  67,
+                       "message":  "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gnEQk7E0BsaPZZ",
+                       "rule":  "typescript:S2871",
+                       "type":  "BUG",
+                       "severity":  "CRITICAL",
+                       "file":  "src/verify/manifest.ts",
+                       "line":  102,
+                       "message":  "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gnEQk7E0BsaPZa",
+                       "rule":  "typescript:S2871",
+                       "type":  "BUG",
+                       "severity":  "CRITICAL",
+                       "file":  "src/verify/manifest.ts",
+                       "line":  103,
+                       "message":  "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gnEQk7E0BsaPZb",
+                       "rule":  "typescript:S2871",
+                       "type":  "BUG",
+                       "severity":  "CRITICAL",
+                       "file":  "src/verify/manifest.ts",
+                       "line":  104,
+                       "message":  "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T14:02:31+0000"
+                   },
+                   {
+                       "key":  "AaKO__gmEQk7E0BsaPZX",
+                       "rule":  "typescript:S8786",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/verify/sonar.ts",
+                       "line":  15,
+                       "message":  "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T08:06:46+0000"
+                   },
+                   {
+                       "key":  "AaKO__fEEQk7E0BsaPZB",
+                       "rule":  "typescript:S7773",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MINOR",
+                       "file":  "src/worker/invoice-worker.ts",
+                       "line":  99,
+                       "message":  "Prefer `Number.parseInt` over `parseInt`.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-18T13:42:57+0000"
+                   },
+                   {
+                       "key":  "AaKO__gtEQk7E0BsaPZl",
+                       "rule":  "typescript:S8786",
+                       "type":  "CODE_SMELL",
+                       "severity":  "MAJOR",
+                       "file":  "src/workflows/campaign.ts",
+                       "line":  63,
+                       "message":  "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T08:42:30+0000"
+                   },
+                   {
+                       "key":  "AaKO__gtEQk7E0BsaPZm",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/workflows/campaign.ts",
+                       "line":  379,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T08:42:30+0000"
+                   },
+                   {
+                       "key":  "AaKO__grEQk7E0BsaPZf",
+                       "rule":  "typescript:S2245",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MAJOR",
+                       "file":  "src/workflows/campaign-tools.ts",
+                       "line":  45,
+                       "message":  "Make sure that using this pseudorandom number generator is safe here.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T06:59:46+0000"
+                   },
+                   {
+                       "key":  "AaKO__grEQk7E0BsaPZg",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/workflows/campaign-tools.ts",
+                       "line":  84,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T06:59:46+0000"
+                   },
+                   {
+                       "key":  "AaKO__grEQk7E0BsaPZh",
+                       "rule":  "typescript:S2245",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MAJOR",
+                       "file":  "src/workflows/campaign-tools.ts",
+                       "line":  244,
+                       "message":  "Make sure that using this pseudorandom number generator is safe here.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T07:27:55+0000"
+                   },
+                   {
+                       "key":  "AaKO__grEQk7E0BsaPZi",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/workflows/campaign-tools.ts",
+                       "line":  254,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T07:27:55+0000"
+                   },
+                   {
+                       "key":  "AaKO__grEQk7E0BsaPZj",
+                       "rule":  "typescript:S2245",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MAJOR",
+                       "file":  "src/workflows/campaign-tools.ts",
+                       "line":  276,
+                       "message":  "Make sure that using this pseudorandom number generator is safe here.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T06:59:46+0000"
+                   },
+                   {
+                       "key":  "AaKO__grEQk7E0BsaPZk",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/workflows/campaign-tools.ts",
+                       "line":  311,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T06:59:46+0000"
+                   },
+                   {
+                       "key":  "AaKO__goEQk7E0BsaPZc",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/workflows/replay.ts",
+                       "line":  64,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T11:58:40+0000"
+                   },
+                   {
+                       "key":  "AaKO__goEQk7E0BsaPZd",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/workflows/replay.ts",
+                       "line":  77,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T11:58:40+0000"
+                   },
+                   {
+                       "key":  "AaKO__goEQk7E0BsaPZe",
+                       "rule":  "typescript:S4036",
+                       "type":  "VULNERABILITY",
+                       "severity":  "MINOR",
+                       "file":  "src/workflows/replay.ts",
+                       "line":  81,
+                       "message":  "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+                       "status":  "OPEN",
+                       "creationDate":  "2026-12-19T11:58:40+0000"
+                   }
+               ]
+}

@@ -54,9 +54,10 @@ Never imply the demo drill is the qualifying unattended run. Keep the uncut orig
 - [ ] Each participant registered and on one team. (Participant)
 - [x] Code, agents and runs created during the event window, on personal equipment, with no employer material.
 - [x] Public GitHub repository with the MIT license, credits and README (setup, variable names, commands, expected observations, recovery, cost, target provenance, limitations).
-- [x] Tirion as the primary builder, other AI tools disclosed in the README (Claude through Kiro as supervisor, OpenAI Codex, Kiro Crew). Add ChatGPT if it was used for planning.
+- [x] Tirion as the primary builder, with every AI tool disclosed in the README: Tirion, Omega's agents, Gemini, Claude through Kiro as supervisor, ChatGPT and OpenAI Codex, and Kiro Crew.
 - [x] SonarQube Cloud project imported (19 Dec, `Aditya060806_deja-queue`, default Sonar way gate, unchanged), the gate passing on main (first passing analysis at 6c31c18), and the project link and badge in the README.
-- [ ] The 39 issues from the first analysis (5 bugs, 27 vulnerabilities, 7 code smells) fixed with Tirion where SonarQube Cloud shows them closed. Check the gate again after the final push.
+- [x] The 39 issues from the first analysis (5 bugs, 27 vulnerabilities, 7 code smells) fixed with Tirion, and SonarQube Cloud shows all of them closed as fixed: 0 open issues from fb274a1 on ([record](runs/sonarqube-main-20261220/NOTE.md)).
+- [ ] Check the main gate again after the final push.
 - [x] A direct link to a real log spanning six consecutive unattended hours: https://github.com/Aditya060806/deja-queue/blob/main/runs/night-20261219/events.jsonl (7.000 hours, 596 events from one controller, no restart; see [the run note](runs/night-20261219/NOTE.md)).
 - [ ] Video at most three minutes, links work signed out, clear audio, no credentials or private paths. (Participant records the narration.)
 - [ ] Feedback form completed in the submission flow, using the notes above.
