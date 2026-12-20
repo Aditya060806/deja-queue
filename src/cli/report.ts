@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createCampaignContext } from '../workflows/campaign-tools.js';
-import { buildReportModel, exportRunEvidence } from '../report/model.js';
+import { buildReportModel, exportRunEvidence, localPathsIn } from '../report/model.js';
 import { renderReport } from '../report/render.js';
 
 const USAGE = 'usage: report --run ID [--root DIR]';
@@ -44,7 +44,11 @@ function main(argv: string[]): number {
   console.log(`report ${path.relative(process.cwd(), path.join(publicDir, 'report.html')).replace(/\\/g, '/')}`);
   console.log(model.headline);
   if (model.problems.length) console.log(`${model.problems.length} file(s) could not be read; see the report.`);
-  return 0;
+  const hits = localPathsIn(publicDir);
+  for (const hit of hits) {
+    console.error(`warning: ${hit.file} holds a local path near "${hit.match}"`);
+  }
+  return hits.length > 0 ? 1 : 0;
 }
 
 process.exitCode = main(process.argv.slice(2));

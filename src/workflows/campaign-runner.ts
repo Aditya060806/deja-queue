@@ -13,7 +13,7 @@ import {
   JsonValue,
   ModelProvider
 } from '@future-agi/omega-core';
-import { CampaignContext, publicSanitizer, readIfExists, readSavedJson, writeJsonAtomic } from './campaign-tools.js';
+import { CampaignContext, runSanitizer, readIfExists, readSavedJson, writeJsonAtomic } from './campaign-tools.js';
 import { buildCampaign, CampaignDeps } from './campaign.js';
 import { buildRecheck } from './recheck.js';
 import { withFailureCodes } from './model-failure.js';
@@ -74,7 +74,7 @@ export function appendEvent(ctx: CampaignContext, event: CampaignEvent): void {
   if (event.note !== undefined) entry.note = event.note.slice(0, 300);
   const publicEntry = { ...entry };
   // Built for each note: the sanitizer reads DQ_CANDIDATE_ROOT, which a long-lived process may change.
-  if (event.note !== undefined) publicEntry.note = publicSanitizer(ctx.repoRoot)(event.note.slice(0, 300));
+  if (event.note !== undefined) publicEntry.note = runSanitizer(ctx)(event.note.slice(0, 300));
 
   for (const [file, data] of [[privateLog, entry], [publicLog, publicEntry]] as const) {
     fs.mkdirSync(path.dirname(file), { recursive: true });

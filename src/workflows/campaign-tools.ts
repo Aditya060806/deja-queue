@@ -2,9 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import os from 'node:os';
-import url from 'node:url';
 import { buildScenario, runScenario, ScenarioId, ScenarioDefinition, ScenarioObservation } from '../experiments/scenarios.js';
-import { createCandidate, inspectCandidate, commitCandidate, candidateWorktreePath } from '../repair/candidate.js';
+import { createCandidate, inspectCandidate, commitCandidate, candidateWorktreePath, candidatesRoot } from '../repair/candidate.js';
 import { git } from '../repair/git.js';
 import { checkChangedPaths } from '../repair/paths.js';
 import { composeRepairTask } from '../repair/repair-task.js';
@@ -37,6 +36,7 @@ export interface CampaignContext {
   baseRevision: string;
   runDir: string;
   publicDir: string;
+  candidateRoot?: string;
 }
 
 export function writeJsonAtomic(file: string, data: unknown): void {
@@ -79,19 +79,22 @@ export function createCampaignContext(repoRoot: string, runId: string, baseRevis
     if (baseRevision && manifest.baseRevision !== baseRevision) {
       throw new Error(`Base revision mismatch: expected ${baseRevision}, got ${manifest.baseRevision}`);
     }
-    return { repoRoot, runId, baseRevision: manifest.baseRevision, runDir, publicDir };
+    const candidateRoot = (typeof manifest.candidateRoot === 'string' && manifest.candidateRoot.trim()) ? manifest.candidateRoot : candidatesRoot(repoRoot);
+    return { repoRoot, runId, baseRevision: manifest.baseRevision, runDir, publicDir, candidateRoot };
   }
 
   const actualBaseRevision = baseRevision || git(['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim();
+  const candidateRoot = candidatesRoot(repoRoot);
   const manifest = {
     runId,
     baseRevision: actualBaseRevision,
+    candidateRoot,
     createdAt: new Date().toISOString(),
     verificationFiles: hashVerificationFiles(repoRoot)
   };
   fs.mkdirSync(runDir, { recursive: true });
   writeJsonAtomic(manifestPath, manifest);
-  return { repoRoot, runId, baseRevision: actualBaseRevision, runDir, publicDir };
+  return { repoRoot, runId, baseRevision: actualBaseRevision, runDir, publicDir, candidateRoot };
 }
 
 export const INVESTIGABLE_SCENARIOS: ScenarioId[] = ['T02', 'T03', 'T04', 'T05', 'T06', 'T07'];
@@ -166,7 +169,7 @@ export async function runExperiment(ctx: CampaignContext, scenarioId: ScenarioId
 
   if (fs.existsSync(experimentPath)) return readSavedJson(experimentPath);
 
-  const { worktreePath } = createCandidate({ repoRoot: ctx.repoRoot, baseRevision: ctx.baseRevision, candidateId: `${ctx.runId}-original` });
+  const { worktreePath } = createCandidate({ repoRoot: ctx.repoRoot, baseRevision: ctx.baseRevision, candidateId: `${ctx.runId}-original`, candidateRoot: ctx.candidateRoot });
   const workerPath = path.join(worktreePath, 'src', 'worker', 'child-worker.ts');
 
   // Verify T01
@@ -249,7 +252,7 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
     const existing = readSavedJson(repairPath);
     if (existing.status === 'PROPOSED') {
       const changed = (what: string) => new Error(`Evidence changed for ${req.caseId} attempt ${req.attempt}: ${what}`);
-      const candidatePath = candidateWorktreePath(ctx.repoRoot, requestId);
+      const candidatePath = candidateWorktreePath(ctx.repoRoot, requestId, ctx.candidateRoot);
       let head: string;
       let liveDiffSha256: string;
       try {
@@ -280,7 +283,7 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
   fs.writeFileSync(taskPathTmp, task, 'utf8');
   fs.renameSync(taskPathTmp, taskPathFinal);
 
-  const candidate = createCandidate({ repoRoot: ctx.repoRoot, baseRevision: ctx.baseRevision, candidateId: requestId });
+  const candidate = createCandidate({ repoRoot: ctx.repoRoot, baseRevision: ctx.baseRevision, candidateId: requestId, candidateRoot: ctx.candidateRoot });
   const result = await runTirionRepair({
     requestId,
     worktreePath: candidate.worktreePath,
@@ -384,7 +387,7 @@ export async function runVerify(ctx: CampaignContext, req: { caseId: string; att
   const experiment = readSavedJson(path.join(caseDir, 'experiment.json'));
   const repair = readSavedJson(path.join(caseDir, `repair-a${req.attempt}.json`));
   const proposed = repair.status === 'PROPOSED';
-  const original = createCandidate({ repoRoot: ctx.repoRoot, baseRevision: ctx.baseRevision, candidateId: `${ctx.runId}-original` }).worktreePath;
+  const original = createCandidate({ repoRoot: ctx.repoRoot, baseRevision: ctx.baseRevision, candidateId: `${ctx.runId}-original`, candidateRoot: ctx.candidateRoot }).worktreePath;
   const candidateChecks = () => candidateEvidenceProblems({
     repoRoot: ctx.repoRoot,
     baseRevision: ctx.baseRevision,
@@ -392,7 +395,8 @@ export async function runVerify(ctx: CampaignContext, req: { caseId: string; att
     candidateWorktree: repair.candidateWorktree,
     candidateRevision: repair.candidateRevision,
     diffSha256: repair.diffSha256,
-    diffPath: path.join(caseDir, `candidate-a${req.attempt}.diff`)
+    diffPath: path.join(caseDir, `candidate-a${req.attempt}.diff`),
+    candidateRoot: ctx.candidateRoot
   });
 
   const evidenceProblems = [
@@ -502,30 +506,112 @@ function escapeRegExp(text: string): string {
 
 // Every spelling a local folder can take inside a text or JSON file: native and forward slashes,
 // JSON-escaped backslashes and a percent-encoded file URL, matched in any letter case.
-function pathSpellings(folder: string): string[] {
-  const native = path.resolve(folder);
-  const forward = native.replace(/\\/g, '/');
-  const fileUrl = url.pathToFileURL(native).href;
-  return Array.from(new Set([native.replace(/\\/g, '\\\\'), native, forward, fileUrl, fileUrl.replace(/^file:\/\/\/?/, '')]))
-    .filter(s => s.length > 3)
+export function pathSpellings(folder: string): string[] {
+  const cleaned = folder.replace(/[\\\/]+$/, '');
+  const resolved = (/^[A-Za-z]:([\\\/]|$)/.test(cleaned) || cleaned.startsWith('/')) ? cleaned : path.resolve(cleaned);
+  const winResolved = /^[A-Za-z]:/.test(resolved) ? path.win32.resolve(cleaned) : resolved;
+  const spellings: string[] = [];
+
+  const isWin = /^[A-Za-z]:/.test(winResolved);
+  if (isWin) {
+    const winBack = winResolved;
+    const winDouble = winResolved.replace(/\\/g, '\\\\');
+    const forward = winResolved.replace(/\\/g, '/');
+    const drive = winResolved.slice(0, 2);
+    const rest = winResolved.slice(2).replace(/\\/g, '/');
+    const encodedRest = rest.split('/').map(seg => encodeURIComponent(seg)).join('/');
+    const fileUrl = `file:///${drive}${encodedRest}`;
+    const encodedNoScheme = `${drive}${encodedRest}`;
+    spellings.push(winBack, winDouble, forward, fileUrl, encodedNoScheme);
+  } else {
+    const posixResolved = path.posix.resolve(cleaned);
+    const posix = posixResolved.replace(/\\/g, '/');
+    const encoded = posix.split('/').map(seg => encodeURIComponent(seg)).join('/');
+    const fileUrl = `file://${encoded}`;
+    const encodedNoScheme = encoded;
+    spellings.push(posix, fileUrl, encodedNoScheme);
+  }
+
+  return Array.from(new Set(spellings.filter(s => s && s.length > 3)))
     .sort((a, b) => b.length - a.length);
 }
 
-export function publicSanitizer(repoRoot: string): (text: string) => string {
-  const candidatesRoot = process.env.DQ_CANDIDATE_ROOT || path.resolve(repoRoot, '.private', 'candidates');
-  // Observations store worker paths relative to the repository; a candidate root outside it shows
-  // up as ../../.. followed by the local folder layout.
-  const relative = path.relative(path.resolve(repoRoot), path.resolve(candidatesRoot));
-  const relativeSpellings = relative.startsWith('..') ? [relative, relative.replace(/\\/g, '/'), relative.replace(/\\/g, '\\\\')] : [];
-  const rules = [
-    ...relativeSpellings.map(spelling => ({ pattern: new RegExp(escapeRegExp(spelling), 'gi'), label: '<candidates>' })),
-    ...[
-      { folder: candidatesRoot, label: '<candidates>' },
-      { folder: repoRoot, label: '<repo>' },
-      { folder: os.homedir(), label: '<home>' }
-    ].flatMap(({ folder, label }) => pathSpellings(folder).map(spelling => ({ pattern: new RegExp(escapeRegExp(spelling), 'gi'), label })))
-  ];
-  return (text: string) => rules.reduce((out, rule) => out.replace(rule.pattern, rule.label), text);
+export function publicSanitizer(repoRoot: string, extraFolders: string[] = []): (text: string) => string {
+  const candidateFolders = [candidatesRoot(repoRoot), ...extraFolders];
+  const rules: Array<{ pattern: RegExp; label: string; spelling: string }> = [];
+
+  for (const folder of candidateFolders) {
+    if (!folder) continue;
+    const rel = path.relative(path.resolve(repoRoot), path.resolve(folder));
+    const relSpellings = rel.startsWith('..') ? [rel, rel.replace(/\\/g, '/'), rel.replace(/\\/g, '\\\\')] : [];
+    for (const spelling of relSpellings) {
+      if (spelling.length > 3) {
+        rules.push({ pattern: new RegExp(escapeRegExp(spelling), 'gi'), label: '<candidates>', spelling });
+      }
+    }
+    for (const spelling of pathSpellings(folder)) {
+      rules.push({ pattern: new RegExp(escapeRegExp(spelling), 'gi'), label: '<candidates>', spelling });
+    }
+  }
+
+  // Sort candidate rules longest spelling first
+  rules.sort((a, b) => b.spelling.length - a.spelling.length);
+
+  const repoSpellings = pathSpellings(repoRoot).sort((a, b) => b.length - a.length);
+  for (const spelling of repoSpellings) {
+    rules.push({ pattern: new RegExp(escapeRegExp(spelling), 'gi'), label: '<repo>', spelling });
+  }
+
+  const homeSpellings = pathSpellings(os.homedir()).sort((a, b) => b.length - a.length);
+  for (const spelling of homeSpellings) {
+    rules.push({ pattern: new RegExp(escapeRegExp(spelling), 'gi'), label: '<home>', spelling });
+  }
+
+  // Skip a rule whose spelling, in lower case, an earlier rule already has.
+  const seen = new Set<string>();
+  const finalRules: Array<{ pattern: RegExp; label: string }> = [];
+  for (const r of rules) {
+    const key = r.spelling.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    finalRules.push({ pattern: r.pattern, label: r.label });
+  }
+
+  return (text: string) => finalRules.reduce((out, rule) => out.replace(rule.pattern, rule.label), text);
+}
+
+function readRepairFolder(file: string): string | null {
+  try {
+    const data = readSavedJson(file);
+    if (typeof data.candidateWorktree === 'string' && data.candidateWorktree.trim()) {
+      const wt = data.candidateWorktree.trim();
+      const parent = wt.includes('\\') ? path.win32.dirname(wt) : path.posix.dirname(wt);
+      if (parent && parent !== '.' && parent !== '/') {
+        return parent;
+      }
+    }
+  } catch {
+    // An unreadable repair file names no folder.
+  }
+  return null;
+}
+
+export function runSanitizer(ctx: CampaignContext): (text: string) => string {
+  const folders: string[] = [];
+  if (ctx.candidateRoot) folders.push(ctx.candidateRoot);
+  const casesDir = path.join(ctx.runDir, 'cases');
+  if (fs.existsSync(casesDir)) {
+    for (const caseId of fs.readdirSync(casesDir)) {
+      const caseDir = path.join(casesDir, caseId);
+      if (!fs.existsSync(caseDir)) continue;
+      for (const name of fs.readdirSync(caseDir)) {
+        if (!/^repair-a[1-9][0-9]*\.json$/.test(name)) continue;
+        const parent = readRepairFolder(path.join(caseDir, name));
+        if (parent) folders.push(parent);
+      }
+    }
+  }
+  return publicSanitizer(ctx.repoRoot, folders);
 }
 
 function withoutPrivateKeys(value: unknown): unknown {
@@ -567,7 +653,7 @@ export function writeCaseReceipt(ctx: CampaignContext, caseId: string) {
   const outcome = decision ?? verification ?? verdictWithoutVerification(experiment, repair);
   const ran = verification?.regression?.original && verification?.regression?.candidate;
 
-  const sanitize = publicSanitizer(ctx.repoRoot);
+  const sanitize = runSanitizer(ctx);
   const pubCaseDir = path.join(ctx.publicDir, 'cases', caseId);
   const evidence = fs.readdirSync(caseDir).filter(name => PUBLIC_CASE_FILE.test(name) && name !== 'receipt.json').sort(byCodeUnit);
 

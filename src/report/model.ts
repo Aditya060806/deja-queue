@@ -1,8 +1,41 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { CampaignContext, publicSanitizer, writeCaseReceipt } from '../workflows/campaign-tools.js';
+import { CampaignContext, runSanitizer, writeCaseReceipt } from '../workflows/campaign-tools.js';
 import { byCodeUnit } from '../verify/manifest.js';
+
+const LOCAL_PATH_PATTERNS = [
+  /(?<![A-Za-z0-9])[A-Za-z]:(\\\\|\\|\/)[A-Za-z0-9._ -]/,
+  /\/home\/[^/\s"]+\//,
+  /\/Users\/[^/\s"]+\//,
+  /AppData/
+];
+
+export function localPathsIn(dir: string): Array<{ file: string; match: string }> {
+  const results: Array<{ file: string; match: string }> = [];
+  
+  function walk(current: string) {
+    if (!fs.existsSync(current)) return;
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile()) {
+        const content = fs.readFileSync(full, 'utf8');
+        for (const rx of LOCAL_PATH_PATTERNS) {
+          const m = content.match(rx);
+          if (m) {
+            const rel = path.relative(dir, full).replace(/\\/g, '/');
+            results.push({ file: rel, match: m[0] });
+            break;
+          }
+        }
+      }
+    }
+  }
+  walk(dir);
+  return results.sort((a, b) => byCodeUnit(a.file, b.file));
+}
 
 // The morning report's facts, built only from the exported public folder of one run. A fact that is
 // not in a file is null; nothing here is estimated or invented.
@@ -101,7 +134,7 @@ function writeTextAtomic(file: string, text: string): void {
 // Refreshes the public folder from the private run: one receipt per case, every recheck and the
 // shift plan, all through the same sanitizer as the receipts.
 export function exportRunEvidence(ctx: CampaignContext): void {
-  const sanitize = publicSanitizer(ctx.repoRoot);
+  const sanitize = runSanitizer(ctx);
   const exportJson = (from: string, to: string) => writeTextAtomic(to, sanitize(JSON.stringify(JSON.parse(fs.readFileSync(from, 'utf8')), null, 2)));
   const casesDir = path.join(ctx.runDir, 'cases');
   for (const caseId of fs.existsSync(casesDir) ? fs.readdirSync(casesDir).sort(byCodeUnit) : []) {

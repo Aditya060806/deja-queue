@@ -15,11 +15,11 @@ export function candidatesRoot(repoRoot: string): string {
   return path.resolve(process.env.DQ_CANDIDATE_ROOT || path.resolve(repoRoot, '.private', 'candidates'));
 }
 
-export function candidateWorktreePath(repoRoot: string, candidateId: string): string {
+export function candidateWorktreePath(repoRoot: string, candidateId: string, root = candidatesRoot(repoRoot)): string {
   if (!/^[A-Za-z0-9_-]+$/.test(candidateId)) {
     throw new Error(`Invalid candidateId: ${candidateId}`);
   }
-  return path.resolve(candidatesRoot(repoRoot), candidateId);
+  return path.resolve(root, candidateId);
 }
 
 // Tirion resolves a workspace whose path has non-ASCII characters to a different spelling and then
@@ -43,9 +43,9 @@ function ensureModuleLink(repoRoot: string, root: string): void {
   fs.symlinkSync(path.resolve(repoRoot, 'node_modules'), link, process.platform === 'win32' ? 'junction' : 'dir');
 }
 
-export function createCandidate(options: { repoRoot: string; baseRevision: string; candidateId: string }): { worktreePath: string; baseRevision: string; reused: boolean } {
-  const { repoRoot, baseRevision, candidateId } = options;
-  const worktreePath = candidateWorktreePath(repoRoot, candidateId);
+export function createCandidate(options: { repoRoot: string; baseRevision: string; candidateId: string; candidateRoot?: string }): { worktreePath: string; baseRevision: string; reused: boolean } {
+  const { repoRoot, baseRevision, candidateId, candidateRoot } = options;
+  const worktreePath = candidateWorktreePath(repoRoot, candidateId, candidateRoot);
   const gitDir = path.join(worktreePath, '.git');
   
   if (fs.existsSync(gitDir)) {

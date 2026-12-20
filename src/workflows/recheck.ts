@@ -33,7 +33,7 @@ export async function runRecheck(ctx: CampaignContext, req: { caseId: string; se
   const attempt = verifiedAttempt(caseDir);
   if (attempt === null) throw new Error(`Case ${req.caseId} has no verified candidate to recheck`);
   const repair = readSavedJson(path.join(caseDir, `repair-a${attempt}.json`));
-  const original = createCandidate({ repoRoot: ctx.repoRoot, baseRevision: ctx.baseRevision, candidateId: `${ctx.runId}-original` }).worktreePath;
+  const original = createCandidate({ repoRoot: ctx.repoRoot, baseRevision: ctx.baseRevision, candidateId: `${ctx.runId}-original`, candidateRoot: ctx.candidateRoot }).worktreePath;
   const startedAt = new Date().toISOString();
   const base = { runId: ctx.runId, caseId: req.caseId, attempt, seed: req.seed, candidateRevision: repair.candidateRevision };
 
@@ -45,7 +45,8 @@ export async function runRecheck(ctx: CampaignContext, req: { caseId: string; se
       candidateWorktree: repair.candidateWorktree,
       candidateRevision: repair.candidateRevision,
       diffSha256: repair.diffSha256,
-      diffPath: path.join(caseDir, `candidate-a${attempt}.diff`)
+      diffPath: path.join(caseDir, `candidate-a${attempt}.diff`),
+      candidateRoot: ctx.candidateRoot
     }),
     ...originalEvidenceProblems(original, ctx.baseRevision)
   ];

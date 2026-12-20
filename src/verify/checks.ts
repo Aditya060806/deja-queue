@@ -64,9 +64,10 @@ export function candidateEvidenceProblems(opts: {
   candidateRevision: string;
   diffSha256: string;
   diffPath: string;
+  candidateRoot?: string;
 }): string[] {
   const problems: string[] = [];
-  const expected = candidateWorktreePath(opts.repoRoot, opts.requestId);
+  const expected = candidateWorktreePath(opts.repoRoot, opts.requestId, opts.candidateRoot);
   if (!samePath(opts.candidateWorktree, expected)) problems.push('candidate checkout path differs');
   try {
     if (git(expected, ['rev-parse', 'HEAD']) !== opts.candidateRevision) problems.push('candidate revision differs');
