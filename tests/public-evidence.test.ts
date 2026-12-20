@@ -19,7 +19,7 @@ const rel = (file: string) => path.relative(ROOT, file).replace(/\\/g, '/');
 const sha256 = (file: string) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const evidence = filesUnder(RUNS);
 
-const CREDENTIAL = /AIza[0-9A-Za-z_-]{30,}|gh[pousr]_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}|sq[pua]_[0-9a-f]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer [A-Za-z0-9._-]{20,}|\bsk-[A-Za-z0-9_-]{20,}/;
+const CREDENTIAL = /AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_-]{40,}|gh[pousr]_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}|sq[pua]_[0-9a-f]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer [A-Za-z0-9._-]{20,}|\bsk-[A-Za-z0-9_-]{20,}/;
 const LOCAL_PATH = /(?<![A-Za-z0-9])[A-Za-z]:(\\\\|\\|\/)[A-Za-z0-9._ -]|\/home\/[^/\s"]+\/|\/Users\/[^/\s"]+\/|AppData/;
 
 test('public evidence holds no credentials and no local paths', () => {

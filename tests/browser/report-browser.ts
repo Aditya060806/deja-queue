@@ -195,11 +195,19 @@ async function checkWidth(cdp: Cdp, url: string, view: (typeof WIDTHS)[number], 
     await evaluate(cdp, "document.getElementById('verdict-filter').focus()");
     const before = await evaluate<string>(cdp, "document.getElementById('showing').textContent");
     await key(cdp, 'ArrowDown');
-    const after = await evaluate<string>(cdp, "document.getElementById('showing').textContent + ' | ' + document.getElementById('verdict-filter').value");
+    // The arrow must change the filter, and the page must show exactly the rows with that status.
+    // When every case has one status, filtering by it rightly shows them all.
+    const after = await evaluate<{ value: string; showing: string; expected: string }>(cdp, `(() => {
+      const s = document.getElementById('verdict-filter');
+      const rows = [...document.querySelectorAll('#experiments tbody tr[data-verdict]')];
+      const shown = rows.filter(r => !r.hidden);
+      const right = shown.every(r => r.getAttribute('data-verdict') === s.value) && shown.length === rows.filter(r => r.getAttribute('data-verdict') === s.value).length;
+      return { value: s.value, showing: document.getElementById('showing').textContent, expected: right ? 'Showing ' + shown.length + ' of ' + rows.length : 'rows do not match the filter' };
+    })()`);
     await key(cdp, 'ArrowUp');
     const restored = await evaluate<string>(cdp, "document.getElementById('showing').textContent");
-    actions.filter = `${before} -> ${after} -> ${restored}`;
-    if (!after.includes('|') || after.startsWith(before + ' |') || restored !== before) problems.push(`the status filter did not respond to the arrow keys: ${actions.filter}`);
+    actions.filter = `${before} -> ${after.showing} | ${after.value} -> ${restored}`;
+    if (after.value === 'ALL' || after.showing !== after.expected || restored !== before) problems.push(`the status filter did not respond to the arrow keys: ${actions.filter}`);
   }
   const summaryToggled = await evaluate<boolean | null>(cdp, `(() => { const s = document.querySelector('details > summary'); if (!s) return null; s.focus(); return s.parentElement.open; })()`);
   if (summaryToggled !== null) {

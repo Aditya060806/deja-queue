@@ -22,6 +22,7 @@ export const defaultRunner: CommandRunner = (command, args, cwd) => {
 
 export const SECRET_PATTERNS = [
   /AIza[0-9A-Za-z_-]{35}/,
+  /AQ\.[0-9A-Za-z_-]{40,}/,
   /gh[pousr]_[A-Za-z0-9]{36,}/,
   /sq[pua]_[0-9a-f]{40}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,

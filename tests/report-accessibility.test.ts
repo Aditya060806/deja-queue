@@ -116,7 +116,7 @@ function accessibilityProblems(html: string): string[] {
   }
 
   // No credentials or local paths.
-  if (/AIza[0-9A-Za-z_-]{30,}|gh[pousr]_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}|sq[pua]_[0-9a-f]{30,}|PRIVATE KEY-----|Bearer [A-Za-z0-9._-]{20,}/.test(html)) problems.push('a credential-shaped string');
+  if (/AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_-]{40,}|gh[pousr]_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}|sq[pua]_[0-9a-f]{30,}|PRIVATE KEY-----|Bearer [A-Za-z0-9._-]{20,}/.test(html)) problems.push('a credential-shaped string');
   if (/(?<![A-Za-z0-9])[A-Za-z]:(\\\\|\\|\/)[A-Za-z0-9._ -]|\/home\/[^/\s]+\/|\/Users\/[^/\s]+\/|AppData/.test(html)) problems.push('a local path');
   return problems;
 }
@@ -180,6 +180,7 @@ test('T15: the checks notice what they are meant to notice', () => {
     [page.replace('--wait:#40526A', '--wait:#9AA4B0'), '--wait on --paper has contrast 2.'],
     [page.replace('<main>', '<main><button type="button" onclick="go()">Go</button>'), 'an inline event handler'],
     [page.replace('<main>', `<main><p>key AIza${'x'.repeat(35)}</p>`), 'a credential-shaped string'],
+    [page.replace('<main>', `<main><p>key AQ.${'x'.repeat(50)}</p>`), 'a credential-shaped string'],
     [page.replace('<main>', '<main><p>D:\\work\\someone\\project</p>'), 'a local path']
   ];
   for (const [html, expected] of broken) {

@@ -222,6 +222,18 @@ test('analysis stage publishes a verified candidate and decides on its exact Son
       assert.strictEqual(runner.calls.length, 0);
     });
 
+    // Supervisor-written: Google also issues keys that start with "AQ.", and this project's own
+    // Gemini key has that form.
+    await t.test('a diff with a key in Google\'s newer format is never published', async () => {
+      setEnv({ DQ_SONAR_PROJECT_KEY: 'proj', DQ_PUBLISH_CANDIDATES: '1' });
+      makeCase(ctx, 'T02-s9', { diff: `+const key = "AQ.${'Ab3_-'.repeat(10)}";\n` });
+      const runner = fakeRunner();
+      const d: any = await runAnalysis(ctx, { caseId: 'T02-s9', attempt: 1 }, { run: runner.run, fetchImpl: fakeSonar({}).fetchImpl, ...fast });
+      assert.strictEqual(d.analysis.status, 'missing');
+      assert.match(d.analysis.note, /secret pattern/);
+      assert.strictEqual(runner.calls.length, 0);
+    });
+
     await t.test('a pull request that is not analysed before the deadline stays pending', async () => {
       setEnv({ DQ_SONAR_PROJECT_KEY: 'proj', DQ_PUBLISH_CANDIDATES: '1' });
       makeCase(ctx, 'T07-s2');
