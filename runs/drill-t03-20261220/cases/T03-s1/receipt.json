@@ -1,0 +1,106 @@
+{
+  "runId": "drill-t03-20261220",
+  "caseId": "T03-s1",
+  "scenario": "T03",
+  "title": "T03 crash after commit",
+  "seed": 1,
+  "generatedAt": "2026-12-20T09:19:50.847Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "54decafed6768c13c09147495fa68a1c3f796091",
+  "attempts": 1,
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 1,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_76b51df7106bacda",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+    "candidateRevision": "996bb198f50f0851c9d9ab3789b8f840d6eec240"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 1
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "PASS"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=9",
+    "analyzedRevision": "996bb198f50f0851c9d9ab3789b8f840d6eec240",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-20T09:19:14.685Z",
+    "note": ""
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T03",
+      "accepted": true,
+      "rationale": "This scenario tests the exact idempotency condition where the receiver commits the invoice before a crash, and a retry delivers the job again to see how the worker handles the duplicate effect."
+    },
+    "repairer": {
+      "notes": "A crash occurred after commit during delivery dlv-T03-1-1, causing a retry via delivery dlv-T03-2-1 for operation op-A-1 which resulted in 2 invoices instead of the expected 1. The child worker script causes this failure because it fails to include an `idempotencyKey` in the `COMMIT_REQUEST` IPC message. To fix this, the worker must include the `idempotencyKey` property set to `job.operationId` in the `COMMIT_REQUEST` message payload."
+    },
+    "verifier": {
+      "summary": "The verification system checked invoice parity and validation controls (T01 through T07) between the original and candidate datasets. The candidate successfully resolved the failures present in the original invoices across the evaluated control checks. All checks have passed and the verification result is ready for review. The maintainer should review the patch before merging, as human approval is required."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "candidate-a1.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "experiment.json",
+    "publish-a1.json",
+    "repair-a1.json",
+    "repair-task-a1.md",
+    "verification-a1.json",
+    "receipt.json"
+  ]
+}

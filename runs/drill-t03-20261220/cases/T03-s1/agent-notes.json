@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T03",
+    "accepted": true,
+    "rationale": "This scenario tests the exact idempotency condition where the receiver commits the invoice before a crash, and a retry delivers the job again to see how the worker handles the duplicate effect."
+  },
+  "repairer": {
+    "notes": "A crash occurred after commit during delivery dlv-T03-1-1, causing a retry via delivery dlv-T03-2-1 for operation op-A-1 which resulted in 2 invoices instead of the expected 1. The child worker script causes this failure because it fails to include an `idempotencyKey` in the `COMMIT_REQUEST` IPC message. To fix this, the worker must include the `idempotencyKey` property set to `job.operationId` in the `COMMIT_REQUEST` message payload."
+  },
+  "verifier": {
+    "summary": "The verification system checked invoice parity and validation controls (T01 through T07) between the original and candidate datasets. The candidate successfully resolved the failures present in the original invoices across the evaluated control checks. All checks have passed and the verification result is ready for review. The maintainer should review the patch before merging, as human approval is required."
+  }
+}

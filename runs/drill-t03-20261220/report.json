@@ -1,0 +1,196 @@
+{
+  "runId": "drill-t03-20261220",
+  "generatedAt": "2026-12-20T09:19:50.887Z",
+  "shift": null,
+  "timeline": {
+    "firstEventAt": "2026-12-20T09:15:18.427Z",
+    "lastEventAt": "2026-12-20T09:19:16.044Z",
+    "elapsedMinutes": 3,
+    "events": 45,
+    "workflowSteps": 12,
+    "waits": 0,
+    "waitMinutes": 0,
+    "resumes": 2,
+    "ownerReclaims": 1,
+    "failures": 0
+  },
+  "repeatedAfterRestart": [],
+  "repeatedCount": 0,
+  "trace": [
+    {
+      "ts": "2026-12-20T09:15:18.427Z",
+      "seq": 1,
+      "pid": 17044,
+      "kind": "campaign.started",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "base 54decafed6768c13c09147495fa68a1c3f796091"
+    },
+    {
+      "ts": "2026-12-20T09:15:18.564Z",
+      "seq": 2,
+      "pid": 17044,
+      "kind": "batch.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T09:16:10.745Z",
+      "seq": 19,
+      "pid": 29772,
+      "kind": "owner.reclaimed",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "previous controller pid 17044 had stopped"
+    },
+    {
+      "ts": "2026-12-20T09:16:10.749Z",
+      "seq": 20,
+      "pid": 29772,
+      "kind": "campaign.resumed",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T09:16:10.811Z",
+      "seq": 21,
+      "pid": 29772,
+      "kind": "batch.resumed",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "next verify"
+    },
+    {
+      "ts": "2026-12-20T09:19:16.044Z",
+      "seq": 45,
+      "pid": 29772,
+      "kind": "batch.finished",
+      "batchId": "b01",
+      "caseId": "T03-s1",
+      "status": "READY_FOR_REVIEW",
+      "note": null
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "T03-s1",
+      "scenario": "T03",
+      "title": "T03 crash after commit",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "READY_FOR_REVIEW",
+      "reasons": [],
+      "nextAction": "Review the patch before merging. Human approval is required.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_76b51df7106bacda",
+      "candidateRevision": "996bb198f50f0851c9d9ab3789b8f840d6eec240",
+      "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+      "originalRevision": "54decafed6768c13c09147495fa68a1c3f796091",
+      "invoices": {
+        "original": 2,
+        "candidate": 1
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "passed",
+        "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=9",
+        "analyzedRevision": "996bb198f50f0851c9d9ab3789b8f840d6eec240",
+        "gate": "OK",
+        "failedConditions": [],
+        "issues": [],
+        "checkedAt": "2026-12-20T09:19:14.685Z",
+        "note": ""
+      },
+      "notes": {
+        "investigator": "This scenario tests the exact idempotency condition where the receiver commits the invoice before a crash, and a retry delivers the job again to see how the worker handles the duplicate effect.",
+        "repairer": "A crash occurred after commit during delivery dlv-T03-1-1, causing a retry via delivery dlv-T03-2-1 for operation op-A-1 which resulted in 2 invoices instead of the expected 1. The child worker script causes this failure because it fails to include an `idempotencyKey` in the `COMMIT_REQUEST` IPC message. To fix this, the worker must include the `idempotencyKey` property set to `job.operationId` in the `COMMIT_REQUEST` message payload.",
+        "verifier": "The verification system checked invoice parity and validation controls (T01 through T07) between the original and candidate datasets. The candidate successfully resolved the failures present in the original invoices across the evaluated control checks. All checks have passed and the verification result is ready for review. The maintainer should review the patch before merging, as human approval is required."
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "publish-a1.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ]
+    }
+  ],
+  "measures": {
+    "scenariosPlanned": 6,
+    "scenariosRun": 1,
+    "confirmedFailures": 1,
+    "repairsAttempted": 1,
+    "repairsVerified": 1,
+    "readyForReview": 1,
+    "awaitingAnalysis": 0,
+    "blocked": 0,
+    "inconclusive": 0,
+    "noFailureObserved": 0,
+    "rechecks": 0,
+    "rechecksHeld": 0,
+    "rechecksRegressed": 0
+  },
+  "headline": "Good morning. One order had a twin. 1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification.",
+  "needsYou": [
+    {
+      "caseId": "T03-s1",
+      "title": "T03 crash after commit",
+      "verdict": "READY_FOR_REVIEW",
+      "nextAction": "Review the patch before merging. Human approval is required."
+    }
+  ],
+  "problems": []
+}

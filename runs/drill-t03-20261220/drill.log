@@ -1,0 +1,12 @@
+2026-12-20T14:45:02.4124105+05:30 drill start: run drill-t03-20261220 scenario T03, kill when step 'verify' starts; head 54decaf
+2026-12-20T14:45:02.4740425+05:30 controller started: pid 31176
+2026-12-20T14:45:58.1666068+05:30 step 'verify' started; finished steps so far: input, investigate, experiment, plan_repair, repair
+2026-12-20T14:45:58.5976568+05:30 controller killed: process tree of pid 31176 stopped (exited: True)
+2026-12-20T14:45:58.6350931+05:30 saved before resume: repair PROPOSED, candidate 996bb198f50f0851c9d9ab3789b8f840d6eec240, diff sha256 a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522, Tirion session sess_76b51df7106bacda; checkpoint after_superstep at superstep 4, next verify
+2026-12-20T14:45:58.6360922+05:30 verification file present before resume: False
+2026-12-20T14:45:58.6411023+05:30 resuming: npm run resume -- --run 
+2026-12-20T14:49:16.0653101+05:30 resume output: run drill-t03-20261220 batch b01 succeeded case T03-s1 verdict READY_FOR_REVIEW
+2026-12-20T14:49:16.1218836+05:30 resume exit: 0
+2026-12-20T14:49:16.2266900+05:30 after resume: steps run verify, analyze, latest, explain, record_explanation, report, final; completed steps repeated: 0
+2026-12-20T14:49:16.2286896+05:30 after resume: candidate 996bb198f50f0851c9d9ab3789b8f840d6eec240, diff sha256 a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522, Tirion session sess_76b51df7106bacda; same patch: True
+2026-12-20T14:49:16.2306935+05:30 after resume: verdict READY_FOR_REVIEW; invoices original 2 candidate 1; receipts in case folder: 1

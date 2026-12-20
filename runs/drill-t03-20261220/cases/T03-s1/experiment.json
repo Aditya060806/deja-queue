@@ -1,0 +1,189 @@
+{
+  "caseId": "T03-s1",
+  "scenario": "T03",
+  "title": "T03 crash after commit",
+  "seed": 1,
+  "status": "BUG_CONFIRMED",
+  "caseSha256": "50352b9210915b7f58f17ba0cca8866ca88785d4cccb23c5bfe006b42db59276",
+  "originalRevision": "54decafed6768c13c09147495fa68a1c3f796091",
+  "baseline": {
+    "id": "T01",
+    "seed": 1,
+    "workerPath": "<candidates>/drill-t03-20261220-original/src/worker/child-worker.ts",
+    "deliveries": [
+      {
+        "deliveryId": "dlv-T01-1-1",
+        "operationId": "op-A-1",
+        "attempt": 1,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 1,
+        "triggerConfirmed": true
+      }
+    ],
+    "triggerEvents": [],
+    "invoices": [
+      {
+        "id": "inv_dlv-T01-1-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-20T09:15:21.267Z"
+      }
+    ],
+    "requests": [
+      {
+        "seq": 1,
+        "receivedAt": "2026-12-20T09:15:21.267Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      }
+    ],
+    "verdict": "PASS",
+    "reasons": []
+  },
+  "observations": [
+    {
+      "id": "T03",
+      "seed": 1,
+      "workerPath": "<candidates>/drill-t03-20261220-original/src/worker/child-worker.ts",
+      "deliveries": [
+        {
+          "deliveryId": "dlv-T03-1-1",
+          "operationId": "op-A-1",
+          "attempt": 1,
+          "fault": "post_commit",
+          "outcome": "crashed_post_commit",
+          "errorMessage": "WORKER_CRASH_POST_COMMIT",
+          "invoiceCountAfter": 1,
+          "triggerConfirmed": true
+        },
+        {
+          "deliveryId": "dlv-T03-2-1",
+          "operationId": "op-A-1",
+          "attempt": 2,
+          "fault": "none",
+          "outcome": "completed",
+          "invoiceCountAfter": 2,
+          "triggerConfirmed": true
+        }
+      ],
+      "triggerEvents": [
+        "trigger_post_commit"
+      ],
+      "invoices": [
+        {
+          "id": "inv_dlv-T03-1-1",
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "createdAt": "2026-12-20T09:15:21.641Z"
+        },
+        {
+          "id": "inv_dlv-T03-2-1",
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "createdAt": "2026-12-20T09:15:21.908Z"
+        }
+      ],
+      "requests": [
+        {
+          "seq": 1,
+          "receivedAt": "2026-12-20T09:15:21.641Z",
+          "idempotencyKey": null,
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "status": "created"
+        },
+        {
+          "seq": 2,
+          "receivedAt": "2026-12-20T09:15:21.908Z",
+          "idempotencyKey": null,
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "status": "created"
+        }
+      ],
+      "verdict": "FAIL",
+      "reasons": [
+        "op-A-1: expected 1 invoice(s) at amount 12500, observed 2"
+      ]
+    },
+    {
+      "id": "T03",
+      "seed": 1,
+      "workerPath": "<candidates>/drill-t03-20261220-original/src/worker/child-worker.ts",
+      "deliveries": [
+        {
+          "deliveryId": "dlv-T03-1-1",
+          "operationId": "op-A-1",
+          "attempt": 1,
+          "fault": "post_commit",
+          "outcome": "crashed_post_commit",
+          "errorMessage": "WORKER_CRASH_POST_COMMIT",
+          "invoiceCountAfter": 1,
+          "triggerConfirmed": true
+        },
+        {
+          "deliveryId": "dlv-T03-2-1",
+          "operationId": "op-A-1",
+          "attempt": 2,
+          "fault": "none",
+          "outcome": "completed",
+          "invoiceCountAfter": 2,
+          "triggerConfirmed": true
+        }
+      ],
+      "triggerEvents": [
+        "trigger_post_commit"
+      ],
+      "invoices": [
+        {
+          "id": "inv_dlv-T03-1-1",
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "createdAt": "2026-12-20T09:15:22.234Z"
+        },
+        {
+          "id": "inv_dlv-T03-2-1",
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "createdAt": "2026-12-20T09:15:22.467Z"
+        }
+      ],
+      "requests": [
+        {
+          "seq": 1,
+          "receivedAt": "2026-12-20T09:15:22.234Z",
+          "idempotencyKey": null,
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "status": "created"
+        },
+        {
+          "seq": 2,
+          "receivedAt": "2026-12-20T09:15:22.467Z",
+          "idempotencyKey": null,
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "status": "created"
+        }
+      ],
+      "verdict": "FAIL",
+      "reasons": [
+        "op-A-1: expected 1 invoice(s) at amount 12500, observed 2"
+      ]
+    }
+  ],
+  "facts": [
+    "Operation op-A-1 had 2 delivery(ies) with amounts 12500, 12500.",
+    "Delivery dlv-T03-1-1 (operation op-A-1, attempt 1, fault post_commit) ended with outcome crashed_post_commit and invoiceCountAfter 1 in both runs.",
+    "Delivery dlv-T03-2-1 (operation op-A-1, attempt 2, fault none) ended with outcome completed and invoiceCountAfter 2 in both runs.",
+    "For operation op-A-1, the ledger ended with 2 invoice(s).",
+    "The receiver got 2 requests for operation op-A-1 (amounts 12500, 12500), and none carried an idempotency key, so it could not recognise the repeat.",
+    "Trigger post_commit for delivery dlv-T03-1-1 was confirmed in 2 of 2 runs."
+  ],
+  "failingChecks": [
+    "op-A-1: expected 1 invoice(s) at amount 12500, observed 2"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "runId": "drill-t03-20261220",
+  "caseId": "T03-s1",
+  "attempt": 1,
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
+  "retry": false,
+  "feedback": [],
+  "analysis": {
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=9",
+    "analyzedRevision": "996bb198f50f0851c9d9ab3789b8f840d6eec240",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-20T09:19:14.685Z",
+    "note": ""
+  },
+  "publish": {
+    "branch": "candidate/drill-t03-20261220-T03-s1-a1",
+    "revision": "996bb198f50f0851c9d9ab3789b8f840d6eec240",
+    "prNumber": 9,
+    "prUrl": "https://github.com/Aditya060806/deja-queue/pull/9",
+    "publishedAt": "2026-12-20T09:18:42.780Z"
+  },
+  "decidedAt": "2026-12-20T09:19:14.686Z"
+}
