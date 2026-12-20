@@ -14,30 +14,30 @@ A worker creates an invoice through a payment service, then crashes before it ac
 
 A retry is safe only when the receiver can recognise a repeat of the same logical operation. The sample worker in this repository (`src/worker/child-worker.ts`, deliberately faulty and labelled as such) sends no idempotency key, so every redelivery creates a new invoice.
 
+## Start here
+
+- **The morning reports, online:** [aditya060806.github.io/deja-queue](https://aditya060806.github.io/deja-queue/). Every report is generated from a real run's saved files.
+- **The seven-hour unattended run:** [its log](runs/night-20261219/events.jsonl), with 596 events from one controller and no restart, and [what happened](runs/night-20261219/NOTE.md).
+- **Repairs waiting for a person:** draft pull requests [#1](https://github.com/Aditya060806/deja-queue/pull/1) to [#9](https://github.com/Aditya060806/deja-queue/pull/9). SonarQube Cloud passed each one at its exact revision; none is merged.
+- **SonarQube Cloud:** [the project](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue). Tirion fixed the 39 findings of the first analysis of main, and SonarQube Cloud shows each one closed ([record](runs/sonarqube-main-20261220/NOTE.md)).
+- **Pull the plug yourself, with no key:** run `npm ci`, then `npm run investigate -- --run plug --scenarios T06 --rehearsal`. Kill it while it verifies, then run `npm run resume -- --run plug` ([details](#the-pull-the-plug-test)).
+
 ## What the crew found and fixed (real runs)
 
 | Run | What happened | Evidence |
 |---|---|---|
-| First live attempt, 19 Dec | The investigator chose T03 and reproduced 2 invoices for one order. Tirion could not read the candidate checkout because the project path contains non-ASCII characters, so the repair failed. The verifier blocked the case and ran nothing. | [runs/t03-live-20261219](runs/t03-live-20261219/NOTE.md) |
-| First verified repair, 19 Dec | Tirion changed only the worker to send the logical operation id as the receiver's idempotency key. Frozen case: 2 invoices on the original worker, 1 on the candidate. All seven controls pass on the candidate; the original fails five. The candidate's own typecheck, tests and reproduction exit 0. | [runs/t03-live-20261219b](runs/t03-live-20261219b/NOTE.md) |
-| Pull-the-plug drill, 19 Dec | The controller's process tree was killed as verification started. `npm run resume` took over the dead controller's lock and finished the batch. No completed step ran again and Tirion was not asked twice. | [runs/drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
-| Rehearsal shift, 19 Dec | A 30-minute shift: T02 reproduced and repaired, T05 showed no failure, three rechecks of the T02 repair with new seeds held. 5 of 5 slots succeeded. | [runs/preflight-shift-20261219](runs/preflight-shift-20261219/NOTE.md) |
-| Pull-the-plug drill on the release code, 20 Dec | Killed as verification started, then resumed by a new process. No finished step ran again and Tirion was not asked twice. The resumed workflow opened draft PR #9, and SonarQube Cloud passed it before the verdict became ready for review. | [runs/drill-t03-20261220](runs/drill-t03-20261220/NOTE.md) |
-| T07 again, 20 Dec | With the clearer brief, the repairer named the missing key but suggested the delivery id. Tirion used it twice, and the verifier blocked both candidates. | [runs/t07-live-20261220](runs/t07-live-20261220/NOTE.md) |
-| T07 repaired, 20 Dec | The brief now states the receiver's request log, and the repairer reads the rules. Tirion keyed by the operation id, and the receiver refused the changed amount as a conflict: 1 invoice, all seven controls passed. The workflow itself opened draft PR #8 and waited for SonarQube Cloud's gate before calling it ready for review. | [runs/t07-live-20261220b](runs/t07-live-20261220b/NOTE.md) |
-| Seven-hour unattended shift, 19 Dec | 21 of 21 slots over 7.000 hours, one controller, no restart. Five of six scenarios reproduced a duplicate. Tirion's repairs of T02, T03, T04 and T06 passed verification; for T02 and T04 that was the one revision, after the verifier blocked a first attempt. T07 stayed blocked: the repairer misread it and both of Tirion's attempts failed five controls. All 15 rechecks with new seeds held. | [runs/night-20261219](runs/night-20261219/NOTE.md), [log](runs/night-20261219/events.jsonl) |
+| First live attempt, 19 Dec | The investigator chose T03 and reproduced 2 invoices for one order. Tirion could not read the candidate checkout, because the project path contains non-ASCII characters, so the repair failed. The verifier blocked the case and ran nothing. | [t03-live-20261219](runs/t03-live-20261219/NOTE.md) |
+| First verified repair, 19 Dec | Tirion changed only the worker, to send the logical operation id as the receiver's idempotency key. On the frozen case the original worker makes 2 invoices and the candidate 1. The candidate passes all seven controls; the original fails five. The candidate's own typecheck, tests and reproduction exit 0. | [t03-live-20261219b](runs/t03-live-20261219b/NOTE.md) |
+| Pull-the-plug drill, 19 Dec | The controller's process tree was killed as verification started. `npm run resume` took over the dead controller's lock and finished the batch. No completed step ran again, and Tirion was not asked twice. | [drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
+| Rehearsal shift, 19 Dec | A 30-minute shift. T02 was reproduced and repaired, T05 showed no failure, and three rechecks of the T02 repair with new seeds held. 5 of 5 slots succeeded. | [preflight-shift-20261219](runs/preflight-shift-20261219/NOTE.md) |
+| **Seven-hour unattended shift, 19 Dec** | 21 of 21 slots over 7.000 hours, with one controller and no restart. Five of six scenarios reproduced a duplicate. Tirion's repairs of T02, T03, T04 and T06 passed verification; for T02 and T04 that came on the one revision, after the verifier blocked a first attempt. T07 stayed blocked: the repairer misread it, and both of Tirion's attempts failed five controls. All 15 rechecks with new seeds held. | [night-20261219](runs/night-20261219/NOTE.md), [log](runs/night-20261219/events.jsonl) |
+| T07 again, 20 Dec | With the clearer brief, the repairer named the missing key but suggested the delivery id. Tirion used it twice, and the verifier blocked both candidates. | [t07-live-20261220](runs/t07-live-20261220/NOTE.md) |
+| T07 repaired, 20 Dec | The brief now states the receiver's request log, and the repairer reads the rules. Tirion keyed by the operation id, and the receiver refused the changed amount as a conflict: 1 invoice, and all seven controls passed. The workflow itself opened draft PR #8 and waited for SonarQube Cloud's gate before calling it ready for review. | [t07-live-20261220b](runs/t07-live-20261220b/NOTE.md) |
+| Pull-the-plug drill on the release code, 20 Dec | Killed as verification started, then resumed by a new process. No finished step ran again, and Tirion was not asked twice. The resumed workflow opened draft PR #9, and SonarQube Cloud passed it before the verdict became ready for review. | [drill-t03-20261220](runs/drill-t03-20261220/NOTE.md) |
 
-A candidate is never called ready for review without a passing SonarQube Cloud analysis of its exact revision. The [SonarQube Cloud project](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue) was connected on 19 December. After that, `npm run analyze` published seven verified candidates as draft pull requests:
+A candidate is never called ready for review without a passing SonarQube Cloud analysis of its exact revision. SonarQube Cloud was connected on 19 December, after the first runs and the first night shift. `npm run analyze` then published their seven verified candidates as draft pull requests #1 to #7. From 20 December the workflow publishes each verified candidate itself and waits for the gate before it decides, as it did for #8 and #9. None is merged.
 
-- [#1](https://github.com/Aditya060806/deja-queue/pull/1) to [#3](https://github.com/Aditya060806/deja-queue/pull/3), from the first three runs above;
-- [#4](https://github.com/Aditya060806/deja-queue/pull/4) to [#7](https://github.com/Aditya060806/deja-queue/pull/7), from the night shift, after it ended.
-
-For the T07 repair and the second drill, the workflow published [#8](https://github.com/Aditya060806/deja-queue/pull/8) and [#9](https://github.com/Aditya060806/deja-queue/pull/9) itself and waited for the results. SonarQube Cloud analysed each pull request at the candidate's own commit and every gate passed, so each case moved from `AWAITING_ANALYSIS` to `READY_FOR_REVIEW`. None is merged.
-
-The night shift's [morning report](runs/night-20261219/report.html) and its [seven-hour log](runs/night-20261219/events.jsonl) are in `runs/night-20261219`.
-
-SonarQube Cloud's first analysis of main found 39 issues: 5 bugs, 27 vulnerabilities and 7 code smells. Tirion fixed all of them, and one more that a later analysis reported. Main had 0 open issues from fb274a1 on, with the gate passing; [the before-and-after record](runs/sonarqube-main-20261220/NOTE.md) is read from SonarQube Cloud's API. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
-
+SonarQube Cloud's first analysis of main found 39 issues: 5 bugs, 27 vulnerabilities and 7 code smells. Tirion fixed all of them, and one more that a later analysis reported. Since fb274a1, main has had 0 open issues and the gate passes. [The before-and-after record](runs/sonarqube-main-20261220/NOTE.md) is read from SonarQube Cloud's API. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
 ## How it works
 
 ```mermaid

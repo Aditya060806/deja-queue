@@ -45,15 +45,17 @@ Choose a fresh short run. Record the campaign ID, completed stages and candidate
 4. After completion, verify event ordering, start/end span, agent handoffs, case IDs, errors, waits, actual activity and absence of manual responses. An idle timer or a blocked prompt is poor evidence. If the campaign ended early, rerun with meaningful coverage.
 5. Publish the sanitized run log and report under runs/. Confirm the public files open and the original evidence stays available locally. Never fabricate or backdate events.
 
-## Run record to complete
+## Run record
+
+Filled in from the files of the qualifying run, [runs/night-20261219](runs/night-20261219/NOTE.md), on 20 December 2026.
 
 | Field | Actual value |
 |---|---|
-| Run ID, revision, environment | Pending |
-| UTC start, end and elapsed duration | Pending |
-| Inputs, cases attempted, passed, failed and inconclusive | Pending |
-| Human interventions and errors | Pending |
-| Repair and independent verification links | Pending |
-| Main gate and candidate analysis links | Pending |
-| Recovery drill run ID, saved hash and repeated steps | Pending |
-| Limitations and next human action | Pending |
+| Run ID, revision, environment | `night-20261219`, bc9dd2f. A dedicated checkout on a Windows laptop with a keep-awake helper, Node 24.16, Tirion 0.5.0, and Omega agents and Tirion both on Gemini 3.5 Flash Lite (free tier) |
+| UTC start, end and elapsed duration | 2026-12-19 11:46:18.990 to 18:46:19.006: 7.000 hours, 596 events from one controller process, no sequence gap |
+| Inputs, cases attempted, passed, failed and inconclusive | Six scenarios with seed 1, then rechecks with seeds 2 to 5. Five reproduced a duplicate, and T05 showed no failure. Four repairs verified (T02, T03, T04, T06), one blocked (T07), none inconclusive. All 15 rechecks held |
+| Human interventions and errors | None. The log has no resume, takeover, stop request or failure; 21 of 21 slots succeeded, each on its 20-minute boundary |
+| Repair and independent verification links | The receipts under `runs/night-20261219/cases/`. The verified candidates are draft PRs #4 to #7 |
+| Main gate and candidate analysis links | [SonarQube Cloud project](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue). The four candidates were analysed after the shift; each gate passed at its exact revision |
+| Recovery drill run ID, saved hash and repeated steps | `drill-t04-20261219` (diff and revision unchanged, 0 repeated steps), and `drill-t03-20261220` on the release code (diff sha256 `a03b9ae0…8522` unchanged, 0 repeated steps, PR #9 passed) |
+| Limitations and next human action | One local sample target; concurrent deliveries untested. The T07 repair came from a later run ([t07-live-20261220b](runs/t07-live-20261220b/NOTE.md)). A person reviews the draft PRs; none is merged |

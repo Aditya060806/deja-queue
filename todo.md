@@ -9,8 +9,10 @@
 - [x] Select an open-source license, add LICENSE and review .gitignore. Check staged files for secrets. Commit the plan. Create a new empty public GitHub repo, connect its remote and push main. Check the actual public URL.
 - [x] Import the GitHub project into [SonarQube Cloud](https://www.sonarsource.com/products/sonarqube/cloud/signup-free/). Check which event gate applies. Keep it unchanged. Confirm how to obtain analysis for a specific candidate revision.
   - 19 Dec, 21:20 IST: imported as `Aditya060806_deja-queue` with automatic analysis and the default Sonar way gate (new-code conditions only), unchanged. The first analysis (86c389b) found 39 issues: 5 bugs (S2871), 27 vulnerabilities (23 S4036, 4 S2245) and 7 code smells (4 S8786, 3 S7773). The second analysis (6c31c18) computed the gate: passed. A candidate is analysed as a draft pull request, and SonarQube Cloud reports the pull request's own head commit, so the exact-revision match works.
-- [ ] Install [Tirion](https://tirioncode.com/docs/) using its Windows instructions and choose a model. Record real development sessions from the first change. Capture only non-secret parts of the screen.
-- [ ] Confirm Node 22.18+ and npm. Follow the [event setup](https://www.wemakedevs.org/hackathons/nightshift#get-started). Use the global CLI for setup. Let Tirion initialize the local package in this existing folder and install the three libraries once.
+- [x] Install [Tirion](https://tirioncode.com/docs/) using its Windows instructions and choose a model. Record real development sessions from the first change. Capture only non-secret parts of the screen.
+  - Tirion 0.5.0 with the google-2 provider profile on free Gemini models. Every headless session is recorded as a stream, a result file and a final summary under `.private/tirion-build/`. These are not published, because the streams hold full prompts. Commit messages name each session and what the supervisor changed.
+- [x] Confirm Node 22.18+ and npm. Follow the [event setup](https://www.wemakedevs.org/hackathons/nightshift#get-started). Use the global CLI for setup. Let Tirion initialize the local package in this existing folder and install the three libraries once.
+  - Node 24.16 and npm 11.13. `@future-agi/omega-core`, `omega-sdk` and `omega-memory` 1.5.0 are pinned in package-lock.json, and `npm run preflight` checks the Node version.
 
 ```powershell
 node --version
@@ -23,8 +25,9 @@ omega setup
 
 > Read README.md, PRD.md, DESIGN.md, TECH-RULES.md, TEST-PLAN.md, todo.md and SUBMISSION.md. Preserve these files. Plan the first milestone, then implement it here with strict TypeScript, npm and a lockfile. Install @future-agi/omega-core, @future-agi/omega-sdk and @future-agi/omega-memory. Avoid the @omega scope. Review the official Omega examples before using its APIs. Create a local invoice worker, disposable queue, independent receiver ledger and deterministic barrier after commit. Implement T01 and T03. Save actual evidence and a regression test that fails on the original sample for the duplicate invoice reason. Keep the faulty sample clearly labelled and isolated from the normal passing test suite. Add .env.example with names only. Document the exact commands. Stop after showing the observed results and unresolved risks.
 
-- [ ] Verify the receiver committed before termination. Inspect the actual invoice rows. Capture the normal and interrupted paths. Commit this milestone and inspect SonarQube findings on substantive code.
-  - Verified the normal and faulted worker paths, typecheck, both harness tests and intentional regression failure (18 Dec). Evidence: [verification.log](runs/milestone-1/verification.log). Final commit and SonarQube connection remain pending.
+- [x] Verify the receiver committed before termination. Inspect the actual invoice rows. Capture the normal and interrupted paths. Commit this milestone and inspect SonarQube findings on substantive code.
+  - Verified the normal and faulted worker paths, typecheck, both harness tests and intentional regression failure (18 Dec). Evidence: [verification.log](runs/milestone-1/verification.log).
+  - 20 Dec: this milestone has long been committed. SonarQube Cloud's findings on that code were inspected, and all 39 were fixed ([record](runs/sonarqube-main-20261220/NOTE.md)). Every experiment records the receiver's committed invoice rows before redelivery, as `invoiceCountAfter` for each delivery.
 - [x] Prove a minimal Omega handoff, restart and a bounded headless Tirion invocation in an isolated copy. Check the installed CLI help and permission behavior. Resolve any unexpected prompt before the overnight campaign.
   - 19 Dec: the workflow integration test kills the controller during verification and resumes with no completed step repeated and no second Tirion call. The first live Tirion call was refused every read (fail-on-ask) because the checkout path has non-ASCII characters; candidates now live in an ASCII folder (DQ_CANDIDATE_ROOT). See [the first attempt](runs/t03-live-20261219/NOTE.md).
 
@@ -35,7 +38,8 @@ omega setup
 - [x] Read [Omega recipes](https://github.com/future-agi/omega/blob/main/examples/cookbook/README.md) 39 for recovery, 41 for scheduling, 46 for team roles and 52 for supervising a coding CLI.
 - [x] Implement the investigator, repairer and verifier with real Omega handoffs. Persist run and case IDs, stage artifacts and durable checkpoints.
 - [x] Implement T02 and T04–T07. Freeze the test inputs outside the repair workspace. Commit the verifier separately.
-- [ ] Add the Tirion worker, allowed-path diff check, two-attempt limit, candidate revision tracking and matching SonarQube analysis. Save a real issue and its resolution when one occurs.
+- [x] Add the Tirion worker, allowed-path diff check, two-attempt limit, candidate revision tracking and matching SonarQube analysis. Save a real issue and its resolution when one occurs.
+  - 20 Dec: matching analysis is real. Nine verified candidates are draft PRs, each passed by SonarQube Cloud at its exact revision, and from #8 on the workflow publishes them and waits for the gate itself. A real issue and its resolution: the 39 findings on main and their fixes ([record](runs/sonarqube-main-20261220/NOTE.md)).
   - 19 Dec: all done except a real analysis. The SonarQube Cloud client and analysis stage exist (draft PR per verified candidate, exact-revision match), but the SonarQube Cloud project is not connected yet, so candidates stay AWAITING_ANALYSIS.
   - 19 Dec, 16:11–16:14 UTC: real analysis. `npm run analyze` published the three verified candidates (t03-live-20261219b T03, drill-t04-20261219 T04, preflight-shift-20261219 T02) as draft pull requests #1–#3. SonarQube Cloud analysed each at the candidate's own revision, each gate passed with no new issue, and each verdict moved to READY_FOR_REVIEW. Nothing merged.
 - [x] Run the failing case and controls against original and candidate. Confirm the verifier blocks a patch that suppresses all retries.
@@ -83,8 +87,16 @@ npm run report -- --run RUN_ID
   - 19 Dec: T15 is a unit test. The report is checked for offline use, structure, narrow screens, keyboard use, names, contrast and leaked credentials, on a page with every state and on every saved report; each check is shown to catch its defect. Rendered in headless Edge inside a 360 px frame, the t03-live-20261219b report reflows to one column and its experiments table scrolls inside its own box; a 40-character revision in a trace note reached the right edge, so notes and next actions now wrap long ids. A keyboard pass in a real browser is still to do.
   - 19 Dec: T14 passes as a unit test on the harness. Reservations use the same receiver, harness and crash points; one reservation leaves 7 units, any retry of it 7, a distinct second one 4, and the labelled faulty sample leaves 4 after a redelivery. README "A second job" lists the four pieces it took. The crew does not investigate reservations yet (investigator list, verifier controls and allowed path are invoice-only).
   - 19 Dec: rehearsal mode for the pull-the-plug test (`--rehearsal`): scripted agents and Tirion, real workflow and verification, killed and resumed by an integration test.
-- [ ] Rehearse the judge’s stop and restart from the README. Record the actual controller termination, restored state and final result.
+- [x] Rehearse the judge’s stop and restart from the README. Record the actual controller termination, restored state and final result.
+  - 20 Dec: [runs/drill-t03-20261220](runs/drill-t03-20261220/NOTE.md), on the release code:
+    - `taskkill /T /F` killed the controller three seconds into `verify`.
+    - `npm run resume` took over the lock and resumed at `verify`.
+    - None of the 5 finished steps ran again, and Tirion was not called again.
+    - SonarQube Cloud passed draft PR #9, and the case has one receipt.
+    
+    The model-free rehearsal of the same test is an integration test.
 - [ ] Run another seven-hour shift overnight if the first failed or if changes affect the claims. Preserve earlier runs.
+  - 20 Dec, 14:53 IST: the second seven-hour shift, `shift-20261220`, started from a dedicated checkout at 4892219, with SonarQube analysis inside the workflow. Its first two investigations, T03 and T04, were blocked: the repairer named `job.idempotencyKey`, a field the job does not have, and the verifier rejected all four attempts. The fix is to list the job's fields in the brief; its tests are written, and Tirion will implement it after the shift's repair slots.
   - 19 Dec, during the first shift: the repairer agent misdiagnosed T07, Tirion followed its notes twice, and the verifier blocked both candidates. The brief now ranks the receiver contract and rules above the repairer's notes, the repairer reads the contract too, and experiment facts no longer repeat each delivery per run. A shift now abandons a batch after two failed resumes instead of resuming it all night, and error notes reach the public log with local paths replaced. A second shift would test the new brief on T07.
 
 ## Tuesday 22 December · Freeze and record
