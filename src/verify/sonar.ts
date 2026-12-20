@@ -12,7 +12,11 @@ export function sonarConfigFromEnv(env: NodeJS.ProcessEnv = process.env): SonarC
     return null;
   }
 
-  const host = (env.DQ_SONAR_HOST || 'https://sonarcloud.io').replace(/\/+$/, '');
+  let hostBase = env.DQ_SONAR_HOST || 'https://sonarcloud.io';
+  while (hostBase.endsWith('/')) {
+    hostBase = hostBase.slice(0, -1);
+  }
+  const host = hostBase;
   if (!host.startsWith('https://')) {
     throw new Error('DQ_SONAR_HOST must use https');
   }

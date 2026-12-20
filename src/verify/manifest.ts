@@ -33,6 +33,12 @@ function walkDir(dir: string, fileList: string[] = []): string[] {
   return fileList;
 }
 
+// Plain code-unit order, the order Array.prototype.sort() used before. Saved run manifests are
+// compared with new ones, so a locale-aware order would make an intact checkout look changed.
+export function byCodeUnit(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 export function hashVerificationFiles(root: string, entries: string[] = VERIFICATION_FILES): Record<string, string> {
   const result: Record<string, string> = {};
   const absoluteRoot = path.resolve(root);
@@ -62,9 +68,8 @@ export function hashVerificationFiles(root: string, entries: string[] = VERIFICA
     }
   }
 
-  // Sort keys alphabetically
   const sortedResult: Record<string, string> = {};
-  const sortedKeys = Object.keys(result).sort();
+  const sortedKeys = Object.keys(result).sort(byCodeUnit);
   for (const key of sortedKeys) {
     sortedResult[key] = result[key];
   }
@@ -99,9 +104,9 @@ export function compareManifests(before: Record<string, string>, after: Record<s
     }
   }
 
-  changed.sort();
-  added.sort();
-  removed.sort();
+  changed.sort(byCodeUnit);
+  added.sort(byCodeUnit);
+  removed.sort(byCodeUnit);
 
   const intact = changed.length === 0 && added.length === 0 && removed.length === 0;
 

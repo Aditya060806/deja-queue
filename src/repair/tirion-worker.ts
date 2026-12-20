@@ -301,7 +301,7 @@ export async function runTirionRepair(
 }
 
 function writeReceiptAtomic(receiptPath: string, outcome: TirionRepairOutcome) {
-  const tmpPath = `${receiptPath}.${Math.random().toString(36).substring(2, 8)}.tmp`;
+  const tmpPath = `${receiptPath}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(outcome, null, 2), 'utf8');
   fs.renameSync(tmpPath, receiptPath);
 }

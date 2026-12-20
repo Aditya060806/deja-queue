@@ -96,7 +96,7 @@ export async function runWorkerJob(
     let exitCode: number | null = null;
     let exitSignal: string | null = null;
 
-    const timeoutMs = process.env.DQ_WORKER_TIMEOUT_MS ? parseInt(process.env.DQ_WORKER_TIMEOUT_MS, 10) : 30000;
+    const timeoutMs = process.env.DQ_WORKER_TIMEOUT_MS ? Number.parseInt(process.env.DQ_WORKER_TIMEOUT_MS, 10) : 30000;
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;

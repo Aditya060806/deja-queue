@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { CampaignContext, publicSanitizer, writeCaseReceipt } from '../workflows/campaign-tools.js';
+import { byCodeUnit } from '../verify/manifest.js';
 
 // The morning report's facts, built only from the exported public folder of one run. A fact that is
 // not in a file is null; nothing here is estimated or invented.
@@ -191,7 +192,7 @@ function repeatedSteps(events: any[]): Array<{ batchId: string; nodeIds: string[
     const ofBatch = events.filter(e => e.batchId === resume.batchId);
     const finishedBefore = new Set(ofBatch.filter(e => e.seq < resume.seq && e.kind === 'workflow.step.finished').map(e => e.nodeId));
     const startedAfter = new Set(ofBatch.filter(e => e.seq > resume.seq && e.kind === 'workflow.step.started').map(e => e.nodeId));
-    const nodeIds = [...startedAfter].filter(id => finishedBefore.has(id)).sort();
+    const nodeIds = [...startedAfter].filter(id => finishedBefore.has(id)).sort(byCodeUnit);
     if (nodeIds.length) out.push({ batchId: resume.batchId, nodeIds });
   }
   return out;

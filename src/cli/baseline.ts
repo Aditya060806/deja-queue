@@ -11,7 +11,7 @@ async function main() {
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--seed' && i + 1 < args.length) {
-      seed = parseInt(args[++i], 10);
+      seed = Number.parseInt(args[++i], 10);
     } else if (arg === '--worker' && i + 1 < args.length) {
       workerPath = args[++i];
     } else if (arg === '--out' && i + 1 < args.length) {

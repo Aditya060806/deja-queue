@@ -42,7 +42,7 @@ export function writeJsonAtomic(file: string, data: unknown): void {
   const dir = path.dirname(file);
   fs.mkdirSync(dir, { recursive: true });
   const pid = process.pid;
-  const rand = Math.random().toString(36).substring(2, 8);
+  const rand = crypto.randomBytes(4).toString('hex');
   const tmpFile = `${file}.${pid}.${rand}.tmp`;
   fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf8');
   try {
@@ -241,7 +241,7 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
   const requestId = `${ctx.runId}-${req.caseId}-a${req.attempt}`;
   const repairPath = path.join(caseDir, `repair-a${req.attempt}.json`);
   const diffPath = path.join(caseDir, `candidate-a${req.attempt}.diff`);
-  const tmpDiffPath = `${diffPath}.${process.pid}.${Math.random().toString(36).substring(2, 8)}.tmp`;
+  const tmpDiffPath = `${diffPath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
 
   if (fs.existsSync(repairPath)) {
     const existing = readSavedJson(repairPath);
@@ -273,7 +273,7 @@ export async function runRepair(ctx: CampaignContext, req: { caseId: string; not
     repairerNotes: req.notes,
     feedback: req.feedback
   });
-  const taskPathTmp = path.join(caseDir, `repair-task-a${req.attempt}.md.${process.pid}.${Math.random().toString(36).substring(2, 8)}.tmp`);
+  const taskPathTmp = path.join(caseDir, `repair-task-a${req.attempt}.md.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`);
   const taskPathFinal = path.join(caseDir, `repair-task-a${req.attempt}.md`);
   fs.writeFileSync(taskPathTmp, task, 'utf8');
   fs.renameSync(taskPathTmp, taskPathFinal);

@@ -94,7 +94,7 @@ export async function publishCandidate(
 
     const match = res.stdout.match(/\/pull\/(\d+)/);
     if (!match) throw new Error(`could not parse PR number from output: ${res.stdout}`);
-    prNumber = parseInt(match[1], 10);
+    prNumber = Number.parseInt(match[1], 10);
     prUrl = res.stdout.trim();
   }
 
