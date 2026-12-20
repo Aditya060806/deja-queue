@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildTirionArgs, runTirionRepair } from '../src/repair/tirion-worker.js';
-import { composeRepairTask, RECEIVER_CONTRACT, REPAIR_RULES } from '../src/repair/repair-task.js';
+import { composeRepairTask, RECEIVER_CONTRACT, REPAIR_RULES, WORKER_JOB } from '../src/repair/repair-task.js';
 
 // Supervisor-written: on 19 Dec the repairer misread T07 and told Tirion to make the invoice id unique
 // per attempt, against the receiver contract and the rules in the same brief, and Tirion followed
@@ -21,6 +21,22 @@ test('the repair brief reads plainly and ranks the contract and rules above the 
   const precedence = text.indexOf('If the repairer notes disagree with the receiver contract or the rules, follow the contract and the rules.');
   const notes = text.indexOf('Repairer notes:\nmake the invoice id unique per attempt');
   assert.ok(contract > 0 && rules > contract && precedence > rules && notes > precedence, JSON.stringify({ contract, rules, precedence, notes }));
+});
+
+// Supervisor-written: on 20 Dec, once told to name the key's value, the repairer named
+// job.idempotencyKey, a field the job does not have, and Tirion used it in four attempts. The brief
+// now lists the job's fields as the harness sends them.
+test('the repair brief lists the fields of the job the worker receives', () => {
+  const text = composeRepairTask({ caseId: 'T03-s1', title: 't', seed: 1, facts: ['fact'], failingChecks: ['check'], repairerNotes: 'notes' });
+  for (const field of ['id', 'operationId', 'amount', 'attempt']) assert.match(WORKER_JOB, new RegExp(`\\b${field}\\b`));
+  assert.match(WORKER_JOB, /delivery id/);
+  assert.match(WORKER_JOB, /same on every retry/);
+  assert.match(WORKER_JOB, /no other field/i);
+  assert.match(WORKER_JOB, /^[A-Z].*\.$/s);
+  const rules = text.indexOf(`Rules: ${REPAIR_RULES}`);
+  const job = text.indexOf(`Job fields: ${WORKER_JOB}`);
+  const precedence = text.indexOf('If the repairer notes disagree with the receiver contract or the rules, follow the contract and the rules.');
+  assert.ok(rules > 0 && job > rules && precedence > job, JSON.stringify({ rules, job, precedence }));
 });
 
 test('buildTirionArgs includes required flags', () => {

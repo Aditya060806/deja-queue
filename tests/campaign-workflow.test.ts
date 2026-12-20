@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { createCampaignContext, INVESTIGABLE_SCENARIOS } from '../src/workflows/campaign-tools.js';
 import { buildCampaign, campaignInput, mergeAgentNotes, SCENARIO_NOTES } from '../src/workflows/campaign.js';
-import { RECEIVER_CONTRACT, REPAIR_RULES } from '../src/repair/repair-task.js';
+import { RECEIVER_CONTRACT, REPAIR_RULES, WORKER_JOB } from '../src/repair/repair-task.js';
 
 describe('Campaign Workflow', () => {
   const repoRoot = process.cwd();
@@ -62,6 +62,9 @@ describe('Campaign Workflow', () => {
     const repairer: any = agents.find((a: any) => /repairer/i.test(a.spec?.name ?? a.name ?? ''));
     const instructions = String(repairer?.spec?.instructions ?? repairer?.instructions ?? '');
     assert.match(instructions, /Follow the receiver contract and the rules/);
+    // On 20 Dec the repairer named a job field that does not exist; it now reads the job's fields.
+    assert.ok(plan.includes(JSON.stringify(`Job fields: ${WORKER_JOB}`).slice(1, -1)), 'the same job fields Tirion reads');
+    assert.match(instructions, /only fields the job has/);
   });
   it('agents have no tools and tools are idempotent', () => {
     const { agents, tools } = buildCampaign(ctx);

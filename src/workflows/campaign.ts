@@ -22,7 +22,7 @@ import {
 } from './campaign-tools.js';
 import { runAnalysis, AnalysisDeps } from './analysis.js';
 import { AGENT_RETRY, agentModel, buildAgents } from './agents.js';
-import { RECEIVER_CONTRACT, REPAIR_RULES } from '../repair/repair-task.js';
+import { RECEIVER_CONTRACT, REPAIR_RULES, WORKER_JOB } from '../repair/repair-task.js';
 import { mergeAgentNotes } from './campaign-tools.js';
 import { stripCodeFence } from './agent-text.js';
 
@@ -301,7 +301,7 @@ export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {
       }),
       agentStep('plan_repair', repairer, {
         retry: AGENT_RETRY,
-        input: `Case: {{nodes.experiment.content.caseId}} - {{nodes.experiment.content.title}}\nReceiver contract: ${RECEIVER_CONTRACT}\nRules: ${REPAIR_RULES}\nFacts:\n{{nodes.experiment.content.factsText}}\nFailing Checks:\n{{nodes.experiment.content.failingText}}\nWorker Source:\n{{input.workerSource}}`
+        input: `Case: {{nodes.experiment.content.caseId}} - {{nodes.experiment.content.title}}\nReceiver contract: ${RECEIVER_CONTRACT}\nRules: ${REPAIR_RULES}\nJob fields: ${WORKER_JOB}\nFacts:\n{{nodes.experiment.content.factsText}}\nFailing Checks:\n{{nodes.experiment.content.failingText}}\nWorker Source:\n{{input.workerSource}}`
       }),
       toolStep('repair', request_tirion_repair, {
         arguments: {

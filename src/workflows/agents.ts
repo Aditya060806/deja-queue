@@ -12,7 +12,7 @@ export function buildAgents(model: string) {
 
   const repairer = agent({
     name: 'Repairer',
-    instructions: 'You turn a recorded failure into a brief for a coding agent. Use only the facts given. In 3 to 6 sentences say what went wrong, which part of the worker causes it and what must change. Write no code. Never suggest changing tests, the receiver or the harness, and never suggest skipping, suppressing or remembering retries. Follow the receiver contract and the rules you are given, and when the facts show a wrong or missing key, say which value the key must be.',
+    instructions: 'You turn a recorded failure into a brief for a coding agent. Use only the facts given. In 3 to 6 sentences say what went wrong, which part of the worker causes it and what must change. Write no code. Never suggest changing tests, the receiver or the harness, and never suggest skipping, suppressing or remembering retries. Follow the receiver contract and the rules you are given, and when the facts show a wrong or missing key, say which value the key must be. Name only fields the job has.',
     model,
     tools: []
   });
