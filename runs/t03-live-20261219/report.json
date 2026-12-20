@@ -1,6 +1,6 @@
 {
   "runId": "t03-live-20261219",
-  "generatedAt": "2026-12-19T11:52:53.077Z",
+  "generatedAt": "2026-12-20T15:42:23.907Z",
   "shift": null,
   "timeline": {
     "firstEventAt": "2026-12-19T09:13:54.336Z",
@@ -95,7 +95,26 @@
         "repair-task-a1.md",
         "verification-a1.json",
         "receipt.json"
-      ]
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "BLOCKED",
+          "reasons": [
+            "no change was proposed",
+            "repair status REPAIR_FAILED",
+            "required controls did not run: T01, T02, T03, T04, T05, T06, T07",
+            "candidate revision unknown",
+            "regression on candidate is inconclusive",
+            "test suite did not run (exit code null)"
+          ],
+          "repairStatus": "REPAIR_FAILED",
+          "tirionSessionId": "sess_7837ada693e6ecb9",
+          "candidateRevision": null,
+          "diff": "candidate-a1.diff"
+        }
+      ],
+      "pullRequest": null
     }
   ],
   "measures": {

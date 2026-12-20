@@ -1,6 +1,6 @@
 {
   "runId": "drill-t03-20261220",
-  "generatedAt": "2026-12-20T09:19:50.887Z",
+  "generatedAt": "2026-12-20T15:42:23.761Z",
   "shift": null,
   "timeline": {
     "firstEventAt": "2026-12-20T09:15:18.427Z",
@@ -165,7 +165,22 @@
         "repair-task-a1.md",
         "verification-a1.json",
         "receipt.json"
-      ]
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "READY_FOR_REVIEW",
+          "reasons": [],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_76b51df7106bacda",
+          "candidateRevision": "996bb198f50f0851c9d9ab3789b8f840d6eec240",
+          "diff": "candidate-a1.diff"
+        }
+      ],
+      "pullRequest": {
+        "number": 9,
+        "url": "https://github.com/Aditya060806/deja-queue/pull/9"
+      }
     }
   ],
   "measures": {

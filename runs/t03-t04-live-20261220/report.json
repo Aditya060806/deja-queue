@@ -1,0 +1,320 @@
+{
+  "runId": "t03-t04-live-20261220",
+  "generatedAt": "2026-12-20T15:42:24.064Z",
+  "shift": null,
+  "timeline": {
+    "firstEventAt": "2026-12-20T11:54:54.039Z",
+    "lastEventAt": "2026-12-20T12:06:00.846Z",
+    "elapsedMinutes": 11,
+    "events": 82,
+    "workflowSteps": 24,
+    "waits": 0,
+    "waitMinutes": 0,
+    "resumes": 0,
+    "ownerReclaims": 0,
+    "failures": 0
+  },
+  "repeatedAfterRestart": [],
+  "repeatedCount": 0,
+  "trace": [
+    {
+      "ts": "2026-12-20T11:54:54.039Z",
+      "seq": 1,
+      "pid": 39568,
+      "kind": "campaign.started",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "base 5f7969c75f4ff75870e8e376c4e05507a44e022f"
+    },
+    {
+      "ts": "2026-12-20T11:54:54.215Z",
+      "seq": 2,
+      "pid": 39568,
+      "kind": "batch.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T11:59:14.174Z",
+      "seq": 41,
+      "pid": 39568,
+      "kind": "batch.finished",
+      "batchId": "b01",
+      "caseId": "T03-s1",
+      "status": "READY_FOR_REVIEW",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T12:01:43.256Z",
+      "seq": 42,
+      "pid": 11728,
+      "kind": "campaign.continued",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "base 5f7969c75f4ff75870e8e376c4e05507a44e022f"
+    },
+    {
+      "ts": "2026-12-20T12:01:43.393Z",
+      "seq": 43,
+      "pid": 11728,
+      "kind": "batch.started",
+      "batchId": "b02",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T12:06:00.846Z",
+      "seq": 82,
+      "pid": 11728,
+      "kind": "batch.finished",
+      "batchId": "b02",
+      "caseId": "T04-s1",
+      "status": "READY_FOR_REVIEW",
+      "note": null
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "T03-s1",
+      "scenario": "T03",
+      "title": "T03 crash after commit",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "READY_FOR_REVIEW",
+      "reasons": [],
+      "nextAction": "Review the patch before merging. Human approval is required.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_8defc711a752f398",
+      "candidateRevision": "4c6a984b851f44bf9a89351685eaab24abdc6ce4",
+      "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+      "originalRevision": "5f7969c75f4ff75870e8e376c4e05507a44e022f",
+      "invoices": {
+        "original": 2,
+        "candidate": 1
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "passed",
+        "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=13",
+        "analyzedRevision": "4c6a984b851f44bf9a89351685eaab24abdc6ce4",
+        "gate": "OK",
+        "failedConditions": [],
+        "issues": [],
+        "checkedAt": "2026-12-20T11:59:12.606Z",
+        "note": ""
+      },
+      "notes": {
+        "investigator": "This is the only allowed scenario, and it tests the idempotency of the receiver when an invoice commit has already occurred prior to a redelivery.",
+        "repairer": "During the second delivery of operation `op-A-1`, the worker failed to include an idempotency key in the `COMMIT_REQUEST` IPC message, causing the receiver to treat the retry as a new operation and create a second invoice. This failure is caused by the worker script omitting the `idempotencyKey` field when sending the `COMMIT_REQUEST` message. To fix this, the worker must pass the job's `operationId` as the `idempotencyKey` property in the `COMMIT_REQUEST` payload.",
+        "verifier": "The verification checked the candidate invoice against the original invoices across seven distinct control tests. All required checks passed successfully, showing improvements in control categories T02, T03, T04, and T06 compared to the original submission. The verdict is READY_FOR_REVIEW. The maintainer should now review the patch before merging, as human approval is required."
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "publish-a1.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "READY_FOR_REVIEW",
+          "reasons": [],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_8defc711a752f398",
+          "candidateRevision": "4c6a984b851f44bf9a89351685eaab24abdc6ce4",
+          "diff": "candidate-a1.diff"
+        }
+      ],
+      "pullRequest": {
+        "number": 13,
+        "url": "https://github.com/Aditya060806/deja-queue/pull/13"
+      }
+    },
+    {
+      "caseId": "T04-s1",
+      "scenario": "T04",
+      "title": "T04 lost reply",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "READY_FOR_REVIEW",
+      "reasons": [],
+      "nextAction": "Review the patch before merging. Human approval is required.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_60f98d49704c8659",
+      "candidateRevision": "86bdc7e35766811b779e01756d6c7e2c641b6232",
+      "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+      "originalRevision": "5f7969c75f4ff75870e8e376c4e05507a44e022f",
+      "invoices": {
+        "original": 2,
+        "candidate": 1
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "passed",
+        "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=14",
+        "analyzedRevision": "86bdc7e35766811b779e01756d6c7e2c641b6232",
+        "gate": "OK",
+        "failedConditions": [],
+        "issues": [],
+        "checkedAt": "2026-12-20T12:05:58.275Z",
+        "note": ""
+      },
+      "notes": {
+        "investigator": "T04 tests the critical scenario where a request is sent but no acknowledgement is received before a redelivery, perfectly capturing the risk of duplicating side effects upon retry.",
+        "repairer": "The worker failed because it omitted the `idempotencyKey` field from the `COMMIT_REQUEST` IPC message, causing the receiver to treat retries as new operations and create duplicate invoices. This fault is caused by the message construction in the worker script where `invoiceId` uses `job.id` instead of a stable key derived from `job.operationId`. The worker must change to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` payload.",
+        "verifier": "The automated verification system checked the invoice matching controls against both the original and candidate datasets. The candidate patch successfully resolved previous failures in controls T02, T03, T04, T06, and T07 while maintaining the passing status for T01 and T05. Because all checks have successfully passed, the verdict is READY_FOR_REVIEW. The maintainer should now review the patch before merging, as human approval is required."
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "publish-a1.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "READY_FOR_REVIEW",
+          "reasons": [],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_60f98d49704c8659",
+          "candidateRevision": "86bdc7e35766811b779e01756d6c7e2c641b6232",
+          "diff": "candidate-a1.diff"
+        }
+      ],
+      "pullRequest": {
+        "number": 14,
+        "url": "https://github.com/Aditya060806/deja-queue/pull/14"
+      }
+    }
+  ],
+  "measures": {
+    "scenariosPlanned": 6,
+    "scenariosRun": 2,
+    "confirmedFailures": 2,
+    "repairsAttempted": 2,
+    "repairsVerified": 2,
+    "readyForReview": 2,
+    "awaitingAnalysis": 0,
+    "blocked": 0,
+    "inconclusive": 0,
+    "noFailureObserved": 0,
+    "rechecks": 0,
+    "rechecksHeld": 0,
+    "rechecksRegressed": 0
+  },
+  "headline": "Good morning. One order had a twin. 2 of 6 scenarios ran. 2 produced a duplicate or a stuck job on the original worker. 2 of 2 Tirion repairs passed independent verification.",
+  "needsYou": [
+    {
+      "caseId": "T03-s1",
+      "title": "T03 crash after commit",
+      "verdict": "READY_FOR_REVIEW",
+      "nextAction": "Review the patch before merging. Human approval is required."
+    },
+    {
+      "caseId": "T04-s1",
+      "title": "T04 lost reply",
+      "verdict": "READY_FOR_REVIEW",
+      "nextAction": "Review the patch before merging. Human approval is required."
+    }
+  ],
+  "problems": []
+}

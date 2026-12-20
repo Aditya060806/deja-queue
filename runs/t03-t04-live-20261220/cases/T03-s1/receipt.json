@@ -1,0 +1,106 @@
+{
+  "runId": "t03-t04-live-20261220",
+  "caseId": "T03-s1",
+  "scenario": "T03",
+  "title": "T03 crash after commit",
+  "seed": 1,
+  "generatedAt": "2026-12-20T15:21:21.413Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "5f7969c75f4ff75870e8e376c4e05507a44e022f",
+  "attempts": 1,
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 1,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_8defc711a752f398",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+    "candidateRevision": "4c6a984b851f44bf9a89351685eaab24abdc6ce4"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 1
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "PASS"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=13",
+    "analyzedRevision": "4c6a984b851f44bf9a89351685eaab24abdc6ce4",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-20T11:59:12.606Z",
+    "note": ""
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T03",
+      "accepted": true,
+      "rationale": "This is the only allowed scenario, and it tests the idempotency of the receiver when an invoice commit has already occurred prior to a redelivery."
+    },
+    "repairer": {
+      "notes": "During the second delivery of operation `op-A-1`, the worker failed to include an idempotency key in the `COMMIT_REQUEST` IPC message, causing the receiver to treat the retry as a new operation and create a second invoice. This failure is caused by the worker script omitting the `idempotencyKey` field when sending the `COMMIT_REQUEST` message. To fix this, the worker must pass the job's `operationId` as the `idempotencyKey` property in the `COMMIT_REQUEST` payload."
+    },
+    "verifier": {
+      "summary": "The verification checked the candidate invoice against the original invoices across seven distinct control tests. All required checks passed successfully, showing improvements in control categories T02, T03, T04, and T06 compared to the original submission. The verdict is READY_FOR_REVIEW. The maintainer should now review the patch before merging, as human approval is required."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "candidate-a1.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "experiment.json",
+    "publish-a1.json",
+    "repair-a1.json",
+    "repair-task-a1.md",
+    "verification-a1.json",
+    "receipt.json"
+  ]
+}

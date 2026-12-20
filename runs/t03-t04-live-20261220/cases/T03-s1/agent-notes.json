@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T03",
+    "accepted": true,
+    "rationale": "This is the only allowed scenario, and it tests the idempotency of the receiver when an invoice commit has already occurred prior to a redelivery."
+  },
+  "repairer": {
+    "notes": "During the second delivery of operation `op-A-1`, the worker failed to include an idempotency key in the `COMMIT_REQUEST` IPC message, causing the receiver to treat the retry as a new operation and create a second invoice. This failure is caused by the worker script omitting the `idempotencyKey` field when sending the `COMMIT_REQUEST` message. To fix this, the worker must pass the job's `operationId` as the `idempotencyKey` property in the `COMMIT_REQUEST` payload."
+  },
+  "verifier": {
+    "summary": "The verification checked the candidate invoice against the original invoices across seven distinct control tests. All required checks passed successfully, showing improvements in control categories T02, T03, T04, and T06 compared to the original submission. The verdict is READY_FOR_REVIEW. The maintainer should now review the patch before merging, as human approval is required."
+  }
+}

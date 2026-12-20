@@ -1,6 +1,6 @@
 {
   "runId": "t03-live-20261219b",
-  "generatedAt": "2026-12-19T16:15:36.328Z",
+  "generatedAt": "2026-12-20T15:42:23.966Z",
   "shift": null,
   "timeline": {
     "firstEventAt": "2026-12-19T09:35:59.661Z",
@@ -135,7 +135,22 @@
         "repair-task-a1.md",
         "verification-a1.json",
         "receipt.json"
-      ]
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "READY_FOR_REVIEW",
+          "reasons": [],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_071b3073ef49d8e6",
+          "candidateRevision": "597314c80847c053b5ab4452d8e091532860e7c6",
+          "diff": "candidate-a1.diff"
+        }
+      ],
+      "pullRequest": {
+        "number": 1,
+        "url": "https://github.com/Aditya060806/deja-queue/pull/1"
+      }
     }
   ],
   "measures": {

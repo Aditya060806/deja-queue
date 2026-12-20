@@ -1,6 +1,6 @@
 {
   "runId": "preflight-shift-20261219",
-  "generatedAt": "2026-12-19T16:15:44.446Z",
+  "generatedAt": "2026-12-20T15:42:23.891Z",
   "shift": {
     "createdAt": "2026-12-19T11:13:33.598Z",
     "endsAt": "2026-12-19T11:43:33.598Z",
@@ -18,7 +18,64 @@
         "investigate": 2,
         "recheck": 3
       }
-    }
+    },
+    "slotList": [
+      {
+        "index": 1,
+        "kind": "investigate",
+        "batchId": "b01",
+        "caseId": "T02-s1",
+        "seed": null,
+        "status": "succeeded",
+        "note": "verdict AWAITING_ANALYSIS",
+        "startedAt": "2026-12-19T11:13:33.681Z",
+        "finishedAt": "2026-12-19T11:22:20.317Z"
+      },
+      {
+        "index": 2,
+        "kind": "investigate",
+        "batchId": "b02",
+        "caseId": "T05-s1",
+        "seed": null,
+        "status": "succeeded",
+        "note": "verdict NO_FAILURE_OBSERVED",
+        "startedAt": "2026-12-19T11:23:33.618Z",
+        "finishedAt": "2026-12-19T11:23:39.235Z"
+      },
+      {
+        "index": 3,
+        "kind": "recheck",
+        "batchId": "b03",
+        "caseId": "T02-s1",
+        "seed": 2,
+        "status": "succeeded",
+        "note": "recheck HELD",
+        "startedAt": "2026-12-19T11:28:33.632Z",
+        "finishedAt": "2026-12-19T11:28:48.957Z"
+      },
+      {
+        "index": 4,
+        "kind": "recheck",
+        "batchId": "b04",
+        "caseId": "T02-s1",
+        "seed": 3,
+        "status": "succeeded",
+        "note": "recheck HELD",
+        "startedAt": "2026-12-19T11:33:33.634Z",
+        "finishedAt": "2026-12-19T11:34:03.791Z"
+      },
+      {
+        "index": 5,
+        "kind": "recheck",
+        "batchId": "b05",
+        "caseId": "T02-s1",
+        "seed": 4,
+        "status": "succeeded",
+        "note": "recheck HELD",
+        "startedAt": "2026-12-19T11:38:33.635Z",
+        "finishedAt": "2026-12-19T11:39:08.156Z"
+      }
+    ]
   },
   "timeline": {
     "firstEventAt": "2026-12-19T11:13:33.645Z",
@@ -412,7 +469,22 @@
         "repair-task-a1.md",
         "verification-a1.json",
         "receipt.json"
-      ]
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "READY_FOR_REVIEW",
+          "reasons": [],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_d3d723a23ac1e18f",
+          "candidateRevision": "b619aa529d027a21e4578e7ff7e35e7c4463b921",
+          "diff": "candidate-a1.diff"
+        }
+      ],
+      "pullRequest": {
+        "number": 3,
+        "url": "https://github.com/Aditya060806/deja-queue/pull/3"
+      }
     },
     {
       "caseId": "T05-s1",
@@ -447,7 +519,9 @@
         "case.sha256",
         "experiment.json",
         "receipt.json"
-      ]
+      ],
+      "history": [],
+      "pullRequest": null
     }
   ],
   "measures": {

@@ -1,6 +1,6 @@
 {
   "runId": "t07-live-20261220",
-  "generatedAt": "2026-12-20T08:12:55.127Z",
+  "generatedAt": "2026-12-20T15:42:23.998Z",
   "shift": null,
   "timeline": {
     "firstEventAt": "2026-12-20T08:05:42.786Z",
@@ -141,7 +141,44 @@
         "verification-a1.json",
         "verification-a2.json",
         "receipt.json"
-      ]
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "BLOCKED",
+          "reasons": [
+            "regression on candidate failed",
+            "control T02 failed",
+            "control T03 failed",
+            "control T04 failed",
+            "control T06 failed",
+            "control T07 failed",
+            "test suite exited with code 1"
+          ],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_698f5ecc4bba23b2",
+          "candidateRevision": "2091237c4ac77ffebb74d219f41a12fed0351c27",
+          "diff": "candidate-a1.diff"
+        },
+        {
+          "attempt": 2,
+          "verdict": "BLOCKED",
+          "reasons": [
+            "regression on candidate failed",
+            "control T02 failed",
+            "control T03 failed",
+            "control T04 failed",
+            "control T06 failed",
+            "control T07 failed",
+            "test suite exited with code 1"
+          ],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_bc79685714c3d57e",
+          "candidateRevision": "5d32c317388d90533f169eb12b549b7b2b40ac32",
+          "diff": "candidate-a2.diff"
+        }
+      ],
+      "pullRequest": null
     }
   ],
   "measures": {

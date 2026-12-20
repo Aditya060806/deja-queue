@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T04",
+    "accepted": true,
+    "rationale": "T04 tests the critical scenario where a request is sent but no acknowledgement is received before a redelivery, perfectly capturing the risk of duplicating side effects upon retry."
+  },
+  "repairer": {
+    "notes": "The worker failed because it omitted the `idempotencyKey` field from the `COMMIT_REQUEST` IPC message, causing the receiver to treat retries as new operations and create duplicate invoices. This fault is caused by the message construction in the worker script where `invoiceId` uses `job.id` instead of a stable key derived from `job.operationId`. The worker must change to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` payload."
+  },
+  "verifier": {
+    "summary": "The automated verification system checked the invoice matching controls against both the original and candidate datasets. The candidate patch successfully resolved previous failures in controls T02, T03, T04, T06, and T07 while maintaining the passing status for T01 and T05. Because all checks have successfully passed, the verdict is READY_FOR_REVIEW. The maintainer should now review the patch before merging, as human approval is required."
+  }
+}

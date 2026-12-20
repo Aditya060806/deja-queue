@@ -30,7 +30,7 @@ h3{font-size:22px;line-height:1.25;margin:2px 0 8px}
 .unknown,.missing{color:var(--wait);font-style:italic}
 .needs{list-style:none;padding:0;margin:0}
 .needs li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
-.needs .next{grid-column:1/-1;color:var(--wait);font-size:14px}
+.needs .next{grid-column:1/-1;color:var(--wait);font-size:14px;overflow-wrap:anywhere}
 .case-title{font-weight:600}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
@@ -42,6 +42,17 @@ select,button{font:inherit;padding:4px 8px;border:1px solid var(--ink);backgroun
 .ledger-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin:0}
 .ledger-list div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dotted var(--rule);padding:6px 0}
 .ledger-list dt{color:var(--wait)}.ledger-list dd{margin:0;text-align:right}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 0;margin:16px 0 8px;padding:8px 0;border:1px solid var(--rule);border-radius:6px;background:#fff;box-shadow:0 1px 0 var(--rule)}
+.numbers div{display:flex;flex-direction:column;gap:2px;padding:8px 18px}
+.numbers dd{order:-1;margin:0;font-size:28px;line-height:1.15;font-weight:800}
+.numbers dt{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--wait)}
+.attempts-head{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--wait);margin:14px 0 2px}
+.attempts{list-style:none;padding:0;margin:0 0 14px;max-width:760px}
+.attempts>li{padding:8px 0;border-bottom:1px solid var(--soft);font-size:14px;overflow-wrap:anywhere}
+.attempts ul{margin:4px 0 0;padding-left:20px;color:var(--wait)}
+.slots{list-style:none;padding:0;margin:8px 0;font-size:14px}
+.slots li{display:grid;grid-template-columns:3.5em 7em 11em 9em minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--soft)}
+.slots .n{color:var(--wait);overflow-wrap:anywhere}
 .receipt{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:20px 22px;margin:20px 0;box-shadow:0 1px 0 var(--rule)}
 .receipt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .receipt-head h3{flex:1 1 320px}
@@ -62,7 +73,7 @@ select,button{font:inherit;padding:4px 8px;border:1px solid var(--ink);backgroun
 .facts dt{color:var(--wait)}.facts dd{margin:0}
 .facts ul{margin:0;padding-left:18px}
 .next-action dd{font-weight:700}
-.note{display:block;color:var(--wait);font-size:14px}
+.note{display:block;color:var(--wait);font-size:14px;overflow-wrap:anywhere}
 .hash{font-size:12px}
 .replay{display:flex;gap:8px;align-items:center;background:var(--soft);padding:8px 10px;border-radius:4px;margin:12px 0}
 .replay code{flex:1}
@@ -75,8 +86,8 @@ select,button{font:inherit;padding:4px 8px;border:1px solid var(--ink);backgroun
 .pid{color:var(--wait)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:10px;font-size:14px}
-@media (min-width:900px){.night{display:grid;grid-template-columns:1fr 1fr;gap:28px}.night h2{grid-column:1/-1}}
-@media (max-width:720px){.headline{font-size:26px}.facts div{grid-template-columns:1fr}.steps li{grid-template-columns:30px 1fr}.step-link{grid-column:2}.masthead nav{margin-left:0}}
+@media (min-width:900px){.night{display:grid;grid-template-columns:1fr 1fr;gap:28px}.night h2,.night .slot-block{grid-column:1/-1}}
+@media (max-width:720px){.headline{font-size:26px}.facts div{grid-template-columns:1fr}.steps li{grid-template-columns:30px 1fr}.step-link{grid-column:2}.masthead nav{margin-left:0}.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}.numbers div{padding:8px 14px}.slots li{display:flex;flex-wrap:wrap;gap:2px 10px}}
 @media print{.replay button,#verdict-filter{display:none}}
 </style>
 </head>
@@ -85,26 +96,28 @@ footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:10px;font-siz
 <header class="masthead">
   <span class="brand">DÉJÀ QUEUE</span><span class="tag">NIGHT SHIFT</span>
   <nav aria-label="Report"><a href="#all">All experiments</a><a href="#recovery">Recovery</a><a href="events.jsonl">Run log</a></nav>
-  <p class="runline">Run <code>t03-live-20261219</code> · Manual run · Generated <time datetime="2026-12-19T11:52:53.077Z">2026-12-19 11:52 UTC</time></p>
+  <p class="runline">Run <code>t03-live-20261219</code> · Manual run · Generated <time datetime="2026-12-20T15:42:23.907Z">2026-12-20 15:42 UTC</time></p>
 </header>
 <main>
 <section aria-labelledby="h-handover">
   <h1 id="h-handover" class="headline">Good morning.</h1>
   <p class="lede">1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 0 of 1 Tirion repairs passed independent verification. 1 blocked and 0 inconclusive need attention.</p>
   <ul class="counts"><li><a href="#all" data-filter="READY_FOR_REVIEW" class="ok"><span class="n">0</span> ready for review</a></li><li><a href="#all" data-filter="AWAITING_ANALYSIS" class="wait"><span class="n">0</span> awaiting analysis</a></li><li><a href="#all" data-filter="BLOCKED" class="bad"><span class="n">1</span> blocked</a></li><li><a href="#all" data-filter="INCONCLUSIVE" class="wait"><span class="n">0</span> inconclusive</a></li><li><a href="#all" data-filter="NO_FAILURE_OBSERVED" class="none"><span class="n">0</span> no failure observed</a></li></ul>
+  <dl class="numbers"><div><dt>Scenarios run</dt><dd>1 of 6</dd></div><div><dt>Failures reproduced</dt><dd>1</dd></div><div><dt>Repairs verified</dt><dd>0 of 1</dd></div><div><dt>Attempts rejected</dt><dd>1</dd></div><div><dt>Ready for review</dt><dd>0</dd></div><div><dt>Rechecks held</dt><dd>0 of 0</dd></div><div><dt>Elapsed</dt><dd>0 min</dd></div><div><dt>Restarts</dt><dd>0</dd></div></dl>
 </section>
 <section aria-labelledby="h-needs"><h2 id="h-needs">Needs you</h2><ul class="needs"><li><a href="#case-T03-s1"><span class="case-title">T03 crash after commit</span></a> <span class="badge bad"><span aria-hidden="true">✗</span> Blocked</span><span class="next">no change was proposed</span></li></ul></section>
 <section id="all" aria-labelledby="h-all"><h2 id="h-all">All experiments</h2><label class="filter">Show <select id="verdict-filter"><option value="ALL">All statuses</option><option value="BLOCKED">Blocked</option></select></label>
   <p id="showing" aria-live="polite">Showing 1 of 1</p>
   <div class="scroll"><table id="experiments">
-    <thead><tr><th scope="col">Case</th><th scope="col">Scenario</th><th scope="col">Experiment</th><th scope="col">Verdict</th><th scope="col" class="num">Invoices before</th><th scope="col" class="num">Invoices after</th></tr></thead>
+    <thead><tr><th scope="col">Case</th><th scope="col">Scenario</th><th scope="col">Verdict</th><th scope="col" class="num">Invoices before</th><th scope="col" class="num">Invoices after</th><th scope="col">Attempts</th><th scope="col">SonarQube</th></tr></thead>
     <tbody><tr data-verdict="BLOCKED">
       <td><a href="#case-T03-s1"><code>T03-s1</code></a></td>
       <td>T03 crash after commit</td>
-      <td>bug confirmed</td>
       <td><span class="badge bad"><span aria-hidden="true">✗</span> Blocked</span></td>
       <td class="num"><span class="unknown">Unknown</span></td>
       <td class="num"><span class="unknown">Unknown</span></td>
+      <td>1 (1 rejected)</td>
+      <td>Not analysed</td>
     </tr></tbody>
   </table></div></section>
 <section class="night" aria-labelledby="h-shift"><h2 id="h-shift">The shift</h2><div><p>No scheduled shift in this run.</p><dl class="ledger-list"><div><dt>First recorded event</dt><dd><time datetime="2026-12-19T09:13:54.336Z">2026-12-19 09:13 UTC</time></dd></div><div><dt>Last recorded event</dt><dd><time datetime="2026-12-19T09:14:26.797Z">2026-12-19 09:14 UTC</time></dd></div><div><dt>Elapsed</dt><dd>0 min</dd></div><div><dt>Workflow steps finished</dt><dd>12</dd></div><div><dt>Scheduled waits</dt><dd>0 (0 min)</dd></div><div><dt>Resume events</dt><dd>0</dd></div><div><dt>Controller takeovers</dt><dd>0</dd></div><div><dt>Failures logged</dt><dd>0</dd></div><div><dt>Completed steps repeated after a restart</dt><dd>0</dd></div><div><dt>Rechecks with new seeds</dt><dd>0: 0 held, 0 regressed</dd></div></dl></div><div id="recovery"><h3>Recovery</h3><p>No restart happened in this run.</p><details open><summary>2 recorded events</summary><ol class="trace"><li class="">
@@ -120,10 +133,11 @@ footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:10px;font-siz
     </header>
     <p class="sub">Scenario T03 · seed 1 · original revision <code title="3827101edfee5f8d8626902cff90fbdcebf56964">3827101e</code></p>
     <p class="unknown">The verifier ran no behaviour checks on this attempt.</p>
-    <ol class="steps"><li><span class="step-n">01</span><div><strong>Investigator</strong><details><summary>This is the only allowed scenario and tests the idempotency of the invoice receiver when a job i…</summary><p>This is the only allowed scenario and tests the idempotency of the invoice receiver when a job is delivered again after the invoice was already committed.</p></details></div><span class="step-link"><a href="cases/T03-s1/case.json">frozen case</a></span></li><li><span class="step-n">02</span><div><strong>Experiment</strong><details><summary>BUG_CONFIRMED on the original worker</summary><p>BUG_CONFIRMED on the original worker</p></details></div><span class="step-link"><a href="cases/T03-s1/experiment.json">ledger and deliveries</a></span></li><li><span class="step-n">03</span><div><strong>Repairer</strong><details><summary>Operation op-A-1 suffered a duplicate execution because the worker unconditionally issues a `COM…</summary><p>Operation op-A-1 suffered a duplicate execution because the worker unconditionally issues a `COMMIT_REQUEST` for every run without checking if the commit already succeeded prior to the crash. During the first attempt (`dlv-T03-1-1`), the worker crashed post-commit after the invoice was successfully processed, leaving 1 invoice in the ledger. On the second attempt (`dlv-T03-2-1`), the worker repeated the commit request, causing a duplicate invoice to be added and resulting in an observed total of 2 invoices instead of the expected 1. The child worker script is at fault because it lacks idempotency or state-checking mechanisms before sending commit requests. The worker must be changed to verify the existing ledger state or track completion status to prevent duplicate commits on retry attempts.</p></details></div><span class="step-link"><a href="cases/T03-s1/repair-task-a1.md">task given to Tirion</a></span></li><li><span class="step-n">04</span><div><strong>Tirion</strong><details><summary>REPAIR_FAILED (Tirion failed), attempt 1</summary><p>REPAIR_FAILED (Tirion failed), attempt 1</p></details></div><span class="step-link"><a href="cases/T03-s1/candidate-a1.diff">diff</a></span></li><li><span class="step-n">05</span><div><strong>Verifier</strong><details><summary>No change was proposed and automated repair attempts failed completely, leaving the candidate re…</summary><p>No change was proposed and automated repair attempts failed completely, leaving the candidate revision unknown. The test suite did not execute because no code was provided, meaning critical verification controls (T01 through T07) could not run and any potential regression remains inconclusive. Since no changes were put forward for review, the maintainer should submit a valid code proposal or pull request before requesting verification.</p></details></div><span class="step-link"><a href="cases/T03-s1/verification-a1.json">verification</a></span></li></ol>
+    <h4 class="attempts-head">Every repair attempt, oldest first</h4><ol class="attempts"><li><strong>Attempt 1</strong> <span class="badge bad"><span aria-hidden="true">✗</span> Blocked</span> · Tirion <code>sess_7837ada693e6ecb9</code> · candidate <span class="unknown">Unknown</span> · <a href="cases/T03-s1/candidate-a1.diff">diff</a><ul><li>no change was proposed</li><li>repair status REPAIR_FAILED</li><li>required controls did not run: T01, T02, T03, T04, T05, T06, T07</li><li>candidate revision unknown</li><li>regression on candidate is inconclusive</li><li>test suite did not run (exit code null)</li></ul></li></ol>
+    <ol class="steps"><li><span class="step-n">01</span><div><strong>Investigator</strong><details><summary>This is the only allowed scenario and tests the idempotency of the invoice receiver when a job i…</summary><p>This is the only allowed scenario and tests the idempotency of the invoice receiver when a job is delivered again after the invoice was already committed.</p></details></div><span class="step-link"><a href="cases/T03-s1/case.json">frozen case</a></span></li><li><span class="step-n">02</span><div><strong>Experiment</strong><details><summary>BUG_CONFIRMED on the original worker</summary><p>BUG_CONFIRMED on the original worker</p></details></div><span class="step-link"><a href="cases/T03-s1/experiment.json">ledger and deliveries</a></span></li><li><span class="step-n">03</span><div><strong>Repairer</strong><details><summary>Operation op-A-1 suffered a duplicate execution because the worker unconditionally issues a `COM…</summary><p>Operation op-A-1 suffered a duplicate execution because the worker unconditionally issues a `COMMIT_REQUEST` for every run without checking if the commit already succeeded prior to the crash. During the first attempt (`dlv-T03-1-1`), the worker crashed post-commit after the invoice was successfully processed, leaving 1 invoice in the ledger. On the second attempt (`dlv-T03-2-1`), the worker repeated the commit request, causing a duplicate invoice to be added and resulting in an observed total of 2 invoices instead of the expected 1. The child worker script is at fault because it lacks idempotency or state-checking mechanisms before sending commit requests. The worker must be changed to verify the existing ledger state or track completion status to prevent duplicate commits on retry attempts.</p></details></div><span class="step-link"><a href="cases/T03-s1/repair-task-a1.md">task given to Tirion</a></span></li><li><span class="step-n">04</span><div><strong>Tirion</strong><details><summary>REPAIR_FAILED (Tirion failed), attempt 1</summary><p>REPAIR_FAILED (Tirion failed), attempt 1</p></details></div><span class="step-link"><a href="cases/T03-s1/candidate-a1.diff">diff</a></span></li><li><span class="step-n">05</span><div><strong>Verifier</strong><details><summary>No change was proposed and automated repair attempts failed completely, leaving the candidate re…</summary><p>No change was proposed and automated repair attempts failed completely, leaving the candidate revision unknown. The test suite did not execute because no code was provided, meaning critical verification controls (T01 through T07) could not run and any potential regression remains inconclusive. Since no changes were put forward for review, the maintainer should submit a valid code proposal or pull request before requesting verification.</p></details></div><span class="step-link"><a href="cases/T03-s1/verification-a1.json">verification</a></span></li><li><span class="step-n">06</span><div><strong>SonarQube Cloud</strong><details><summary>Not analysed: the candidate was blocked before analysis.</summary><p>Not analysed: the candidate was blocked before analysis.</p></details></div><span class="step-link"></span></li></ol>
     
     <dl class="facts">
-      <div><dt>Analysis</dt><dd><span class="badge wait"><span aria-hidden="true">◷</span> Awaiting analysis</span></dd></div>
+      <div><dt>Analysis</dt><dd>Not analysed: the candidate was blocked before analysis.</dd></div>
       <div><dt>Tirion session</dt><dd><code>sess_7837ada693e6ecb9</code></dd></div>
       <div><dt>Diff hash</dt><dd><code class="hash">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></dd></div>
       <div><dt>Reasons</dt><dd><ul><li>no change was proposed</li><li>repair status REPAIR_FAILED</li><li>required controls did not run: T01, T02, T03, T04, T05, T06, T07</li><li>candidate revision unknown</li><li>regression on candidate is inconclusive</li><li>test suite did not run (exit code null)</li></ul></dd></div>
