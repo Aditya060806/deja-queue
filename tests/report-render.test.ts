@@ -101,13 +101,15 @@ test('the night in numbers leads the page, with every count over its denominator
   const html = renderReport(m);
   const band = html.slice(html.indexOf('<dl class="numbers"'), html.indexOf('</dl>', html.indexOf('<dl class="numbers"')));
   for (const [label, value] of [
-    ['Scenarios run', '6 of 6'], ['Failures reproduced', '5'], ['Repairs verified', '4 of 5'], ['Attempts rejected', '0'], ['Ready for review', '4'],
+    ['Scenarios run', '6 of 6'], ['Failures reproduced', '5'], ['Repairs verified', '4 of 5'], ['Attempts rejected', '0'], ['Slots succeeded', '21 of 21'],
     ['Rechecks held', '15 of 15'], ['Unattended', '7 h 0 min'], ['Restarts', '0']
   ]) assert.ok(band.includes(`<dt>${label}</dt><dd>${value}</dd>`), `${label}: ${value} in ${band}`);
+  assert.ok(!band.includes('<dt>Ready for review</dt>'), 'a shift shows its slots; the counts above give the cases ready for review');
   assert.ok(html.indexOf('<dl class="numbers"') < html.indexOf('id="h-needs"'), 'the numbers come before Needs you');
   const manual = renderReport(model([aCase('T03-s1')]));
   assert.ok(manual.includes('<dt>Elapsed</dt><dd>Unknown</dd>') || manual.includes('<dt>Elapsed</dt><dd><span class="unknown">Unknown</span></dd>'), 'a run without a shift shows its elapsed time, here unknown');
   assert.ok(!manual.includes('<dt>Unattended</dt>'), 'only a shift claims unattended time');
+  assert.ok(manual.includes('<dt>Ready for review</dt><dd>0</dd>'), 'a manual run has no slots and shows the cases ready for review');
 });
 
 test('the experiments table shows each case\'s attempts and its SonarQube pull request', () => {

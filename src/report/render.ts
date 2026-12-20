@@ -93,7 +93,8 @@ function numbers(model: ReportModel): string {
     ['Failures reproduced', esc(m.confirmedFailures)],
     ['Repairs verified', `${esc(m.repairsVerified)} of ${esc(m.repairsAttempted)}`],
     ['Attempts rejected', esc(rejected)],
-    ['Ready for review', esc(m.readyForReview)],
+    // The counts above already give the cases ready for review; a shift shows its slots instead.
+    model.shift ? ['Slots succeeded', `${esc(model.shift.slots.succeeded)} of ${esc(model.shift.slots.total)}`] : ['Ready for review', esc(m.readyForReview)],
     ['Rechecks held', `${esc(m.rechecksHeld)} of ${esc(m.rechecks)}`],
     [model.shift ? 'Unattended' : 'Elapsed', minutes(t.elapsedMinutes)],
     ['Restarts', esc(t.resumes)]
