@@ -82,6 +82,77 @@ test('the report counts each case once, orders by urgency and reads the restart 
   }
 });
 
+// Supervisor-written: the report shows every attempt, including the ones the verifier rejected, the
+// pull request SonarQube Cloud analysed, and each slot of a shift.
+test('a case keeps every attempt, its pull request, and a shift keeps its slots', () => {
+  const dir = folder();
+  try {
+    write(dir, 'shift.json', {
+      createdAt: at(0), endsAt: at(420), hours: 7, slotMinutes: 20, status: 'finished', agentModel: 'google:m', tirionModel: 't', baseRevision: 'f'.repeat(40),
+      slots: [
+        { index: 1, kind: 'investigate', batchId: 'b01', caseId: 'T02-s1', status: 'succeeded', note: 'verdict READY_FOR_REVIEW', startedAt: at(0), finishedAt: at(5) },
+        { index: 2, kind: 'recheck', batchId: 'b02', caseId: 'T02-s1', seed: 2, status: 'succeeded', note: 'recheck HELD', startedAt: at(20), finishedAt: at(21) },
+        { index: 3, kind: 'analysis', status: 'failed', note: 'boom', startedAt: at(40) }
+      ]
+    });
+    write(dir, 'cases/T02-s1/receipt.json', receipt('T02-s1', {
+      verdict: 'READY_FOR_REVIEW', attempts: 2,
+      latest: { repairStatus: 'PROPOSED', tirionStatus: 'succeeded', tirionSessionId: 'sess_b', candidateRevision: 'b'.repeat(40), diffSha256: 'd'.repeat(64) },
+      analysis: { status: 'passed', url: 'https://sonarcloud.io/summary/new_code?id=p&pullRequest=8', analyzedRevision: 'b'.repeat(40) },
+      evidence: ['case.json', 'candidate-a1.diff', 'candidate-a2.diff', 'decision-a1.json', 'decision-a2.json', 'publish-a2.json', 'receipt.json', 'repair-a1.json', 'repair-a2.json', 'verification-a1.json', 'verification-a2.json']
+    }));
+    write(dir, 'cases/T02-s1/repair-a1.json', { status: 'PROPOSED', candidateRevision: 'a'.repeat(40), tirion: { tirionSessionId: 'sess_a' } });
+    write(dir, 'cases/T02-s1/repair-a2.json', { status: 'PROPOSED', candidateRevision: 'b'.repeat(40), tirion: { tirionSessionId: 'sess_b' } });
+    write(dir, 'cases/T02-s1/decision-a1.json', { verdict: 'BLOCKED', reasons: ['control T02 failed', 'control T03 failed'] });
+    write(dir, 'cases/T02-s1/verification-a1.json', { verdict: 'BLOCKED', reasons: ['ignored: the decision wins'] });
+    write(dir, 'cases/T02-s1/verification-a2.json', { verdict: 'AWAITING_ANALYSIS', reasons: ['analysis is pending or missing'] });
+    write(dir, 'cases/T02-s1/decision-a2.json', { verdict: 'READY_FOR_REVIEW', reasons: [] });
+    write(dir, 'cases/T02-s1/publish-a2.json', { branch: 'candidate/x', revision: 'b'.repeat(40), prNumber: 8, prUrl: 'https://github.com/o/r/pull/8' });
+    write(dir, 'cases/T05-s1/receipt.json', receipt('T05-s1', { verdict: 'NO_FAILURE_OBSERVED', experimentStatus: 'NO_FAILURE_OBSERVED', attempts: 0 }));
+    write(dir, 'cases/T06-s1/receipt.json', receipt('T06-s1', { verdict: 'AWAITING_ANALYSIS', attempts: 1, evidence: ['receipt.json', 'repair-a1.json', 'verification-a1.json'] }));
+    write(dir, 'cases/T06-s1/repair-a1.json', { status: 'PROPOSED', candidateRevision: 'c'.repeat(40), tirion: { tirionSessionId: 'sess_c' } });
+    write(dir, 'cases/T06-s1/verification-a1.json', { verdict: 'AWAITING_ANALYSIS', reasons: ['analysis is pending or missing'] });
+
+    const m = buildReportModel(dir, at(500));
+    assert.deepStrictEqual(m.problems, [], 'an optional file that does not exist is not a problem');
+    const t02 = m.cases.find(c => c.caseId === 'T02-s1')!;
+    assert.deepStrictEqual(t02.history, [
+      { attempt: 1, verdict: 'BLOCKED', reasons: ['control T02 failed', 'control T03 failed'], repairStatus: 'PROPOSED', tirionSessionId: 'sess_a', candidateRevision: 'a'.repeat(40), diff: 'candidate-a1.diff' },
+      { attempt: 2, verdict: 'READY_FOR_REVIEW', reasons: [], repairStatus: 'PROPOSED', tirionSessionId: 'sess_b', candidateRevision: 'b'.repeat(40), diff: 'candidate-a2.diff' }
+    ]);
+    assert.deepStrictEqual(t02.pullRequest, { number: 8, url: 'https://github.com/o/r/pull/8' });
+    const t06 = m.cases.find(c => c.caseId === 'T06-s1')!;
+    assert.deepStrictEqual(t06.history, [{ attempt: 1, verdict: 'AWAITING_ANALYSIS', reasons: ['analysis is pending or missing'], repairStatus: 'PROPOSED', tirionSessionId: 'sess_c', candidateRevision: 'c'.repeat(40), diff: null }], 'a decision is optional, and an unlisted diff is not linked');
+    assert.strictEqual(t06.pullRequest, null);
+    assert.deepStrictEqual(m.cases.find(c => c.caseId === 'T05-s1')!.history, []);
+    assert.deepStrictEqual(m.shift!.slotList, [
+      { index: 1, kind: 'investigate', batchId: 'b01', caseId: 'T02-s1', seed: null, status: 'succeeded', note: 'verdict READY_FOR_REVIEW', startedAt: at(0), finishedAt: at(5) },
+      { index: 2, kind: 'recheck', batchId: 'b02', caseId: 'T02-s1', seed: 2, status: 'succeeded', note: 'recheck HELD', startedAt: at(20), finishedAt: at(21) },
+      { index: 3, kind: 'analysis', batchId: null, caseId: null, seed: null, status: 'failed', note: 'boom', startedAt: at(40), finishedAt: null }
+    ]);
+  } finally {
+    fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+  }
+});
+
+test('a damaged attempt file is a problem in the report, not a crash', () => {
+  const dir = folder();
+  try {
+    write(dir, 'cases/T03-s1/receipt.json', receipt('T03-s1', { verdict: 'BLOCKED', attempts: 2, evidence: 'not a list' }));
+    write(dir, 'cases/T03-s1/repair-a1.json', '{ torn');
+    write(dir, 'cases/T03-s1/repair-a2.json', { status: 'PROPOSED', candidateRevision: 'b'.repeat(40), tirion: { tirionSessionId: 'sess_b' } });
+    write(dir, 'cases/T03-s1/verification-a2.json', { verdict: 'BLOCKED', reasons: 'not a list' });
+    const m = buildReportModel(dir, at(500));
+    const c = m.cases.find(x => x.caseId === 'T03-s1')!;
+    assert.deepStrictEqual(c.history.map(h => h.attempt), [2], 'the damaged attempt is left out');
+    assert.deepStrictEqual(c.history[0].reasons, []);
+    assert.strictEqual(c.history[0].diff, null);
+    assert.ok(m.problems.length === 1 && m.problems[0].startsWith('cases/T03-s1/repair-a1.json'), m.problems.join('; '));
+  } finally {
+    fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+  }
+});
+
 test('an empty run folder gives zero counts, unknown times and a plain greeting', () => {
   const dir = folder();
   try {

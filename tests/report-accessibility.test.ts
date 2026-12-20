@@ -126,7 +126,8 @@ function aCase(caseId: string, extra: Partial<ReportCase> = {}): ReportCase {
     caseId, scenario: caseId.slice(0, 3), title: `${caseId} title`, seed: 1, experimentStatus: 'BUG_CONFIRMED', verdict: 'AWAITING_ANALYSIS', reasons: [], nextAction: 'Wait for analysis.',
     attempts: 1, repairStatus: 'PROPOSED', tirionStatus: 'succeeded', tirionSessionId: 'sess_1', candidateRevision: 'c'.repeat(40), diffSha256: 'd'.repeat(64), originalRevision: 'a'.repeat(40),
     invoices: { original: 2, candidate: 1 }, controls: [{ id: 'T05', original: 'PASS', candidate: 'PASS' }, { id: 'T03', original: 'FAIL', candidate: 'PASS' }], analysis: { status: 'missing' },
-    notes: { investigator: 'why', repairer: 'brief', verifier: 'summary' }, rechecks: [{ seed: 2, status: 'HELD', candidateFailures: 0, originalFailures: 5 }], evidence: ['case.json', 'receipt.json'],
+    notes: { investigator: 'why', repairer: 'brief', verifier: 'summary' }, rechecks: [{ seed: 2, status: 'HELD', candidateFailures: 0, originalFailures: 5 }], evidence: ['case.json', 'receipt.json', 'candidate-a1.diff', 'candidate-a2.diff'],
+    history: [{ attempt: 1, verdict: 'BLOCKED', reasons: ['control T02 failed'], repairStatus: 'PROPOSED', tirionSessionId: 'sess_0', candidateRevision: 'e'.repeat(40), diff: 'candidate-a1.diff' }, { attempt: 2, verdict: 'AWAITING_ANALYSIS', reasons: [], repairStatus: 'PROPOSED', tirionSessionId: 'sess_1', candidateRevision: 'c'.repeat(40), diff: 'candidate-a2.diff' }], pullRequest: { number: 7, url: 'https://github.com/o/r/pull/7' },
     ...extra
   };
 }
@@ -145,7 +146,7 @@ function everyState(): ReportModel {
   return {
     runId: 'every-state',
     generatedAt: '2026-12-20T00:30:00.000Z',
-    shift: { createdAt: '2026-12-19T17:00:00.000Z', endsAt: '2026-12-20T00:00:00.000Z', hours: 7, slotMinutes: 20, status: 'finished', agentModel: 'google:m', tirionModel: 'm', revision: 'a'.repeat(40), slots: { total: 21, succeeded: 20, failed: 1, byKind: { investigate: 6, recheck: 15 } } },
+    shift: { createdAt: '2026-12-19T17:00:00.000Z', endsAt: '2026-12-20T00:00:00.000Z', hours: 7, slotMinutes: 20, status: 'finished', agentModel: 'google:m', tirionModel: 'm', revision: 'a'.repeat(40), slots: { total: 21, succeeded: 20, failed: 1, byKind: { investigate: 6, recheck: 15 } }, slotList: [{ index: 1, kind: 'investigate', batchId: 'b01', caseId: 'T03-s1', seed: null, status: 'succeeded', note: 'verdict AWAITING_ANALYSIS', startedAt: '2026-12-19T17:00:00.000Z', finishedAt: '2026-12-19T17:05:00.000Z' }, { index: 2, kind: 'recheck', batchId: 'b02', caseId: 'T03-s1', seed: 2, status: 'failed', note: 'boom', startedAt: '2026-12-19T17:20:00.000Z', finishedAt: null }] },
     timeline: { firstEventAt: '2026-12-19T17:00:00.000Z', lastEventAt: '2026-12-20T00:00:00.000Z', elapsedMinutes: 420, events: 3, workflowSteps: 1, waits: 1, waitMinutes: 10, resumes: 1, ownerReclaims: 1, failures: 1 },
     repeatedAfterRestart: [],
     repeatedCount: 0,

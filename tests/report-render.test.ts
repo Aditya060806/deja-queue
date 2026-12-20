@@ -30,6 +30,7 @@ function aCase(caseId: string, extra: Partial<ReportCase> = {}): ReportCase {
     attempts: 1, repairStatus: 'PROPOSED', tirionStatus: 'succeeded', tirionSessionId: 'sess_1', candidateRevision: 'c'.repeat(40), diffSha256: 'd'.repeat(64), originalRevision: 'a'.repeat(40),
     invoices: { original: 2, candidate: 1 }, controls: [{ id: 'T05', original: 'PASS', candidate: 'PASS' }], analysis: { status: 'missing' },
     notes: { investigator: 'why', repairer: 'brief', verifier: 'summary' }, rechecks: [], evidence: ['case.json', 'receipt.json'],
+    history: [], pullRequest: null,
     ...extra
   };
 }

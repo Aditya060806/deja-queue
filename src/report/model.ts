@@ -29,6 +29,8 @@ export interface ReportCase {
   notes: { investigator: string | null; repairer: string | null; verifier: string | null };
   rechecks: Array<{ seed: number; status: string; candidateFailures: number | null; originalFailures: number | null }>;
   evidence: string[];
+  history: Array<{ attempt: number; verdict: string | null; reasons: string[]; repairStatus: string | null; tirionSessionId: string | null; candidateRevision: string | null; diff: string | null }>;
+  pullRequest: { number: number; url: string } | null;
 }
 
 export interface TraceEvent { ts: string; seq: number; pid: number | null; kind: string; batchId: string | null; caseId: string | null; status: string | null; note: string | null }
@@ -46,6 +48,7 @@ export interface ReportModel {
     tirionModel: string;
     revision: string | null;
     slots: { total: number; succeeded: number; failed: number; byKind: Record<string, number> };
+    slotList: Array<{ index: number; kind: string; batchId: string | null; caseId: string | null; seed: number | null; status: string; note: string | null; startedAt: string | null; finishedAt: string | null }>;
   };
   timeline: {
     firstEventAt: string | null;
@@ -145,6 +148,10 @@ function text(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value : null;
 }
 
+function strings(value: unknown): string[] {
+  return Array.isArray(value) ? value.map(String) : [];
+}
+
 function readEvents(publicDir: string, problems: string[]): any[] {
   const file = path.join(publicDir, 'events.jsonl');
   if (!fs.existsSync(file)) return [];
@@ -198,7 +205,7 @@ function repeatedSteps(events: any[]): Array<{ batchId: string; nodeIds: string[
   return out;
 }
 
-function caseFrom(receipt: any, rechecks: ReportCase['rechecks']): ReportCase {
+function caseFrom(receipt: any, rechecks: ReportCase['rechecks'], history: ReportCase['history'], pullRequest: ReportCase['pullRequest']): ReportCase {
   const notes = receipt.agentNotes ?? {};
   return {
     caseId: receipt.caseId,
@@ -225,7 +232,9 @@ function caseFrom(receipt: any, rechecks: ReportCase['rechecks']): ReportCase {
       verifier: text(notes.verifier?.summary)
     },
     rechecks,
-    evidence: Array.isArray(receipt.evidence) ? receipt.evidence.map(String) : []
+    evidence: Array.isArray(receipt.evidence) ? receipt.evidence.map(String) : [],
+    history,
+    pullRequest
   };
 }
 
@@ -250,7 +259,18 @@ export function buildReportModel(publicDir: string, generatedAt: string = new Da
       succeeded: slots.filter(s => s.status === 'succeeded').length,
       failed: slots.filter(s => s.status === 'failed').length,
       byKind: slots.reduce((acc: Record<string, number>, s) => ({ ...acc, [s.kind]: (acc[s.kind] ?? 0) + 1 }), {})
-    }
+    },
+    slotList: slots.map(s => ({
+      index: s.index,
+      kind: s.kind,
+      batchId: text(s.batchId),
+      caseId: text(s.caseId),
+      seed: typeof s.seed === 'number' ? s.seed : null,
+      status: s.status,
+      note: text(s.note),
+      startedAt: text(s.startedAt),
+      finishedAt: text(s.finishedAt)
+    }))
   } : null;
 
   const cases: ReportCase[] = [];
@@ -273,7 +293,43 @@ export function buildReportModel(publicDir: string, generatedAt: string = new Da
       .filter(Boolean)
       .map((r: any) => ({ seed: r.seed, status: r.status, candidateFailures: r.candidateFailures ?? null, originalFailures: r.originalFailures ?? null }))
       .sort((a, b) => a.seed - b.seed);
-    cases.push(caseFrom(receipt, rechecks));
+
+    const history: ReportCase['history'] = [];
+    let pullRequest: ReportCase['pullRequest'] = null;
+    if (typeof receipt.attempts === 'number') {
+      for (let n = 1; n <= receipt.attempts; n++) {
+        const repairFile = path.join(dir, `repair-a${n}.json`);
+        if (!fs.existsSync(repairFile)) continue;
+        const repair = readJson(repairFile, problems, publicDir);
+        // A damaged repair file is already listed as a problem; its attempt is left out.
+        if (!repair) continue;
+        const decisionFile = path.join(dir, `decision-a${n}.json`);
+        const decision = fs.existsSync(decisionFile) ? readJson(decisionFile, problems, publicDir) : null;
+        const verificationFile = path.join(dir, `verification-a${n}.json`);
+        const verification = fs.existsSync(verificationFile) ? readJson(verificationFile, problems, publicDir) : null;
+
+        const evidence = Array.isArray(receipt.evidence) ? receipt.evidence : [];
+        history.push({
+          attempt: n,
+          verdict: text(decision?.verdict ?? verification?.verdict),
+          reasons: strings(Array.isArray(decision?.reasons) ? decision.reasons : verification?.reasons),
+          repairStatus: text(repair.status),
+          tirionSessionId: text(repair.tirion?.tirionSessionId),
+          candidateRevision: text(repair.candidateRevision),
+          diff: evidence.includes(`candidate-a${n}.diff`) ? `candidate-a${n}.diff` : null
+        });
+      }
+
+      const lastPublish = path.join(dir, `publish-a${receipt.attempts}.json`);
+      if (fs.existsSync(lastPublish)) {
+        const pub = readJson(lastPublish, problems, publicDir);
+        if (pub && typeof pub.prNumber === 'number' && typeof pub.prUrl === 'string') {
+          pullRequest = { number: pub.prNumber, url: pub.prUrl };
+        }
+      }
+    }
+
+    cases.push(caseFrom(receipt, rechecks, history, pullRequest));
   }
   const rank = (v: string) => (VERDICT_ORDER.includes(v) ? VERDICT_ORDER.indexOf(v) : VERDICT_ORDER.length);
   cases.sort((a, b) => rank(a.verdict) - rank(b.verdict) || a.caseId.localeCompare(b.caseId));
