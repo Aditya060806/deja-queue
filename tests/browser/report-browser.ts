@@ -1,7 +1,8 @@
 // T15 in a real browser, supervisor-written. Opens a saved morning report in headless Edge or
 // Chrome through the DevTools protocol, with no dependency beyond Node: it walks the page with the
 // Tab key at phone, 200%-zoom and desktop widths, operates every kind of control from the keyboard,
-// records any network request, and saves one screenshot per width.
+// records any network request, and with --shots saves two screenshots per width: the screen after
+// the walk, and the whole page.
 //
 //   node --import tsx tests/browser/report-browser.ts --run night-20261219 [--out DIR] [--shots DIR]
 //
@@ -230,6 +231,11 @@ async function checkWidth(cdp: Cdp, url: string, view: (typeof WIDTHS)[number], 
     const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
     fs.mkdirSync(path.dirname(shotPath), { recursive: true });
     fs.writeFileSync(shotPath, Buffer.from(shot.data, 'base64'));
+    // The whole page as well, for reviewing the layout below the first screen.
+    const metrics = await cdp.send('Page.getLayoutMetrics');
+    const size = metrics.cssContentSize ?? metrics.contentSize;
+    const whole = await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: Math.ceil(size.width), height: Math.ceil(size.height), scale: 1 } });
+    fs.writeFileSync(shotPath.replace(/\.png$/, '-page.png'), Buffer.from(whole.data, 'base64'));
   }
   return { view: `${view.name} ${view.width}x${view.height}`, focusable: expected.length, reachedByTab: visited.length, tabOrder: visited.map(v => `${v.tag}:${v.label}`), actions, networkRequests: requests.length, problems };
 }
@@ -282,9 +288,16 @@ async function main(argv: string[]): Promise<number> {
     console.log(summary.passed ? `PASS ${summary.browser}` : `FAIL ${summary.browser}`);
     return summary.passed ? 0 : 1;
   } finally {
+    const exited = new Promise(r => proc.once('exit', r));
     proc.kill();
-    await new Promise(r => setTimeout(r, 500));
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    await Promise.race([exited, new Promise(r => setTimeout(r, 2000))]);
+    try {
+      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
+    } catch (err) {
+      // The browser can hold its profile a little after it exits. A leftover temporary folder does
+      // not change the result of the check.
+      console.error(`warning: the temporary browser profile could not be removed (${(err as NodeJS.ErrnoException).code}); delete it later`);
+    }
   }
 }
 

@@ -23,7 +23,9 @@ const STATUS: Record<string, { label: string; icon: string; tone: string }> = {
   PASS: { label: 'Pass', icon: '✓', tone: 'ok' },
   FAIL: { label: 'Fail', icon: '✗', tone: 'bad' },
   HELD: { label: 'Held', icon: '✓', tone: 'ok' },
-  REGRESSED: { label: 'Regressed', icon: '✗', tone: 'bad' }
+  REGRESSED: { label: 'Regressed', icon: '✗', tone: 'bad' },
+  SUCCEEDED: { label: 'Succeeded', icon: '✓', tone: 'ok' },
+  FAILED: { label: 'Failed', icon: '✗', tone: 'bad' }
 };
 
 function badge(status: string | null | undefined): string {
@@ -80,6 +82,91 @@ function counts(model: ReportModel): string {
   return `<ul class="counts">${items.map(([v, n, label]) => `<li><a href="#all" data-filter="${v}" class="${STATUS[v].tone}"><span class="n">${n}</span> ${label}</a></li>`).join('')}</ul>`;
 }
 
+// The night in numbers: what a reader needs in the first 30 seconds, each count over its total.
+// Only a shift claims unattended time; a manual run shows its elapsed time.
+function numbers(model: ReportModel): string {
+  const m = model.measures;
+  const t = model.timeline;
+  const rejected = model.cases.reduce((n, c) => n + c.history.filter(h => h.verdict === 'BLOCKED').length, 0);
+  const items: Array<[string, string]> = [
+    ['Scenarios run', `${esc(m.scenariosRun)} of ${esc(m.scenariosPlanned)}`],
+    ['Failures reproduced', esc(m.confirmedFailures)],
+    ['Repairs verified', `${esc(m.repairsVerified)} of ${esc(m.repairsAttempted)}`],
+    ['Attempts rejected', esc(rejected)],
+    ['Ready for review', esc(m.readyForReview)],
+    ['Rechecks held', `${esc(m.rechecksHeld)} of ${esc(m.rechecks)}`],
+    [model.shift ? 'Unattended' : 'Elapsed', minutes(t.elapsedMinutes)],
+    ['Restarts', esc(t.resumes)]
+  ];
+  return `<dl class="numbers">${items.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+}
+
+function analysisBadge(a: ReportCase['analysis']): string {
+  if (a.status === 'passed') return badge('PASS');
+  if (a.status === 'failed') return badge('FAIL');
+  return badge(a.status === 'timeout' ? 'INCONCLUSIVE' : 'AWAITING_ANALYSIS');
+}
+
+// "2", or "2 (1 rejected)" when the verifier blocked some of the attempts.
+function attemptsCell(c: ReportCase): string {
+  if (c.attempts === 0) return 'No repair';
+  const rejected = c.history.filter(h => h.verdict === 'BLOCKED').length;
+  return rejected > 0 ? `${esc(c.attempts)} (${esc(rejected)} rejected)` : esc(c.attempts);
+}
+
+function sonarCell(c: ReportCase): string {
+  if (c.pullRequest) return `${externalLink(c.pullRequest.url, `PR #${c.pullRequest.number}`)} ${analysisBadge(c.analysis)}`;
+  if (c.analysis.status === 'passed' || c.analysis.status === 'failed') return analysisBadge(c.analysis);
+  if (c.attempts === 0) return 'No candidate';
+  if (c.verdict === 'BLOCKED') return 'Not analysed';
+  return analysisBadge(c.analysis);
+}
+
+// What SonarQube Cloud concluded, as plain text for the receipt's steps.
+function analysisText(c: ReportCase): string {
+  const a = c.analysis;
+  const rev = a.analyzedRevision ? ` for revision ${a.analyzedRevision.slice(0, 8)}` : '';
+  if (a.status === 'passed') return `The quality gate passed${rev}.`;
+  if (a.status === 'failed') return `The quality gate failed${rev}.`;
+  if (a.status === 'timeout') return 'The analysis did not arrive in time, so the case is inconclusive.';
+  if (c.verdict === 'BLOCKED') return 'Not analysed: the candidate was blocked before analysis.';
+  return a.note ? `Not analysed yet: ${a.note}` : 'Not analysed yet.';
+}
+
+function attemptList(c: ReportCase): string {
+  if (c.history.length === 0) return '';
+  const items = c.history.map(h => {
+    const session = h.tirionSessionId ? ` · Tirion <code>${esc(h.tirionSessionId)}</code>` : '';
+    const diff = h.diff ? ` · ${evidenceLink(c, h.diff, 'diff')}` : '';
+    const reasons = h.reasons.length > 0 ? `<ul>${h.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '';
+    return `<li><strong>Attempt ${esc(h.attempt)}</strong> ${badge(h.verdict)}${session} · candidate ${short(h.candidateRevision)}${diff}${reasons}</li>`;
+  });
+  return `<h4 class="attempts-head">Every repair attempt, oldest first</h4><ol class="attempts">${items.join('')}</ol>`;
+}
+
+function slotBadge(status: string): string {
+  if (status === 'succeeded') return badge('SUCCEEDED');
+  if (status === 'failed') return badge('FAILED');
+  return badge(status);
+}
+
+// The time of day in UTC, for a list whose date is stated once above it.
+function clock(ts: string | null): string {
+  if (!ts) return '<span class="unknown">Unknown</span>';
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime()) ? esc(ts) : `<time datetime="${esc(d.toISOString())}">${esc(d.toISOString().slice(11, 16))}</time>`;
+}
+
+// Each slot of a shift on one line: when it started, its work, its case, its result and its note.
+function slotList(slots: NonNullable<ReportModel['shift']>['slotList']): string {
+  if (slots.length === 0) return '';
+  const items = slots.map(s => {
+    const target = `${s.caseId ? `<code>${esc(s.caseId)}</code>` : ''}${s.seed === null ? '' : ` seed ${esc(s.seed)}`}`;
+    return `<li><span class="t">${clock(s.startedAt)}</span><span class="k">${esc(s.kind)}</span><span class="c">${target}</span><span class="r">${slotBadge(s.status)}</span><span class="n">${s.note ? esc(s.note) : ''}</span></li>`;
+  });
+  return `<details open><summary>${esc(slots.length)} slots, times in UTC</summary><ol class="slots">${items.join('')}</ol></details>`;
+}
+
 function needsYou(model: ReportModel): string {
   if (model.needsYou.length === 0) return '<p>Nothing needs you this morning.</p>';
   return `<ul class="needs">${model.needsYou.map(n => `<li><a href="#case-${esc(n.caseId)}"><span class="case-title">${unknown(n.title)}</span></a> ${badge(n.verdict)}<span class="next">${unknown(n.nextAction)}</span></li>`).join('')}</ul>`;
@@ -90,16 +177,17 @@ function allExperiments(model: ReportModel): string {
   const rows = model.cases.map(c => `<tr data-verdict="${esc(c.verdict)}">
       <td><a href="#case-${esc(c.caseId)}"><code>${esc(c.caseId)}</code></a></td>
       <td>${unknown(c.title)}</td>
-      <td>${esc((c.experimentStatus ?? 'Unknown').replace(/_/g, ' ').toLowerCase())}</td>
       <td>${badge(c.verdict)}</td>
       <td class="num">${c.invoices ? esc(c.invoices.original) : '<span class="unknown">Unknown</span>'}</td>
       <td class="num">${c.invoices ? esc(c.invoices.candidate) : '<span class="unknown">Unknown</span>'}</td>
+      <td>${attemptsCell(c)}</td>
+      <td>${sonarCell(c)}</td>
     </tr>`).join('');
   return `<label class="filter">Show <select id="verdict-filter"><option value="ALL">All statuses</option>${verdicts.map(v => `<option value="${esc(v)}">${esc(STATUS[v]?.label ?? v)}</option>`).join('')}</select></label>
   <p id="showing" aria-live="polite">Showing ${model.cases.length} of ${model.cases.length}</p>
   <div class="scroll"><table id="experiments">
-    <thead><tr><th scope="col">Case</th><th scope="col">Scenario</th><th scope="col">Experiment</th><th scope="col">Verdict</th><th scope="col" class="num">Invoices before</th><th scope="col" class="num">Invoices after</th></tr></thead>
-    <tbody>${rows || '<tr><td colspan="6">No cases yet. Start one with <code>npm run investigate -- --run ID</code>.</td></tr>'}</tbody>
+    <thead><tr><th scope="col">Case</th><th scope="col">Scenario</th><th scope="col">Verdict</th><th scope="col" class="num">Invoices before</th><th scope="col" class="num">Invoices after</th><th scope="col">Attempts</th><th scope="col">SonarQube</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="7">No cases yet. Start one with <code>npm run investigate -- --run ID</code>.</td></tr>'}</tbody>
   </table></div>`;
 }
 
@@ -139,9 +227,10 @@ function receipt(model: ReportModel, c: ReportCase): string {
         <tbody><tr class="total"><th scope="row">Invoices for this order</th><td class="big">${esc(c.invoices.original)}</td><td class="big">${esc(c.invoices.candidate)}</td></tr>${controls}</tbody>
       </table></div>`
     : `<p class="unknown">${c.attempts > 0 ? 'The verifier ran no behaviour checks on this attempt.' : 'No repair was requested for this case.'}</p>`;
-  const analysis = c.analysis.status === 'passed' || c.analysis.status === 'failed'
-    ? `${badge(c.analysis.status === 'passed' ? 'PASS' : 'FAIL')} ${externalLink(c.analysis.url, 'SonarQube Cloud analysis')}${c.analysis.analyzedRevision ? ` of ${short(c.analysis.analyzedRevision)}` : ''}`
-    : `${badge(c.analysis.status === 'timeout' ? 'INCONCLUSIVE' : 'AWAITING_ANALYSIS')}${c.analysis.note ? ` <span class="note">${esc(c.analysis.note)}</span>` : ''}`;
+  const analysed = c.analysis.status === 'passed' || c.analysis.status === 'failed';
+  let analysis = `${analysisBadge(c.analysis)}${c.analysis.note ? ` <span class="note">${esc(c.analysis.note)}</span>` : ''}`;
+  if (analysed) analysis = `${analysisBadge(c.analysis)} ${externalLink(c.analysis.url, 'SonarQube Cloud analysis')}${c.analysis.analyzedRevision ? ` of ${short(c.analysis.analyzedRevision)}` : ''}`;
+  else if (c.verdict === 'BLOCKED') analysis = 'Not analysed: the candidate was blocked before analysis.';
   const steps = [
     ['Investigator', c.notes.investigator, evidenceLink(c, 'case.json', 'frozen case')],
     ['Experiment', `${c.experimentStatus ?? 'Unknown'} on the original worker`, evidenceLink(c, 'experiment.json', 'ledger and deliveries')],
@@ -149,9 +238,16 @@ function receipt(model: ReportModel, c: ReportCase): string {
     ['Tirion', c.attempts ? `${c.repairStatus ?? 'Unknown'} (Tirion ${c.tirionStatus ?? 'unknown'}), attempt ${c.attempts}` : null, evidenceLink(c, `candidate-a${c.attempts || 1}.diff`, 'diff')],
     ['Verifier', c.notes.verifier, evidenceLink(c, `verification-a${c.attempts || 1}.json`, 'verification')]
   ].filter(([, textValue], i) => i < 2 || c.attempts > 0 || textValue);
+  if (c.attempts > 0) {
+    let link = '';
+    if (c.pullRequest) link = externalLink(c.pullRequest.url, `PR #${c.pullRequest.number}`);
+    else if (c.analysis.url) link = externalLink(c.analysis.url, 'analysis');
+    steps.push(['SonarQube Cloud', analysisText(c), link]);
+  }
   const rechecks = c.rechecks.length
     ? `<p class="rechecks"><strong>Rechecks with new seeds:</strong> ${c.rechecks.map(r => `seed ${esc(r.seed)} ${badge(r.status)}`).join(' · ')}</p>`
     : '';
+  const attempts = attemptList(c);
   const command = `npm run replay -- --run ${model.runId} --case ${c.caseId}`;
   return `<article class="receipt" id="case-${esc(c.caseId)}" aria-labelledby="title-${esc(c.caseId)}">
     <header class="receipt-head">
@@ -161,6 +257,7 @@ function receipt(model: ReportModel, c: ReportCase): string {
     </header>
     <p class="sub">Scenario ${unknown(c.scenario)} · seed ${unknown(c.seed)} · original revision ${short(c.originalRevision)}${c.candidateRevision ? ` · candidate ${short(c.candidateRevision)}` : ''}</p>
     ${comparison}
+    ${attempts}
     <ol class="steps">${steps.map(([who, what, link], i) => `<li><span class="step-n">${String(i + 1).padStart(2, '0')}</span><div><strong>${esc(who)}</strong><details><summary>${what ? esc(String(what).slice(0, 96)) + (String(what).length > 96 ? '…' : '') : 'Unknown'}</summary><p>${unknown(what)}</p></details></div><span class="step-link">${link}</span></li>`).join('')}</ol>
     ${rechecks}
     <dl class="facts">
@@ -229,6 +326,17 @@ select,button{font:inherit;padding:4px 8px;border:1px solid var(--ink);backgroun
 .ledger-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin:0}
 .ledger-list div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dotted var(--rule);padding:6px 0}
 .ledger-list dt{color:var(--wait)}.ledger-list dd{margin:0;text-align:right}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 0;margin:16px 0 8px;padding:8px 0;border:1px solid var(--rule);border-radius:6px;background:#fff;box-shadow:0 1px 0 var(--rule)}
+.numbers div{display:flex;flex-direction:column;gap:2px;padding:8px 18px}
+.numbers dd{order:-1;margin:0;font-size:28px;line-height:1.15;font-weight:800}
+.numbers dt{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--wait)}
+.attempts-head{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--wait);margin:14px 0 2px}
+.attempts{list-style:none;padding:0;margin:0 0 14px;max-width:760px}
+.attempts>li{padding:8px 0;border-bottom:1px solid var(--soft);font-size:14px;overflow-wrap:anywhere}
+.attempts ul{margin:4px 0 0;padding-left:20px;color:var(--wait)}
+.slots{list-style:none;padding:0;margin:8px 0;font-size:14px}
+.slots li{display:grid;grid-template-columns:3.5em 7em 11em 9em minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--soft)}
+.slots .n{color:var(--wait);overflow-wrap:anywhere}
 .receipt{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:20px 22px;margin:20px 0;box-shadow:0 1px 0 var(--rule)}
 .receipt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .receipt-head h3{flex:1 1 320px}
@@ -262,8 +370,8 @@ select,button{font:inherit;padding:4px 8px;border:1px solid var(--ink);backgroun
 .pid{color:var(--wait)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:10px;font-size:14px}
-@media (min-width:900px){.night{display:grid;grid-template-columns:1fr 1fr;gap:28px}.night h2{grid-column:1/-1}}
-@media (max-width:720px){.headline{font-size:26px}.facts div{grid-template-columns:1fr}.steps li{grid-template-columns:30px 1fr}.step-link{grid-column:2}.masthead nav{margin-left:0}}
+@media (min-width:900px){.night{display:grid;grid-template-columns:1fr 1fr;gap:28px}.night h2,.night .slot-block{grid-column:1/-1}}
+@media (max-width:720px){.headline{font-size:26px}.facts div{grid-template-columns:1fr}.steps li{grid-template-columns:30px 1fr}.step-link{grid-column:2}.masthead nav{margin-left:0}.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}.numbers div{padding:8px 14px}.slots li{display:flex;flex-wrap:wrap;gap:2px 10px}}
 @media print{.replay button,#verdict-filter{display:none}}
 `;
 
@@ -305,10 +413,11 @@ export function renderReport(model: ReportModel): string {
   <h1 id="h-handover" class="headline">${esc(first)}</h1>
   ${rest ? `<p class="lede">${esc(rest)}</p>` : ''}
   ${counts(model)}
+  ${numbers(model)}
 </section>
 <section aria-labelledby="h-needs"><h2 id="h-needs">Needs you</h2>${needsYou(model)}</section>
 <section id="all" aria-labelledby="h-all"><h2 id="h-all">All experiments</h2>${allExperiments(model)}</section>
-<section class="night" aria-labelledby="h-shift"><h2 id="h-shift">The shift</h2><div>${shift(model)}</div><div id="recovery"><h3>Recovery</h3>${trace(model)}</div></section>
+<section class="night" aria-labelledby="h-shift"><h2 id="h-shift">The shift</h2><div>${shift(model)}</div><div id="recovery"><h3>Recovery</h3>${trace(model)}</div>${model.shift?.slotList.length ? `<div class="slot-block">${slotList(model.shift.slotList)}</div>` : ''}</section>
 <section aria-labelledby="h-receipts"><h2 id="h-receipts">Incident receipts</h2>${model.cases.map(c => receipt(model, c)).join('') || '<p>No receipts yet.</p>'}</section>
 ${model.problems.length ? `<section aria-labelledby="h-problems"><h2 id="h-problems">Problems reading the run</h2><ul>${model.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>` : ''}
 </main>

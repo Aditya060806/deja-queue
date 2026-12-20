@@ -91,6 +91,96 @@ test('the experiment list states how many rows show, and each receipt has its re
   assert.ok(html.includes('Human approval is required before any merge.'));
 });
 
+// Supervisor-written: what a judge needs in the first 30 seconds, each from fields of the model.
+test('the night in numbers leads the page, with every count over its denominator', () => {
+  const shift = { createdAt: '2026-12-19T11:46:18.988Z', endsAt: '2026-12-19T18:46:18.988Z', hours: 7, slotMinutes: 20, status: 'finished', agentModel: 'google:m', tirionModel: 't', revision: 'f'.repeat(40), slots: { total: 21, succeeded: 21, failed: 0, byKind: { investigate: 6, recheck: 15 } }, slotList: [] };
+  const timeline = { firstEventAt: '2026-12-19T11:46:18.990Z', lastEventAt: '2026-12-19T18:46:19.006Z', elapsedMinutes: 420, events: 596, workflowSteps: 149, waits: 21, waitMinutes: 400, resumes: 0, ownerReclaims: 0, failures: 0 };
+  const cases = [aCase('T03-s1', { verdict: 'READY_FOR_REVIEW' }), aCase('T07-s1', { verdict: 'BLOCKED' })];
+  const m = model(cases, { shift, timeline });
+  m.measures = { ...m.measures, scenariosPlanned: 6, scenariosRun: 6, confirmedFailures: 5, repairsAttempted: 5, repairsVerified: 4, readyForReview: 4, blocked: 1, rechecks: 15, rechecksHeld: 15 };
+  const html = renderReport(m);
+  const band = html.slice(html.indexOf('<dl class="numbers"'), html.indexOf('</dl>', html.indexOf('<dl class="numbers"')));
+  for (const [label, value] of [
+    ['Scenarios run', '6 of 6'], ['Failures reproduced', '5'], ['Repairs verified', '4 of 5'], ['Attempts rejected', '0'], ['Ready for review', '4'],
+    ['Rechecks held', '15 of 15'], ['Unattended', '7 h 0 min'], ['Restarts', '0']
+  ]) assert.ok(band.includes(`<dt>${label}</dt><dd>${value}</dd>`), `${label}: ${value} in ${band}`);
+  assert.ok(html.indexOf('<dl class="numbers"') < html.indexOf('id="h-needs"'), 'the numbers come before Needs you');
+  const manual = renderReport(model([aCase('T03-s1')]));
+  assert.ok(manual.includes('<dt>Elapsed</dt><dd>Unknown</dd>') || manual.includes('<dt>Elapsed</dt><dd><span class="unknown">Unknown</span></dd>'), 'a run without a shift shows its elapsed time, here unknown');
+  assert.ok(!manual.includes('<dt>Unattended</dt>'), 'only a shift claims unattended time');
+});
+
+test('the experiments table shows each case\'s attempts and its SonarQube pull request', () => {
+  const html = renderReport(model([
+    aCase('T02-s1', {
+      verdict: 'READY_FOR_REVIEW', attempts: 2,
+      analysis: { status: 'passed', url: 'https://sonarcloud.io/summary/new_code?id=p&pullRequest=4', analyzedRevision: 'b'.repeat(40) },
+      pullRequest: { number: 4, url: 'https://github.com/Aditya060806/deja-queue/pull/4' },
+      history: [
+        { attempt: 1, verdict: 'BLOCKED', reasons: ['control T02 failed'], repairStatus: 'PROPOSED', tirionSessionId: 'sess_a', candidateRevision: 'a'.repeat(40), diff: 'candidate-a1.diff' },
+        { attempt: 2, verdict: 'READY_FOR_REVIEW', reasons: [], repairStatus: 'PROPOSED', tirionSessionId: 'sess_b', candidateRevision: 'b'.repeat(40), diff: 'candidate-a2.diff' }
+      ]
+    }),
+    aCase('T05-s1', { verdict: 'NO_FAILURE_OBSERVED', attempts: 0, invoices: null, analysis: { status: 'missing' } })
+  ]));
+  const table = html.slice(html.indexOf('<table id="experiments"'), html.indexOf('</table>', html.indexOf('<table id="experiments"')));
+  assert.ok(table.includes('<th scope="col">Attempts</th>'));
+  assert.ok(table.includes('<th scope="col">SonarQube</th>'));
+  assert.ok(table.includes('2 (1 rejected)'), table);
+  assert.ok(table.includes('href="https://github.com/Aditya060806/deja-queue/pull/4"'));
+  assert.ok(table.includes('PR #4'));
+  assert.match(table, /T05-s1[\s\S]*?No repair/);
+});
+
+test('a receipt shows every attempt, the rejected ones first, and the SonarQube step with its pull request', () => {
+  const c = aCase('T02-s1', {
+    verdict: 'READY_FOR_REVIEW', attempts: 2,
+    evidence: ['case.json', 'receipt.json', 'candidate-a1.diff', 'candidate-a2.diff'],
+    analysis: { status: 'passed', url: 'https://sonarcloud.io/summary/new_code?id=p&pullRequest=4', analyzedRevision: 'b'.repeat(40) },
+    pullRequest: { number: 4, url: 'https://github.com/Aditya060806/deja-queue/pull/4' },
+    history: [
+      { attempt: 1, verdict: 'BLOCKED', reasons: ['control T02 failed', 'control T03 failed'], repairStatus: 'PROPOSED', tirionSessionId: 'sess_a', candidateRevision: 'a'.repeat(40), diff: 'candidate-a1.diff' },
+      { attempt: 2, verdict: 'READY_FOR_REVIEW', reasons: [], repairStatus: 'PROPOSED', tirionSessionId: 'sess_b', candidateRevision: 'b'.repeat(40), diff: 'candidate-a2.diff' }
+    ]
+  });
+  const html = renderReport(model([c]));
+  const r = html.slice(html.indexOf('id="case-T02-s1"'));
+  const attempts = r.slice(r.indexOf('<ol class="attempts"'), r.indexOf('</ol>', r.indexOf('<ol class="attempts"')));
+  assert.ok(attempts.indexOf('Attempt 1') < attempts.indexOf('Attempt 2'));
+  assert.match(attempts, /Attempt 1[\s\S]*Blocked[\s\S]*control T02 failed[\s\S]*control T03 failed/);
+  assert.match(attempts, /Attempt 2[\s\S]*Ready for review/);
+  assert.ok(attempts.includes('href="cases/T02-s1/candidate-a1.diff"') && attempts.includes('href="cases/T02-s1/candidate-a2.diff"'));
+  assert.ok(attempts.includes('<code>sess_a</code>') && attempts.includes('<code>sess_b</code>'));
+  const steps = r.slice(r.indexOf('<ol class="steps"'), r.indexOf('</ol>', r.indexOf('<ol class="steps"')));
+  assert.match(steps, /<strong>SonarQube Cloud<\/strong>/);
+  assert.ok(steps.includes('href="https://github.com/Aditya060806/deja-queue/pull/4"'));
+  assert.ok(steps.indexOf('<strong>Verifier</strong>') < steps.indexOf('<strong>SonarQube Cloud</strong>'));
+  const single = renderReport(model([aCase('T03-s1', { history: [{ attempt: 1, verdict: 'AWAITING_ANALYSIS', reasons: [], repairStatus: 'PROPOSED', tirionSessionId: 's', candidateRevision: 'c'.repeat(40), diff: null }] })]));
+  assert.ok(single.includes('Attempt 1') && !single.includes('Attempt 2'));
+  assert.ok(!renderReport(model([aCase('T05-s1', { attempts: 0, history: [] })])).includes('<ol class="attempts"'), 'no list when nothing was attempted');
+});
+
+test('a shift lists each slot with its time, its work and its result', () => {
+  const shift = {
+    createdAt: '2026-12-19T11:46:18.988Z', endsAt: '2026-12-19T18:46:18.988Z', hours: 7, slotMinutes: 20, status: 'finished', agentModel: 'google:m', tirionModel: 't', revision: 'f'.repeat(40),
+    slots: { total: 3, succeeded: 2, failed: 1, byKind: { investigate: 1, recheck: 2 } },
+    slotList: [
+      { index: 1, kind: 'investigate', batchId: 'b01', caseId: 'T03-s1', seed: null, status: 'succeeded', note: 'verdict AWAITING_ANALYSIS', startedAt: '2026-12-19T11:46:18.991Z', finishedAt: '2026-12-19T11:48:06.000Z' },
+      { index: 2, kind: 'recheck', batchId: 'b02', caseId: 'T03-s1', seed: 2, status: 'succeeded', note: 'recheck HELD', startedAt: '2026-12-19T12:06:19.000Z', finishedAt: '2026-12-19T12:06:25.000Z' },
+      { index: 3, kind: 'recheck', batchId: 'b03', caseId: 'T03-s1', seed: 3, status: 'failed', note: '<boom>', startedAt: '2026-12-19T12:26:19.000Z', finishedAt: null }
+    ]
+  };
+  const html = renderReport(model([aCase('T03-s1')], { shift }));
+  const list = html.slice(html.indexOf('<ol class="slots"'), html.indexOf('</ol>', html.indexOf('<ol class="slots"')));
+  assert.ok(list.length > 0, 'a slot list');
+  assert.strictEqual((list.match(/<li/g) ?? []).length, 3);
+  assert.match(list, /11:46[\s\S]*investigate[\s\S]*T03-s1[\s\S]*verdict AWAITING_ANALYSIS/);
+  assert.match(list, /12:06[\s\S]*recheck[\s\S]*seed 2[\s\S]*recheck HELD/);
+  assert.ok(list.includes('&lt;boom&gt;') && !list.includes('<boom>'), 'notes are escaped');
+  assert.match(list, /Failed/);
+  assert.ok(!renderReport(model([aCase('T03-s1')])).includes('<ol class="slots"'), 'no slot list without a shift');
+});
+
 test('a restart that repeated a completed step is reported in red, and a clean one says so', () => {
   const repeated = renderReport(model([], { repeatedAfterRestart: [{ batchId: 'b01', nodeIds: ['repair'] }], repeatedCount: 1, timeline: { ...model().timeline, resumes: 1 } }));
   assert.ok(repeated.includes('Completed steps ran again after a restart: b01 (repair).'));
