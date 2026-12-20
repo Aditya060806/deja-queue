@@ -1,0 +1,26 @@
+{
+  "caseId": "T07-s1",
+  "attempt": 1,
+  "requestId": "shift-20261220-T07-s1-a1",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I updated `src/worker/child-worker.ts` to include  `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` IPC message sent to the parent ledger.\n\nI changed `src/worker/child-worker.ts` to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` IPC payload. This ensures that retries of logical operations carry the correct idempotency key so the receiver can recognize and deduplicate them properly.\n\nI changed `src/worker/child-worker.ts` to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` message payload. This allows the receiver to correctly recognize and deduplicate retries of the same operation using `job.operationId`.",
+    "tirionSessionId": "sess_33dc29dc437179ec",
+    "subagentSessionId": "subagent_session_f367e531-f3be-4a8c-8d2c-e7b2f284353d",
+    "exitCode": 0,
+    "startedAt": "2026-12-20T10:03:29.091Z",
+    "finishedAt": "2026-12-20T10:03:56.684Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+  "candidateRevision": "50863b0cfb24997992614b4c981a566cca5a3e28",
+  "baseRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca"
+}

@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T03",
+    "accepted": true,
+    "rationale": "Testing a failure right after the receiver commits the invoice allows us to observe if a retry repeats the side effect of committing the same invoice again."
+  },
+  "repairer": {
+    "notes": "Operation op-A-1 failed because the worker sent two COMMIT_REQUEST messages without an idempotency key, causing the receiver to create two invoices instead of recognizing the second attempt as a replay. The child worker script causes this issue by omitting the `idempotencyKey` property from the `COMMIT_REQUEST` IPC message payload. The worker must be changed to include `idempotencyKey: job.idempotencyKey` in the `COMMIT_REQUEST` message sent to the parent ledger."
+  },
+  "verifier": {
+    "summary": "Controls T02, T03, T04, T06, and T07 failed, and the overall test suite exited with code 1, resulting in a blocked verification verdict for the regression on the candidate. The system checked two original and two candidate invoices against a series of controls, confirming multiple systemic failures. The maintainer must investigate and resolve the failing controls (T02 through T07) before attempting another review."
+  }
+}

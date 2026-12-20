@@ -1,0 +1,7 @@
+{
+  "investigator": {
+    "chosen": "T05",
+    "accepted": true,
+    "rationale": "Testing a redelivery after an interruption before writing to the ledger helps verify idempotency and recovery when state hasn't been committed yet."
+  }
+}

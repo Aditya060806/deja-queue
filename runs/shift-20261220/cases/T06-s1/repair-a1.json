@@ -1,0 +1,26 @@
+{
+  "caseId": "T06-s1",
+  "attempt": 1,
+  "requestId": "shift-20261220-T06-s1-a1",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I changed `src/worker/child-worker.ts` to include the `idempotencyKey` property (set to `job.operationId`) in the `COMMIT_REQUEST` IPC message payload. This enables the receiver to recognize retries of the same operation and prevent duplicate invoice creation.\n\nI updated `src/worker/child-worker.ts` to include the `idempotencyKey` in the `COMMIT_REQUEST` IPC payload so retries are correctly identified.",
+    "tirionSessionId": "sess_011ef08fc1c1a794",
+    "subagentSessionId": "subagent_session_13f9bd8b-c1fe-4c97-8b1d-1a7df8e7ace3",
+    "exitCode": 0,
+    "startedAt": "2026-12-20T11:03:34.196Z",
+    "finishedAt": "2026-12-20T11:04:08.498Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+  "candidateRevision": "be86e7ee03f038e9056f231a3996fd357618ee7d",
+  "baseRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca"
+}

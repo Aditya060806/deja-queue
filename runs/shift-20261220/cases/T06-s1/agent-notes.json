@@ -1,0 +1,19 @@
+{
+  "investigator": {
+    "chosen": "T06",
+    "accepted": true,
+    "rationale": "T06 tests the handling of a redelivered invoice interspersed with a different invoice, which is ideal for observing potential duplicate processing effects on retries."
+  },
+  "repairer": {
+    "notes": "The worker failed because it omitted the idempotency key from the `COMMIT_REQUEST` IPC message for operation op-A-1, causing the receiver to treat retries as distinct requests and create duplicate invoices. The child worker script is responsible for constructing and sending the `COMMIT_REQUEST` message without the required key. The worker must be changed to include the `idempotencyKey` in the `COMMIT_REQUEST` payload, using the operation ID (`job.operationId`) as the key value."
+  },
+  "verifier": {
+    "summary": "The verification process checked the candidate invoice patch against all required control tests and compared the original and candidate invoice sets. The candidate successfully passed all seven evaluation controls, resolving previous failures in tests T02 through T04 and T06 through T07. Since the verdict is READY_FOR_REVIEW, the maintainer should now review the patch and provide human approval before merging."
+  },
+  "recheck-s2": {
+    "summary": "The soak test for case T06-s1 with seed 2 resulted in the status HELD, meaning the candidate cannot be approved yet despite having zero failures. The verification checked the candidate against a new random seed alongside seven control cases, where the candidate matched or exceeded the original run by resolving multiple previous failures. However, because the overarching soak test status is HELD, the candidate is not cleared for merging. The maintainer should inspect the test logs specifically for case T06-s1 with seed 2 to identify why it triggered a hold before requesting another review."
+  },
+  "recheck-s3": {
+    "summary": "Case T06-s1 failed with seed 3, resulting in a HELD status despite zero candidate failures in this specific run. The verification system checked the candidate against a new random seed to test stability under varying conditions. Since the soak test did not achieve unanimous success across all seeds and controls, the candidate is not ready for review. The maintainer should investigate the intermittent failure in case T06 under seed 3 before resubmitting the candidate for verification."
+  }
+}

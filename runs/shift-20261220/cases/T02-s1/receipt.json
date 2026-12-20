@@ -1,0 +1,112 @@
+{
+  "runId": "shift-20261220",
+  "caseId": "T02-s1",
+  "scenario": "T02",
+  "title": "T02 duplicate delivery",
+  "seed": 1,
+  "generatedAt": "2026-12-20T16:29:56.676Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca",
+  "attempts": 1,
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 1,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_4272f661d5a0b380",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+    "candidateRevision": "61f15ebcefcd7faa876c0baf1ec42c8a6fcda3bd"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 1
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "PASS"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=11",
+    "analyzedRevision": "61f15ebcefcd7faa876c0baf1ec42c8a6fcda3bd",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-20T10:27:25.617Z",
+    "note": ""
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T02",
+      "accepted": true,
+      "rationale": "Choosing T02 allows testing the system's duplicate handling when two identical delivery attempts are made, potentially repeating delivery effects if idempotency is missing."
+    },
+    "repairer": {
+      "notes": "During duplicate delivery, operation op-A-1 resulted in two invoices instead of one because the worker's `COMMIT_REQUEST` message omitted the `idempotencyKey`. The child worker script is at fault because it constructs and sends the `COMMIT_REQUEST` without including this required key. To fix this, the worker must include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` payload sent over IPC."
+    },
+    "verifier": {
+      "summary": "The automated system checked the invoice candidate against all seven validation controls (T01 through T07), comparing them against the original set. This verification successfully met all criteria, resulting in a READY_FOR_REVIEW verdict. The maintainer should now review the patch and provide human approval before merging."
+    },
+    "recheck-s2": {
+      "summary": "The soak test for case T02-s1 with seed 2 is held because stability cannot be confirmed under the new conditions, despite zero new candidate failures. The verification checked the candidate's behavior across multiple control cases, where T02 failed in the original run but passed in the candidate run. The maintainer should investigate the discrepancy in case T02 and re-run the soak test to ensure consistent reproducibility before proceeding."
+    },
+    "recheck-s3": {
+      "summary": "Case T02-s1 failed with seed 3, resulting in a HELD status despite zero candidate failures and improved control outcomes. The verification system checked the soak test stability of the candidate across new random seeds. Because the test did not achieve a clean pass across all seeds, the verdict remains HELD. The maintainer should investigate the intermittent failure in case T02 under seed 3 before requesting another review."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "candidate-a1.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "experiment.json",
+    "publish-a1.json",
+    "repair-a1.json",
+    "repair-task-a1.md",
+    "verification-a1.json",
+    "receipt.json"
+  ]
+}

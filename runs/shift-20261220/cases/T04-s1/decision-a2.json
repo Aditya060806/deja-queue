@@ -1,0 +1,40 @@
+{
+  "runId": "shift-20261220",
+  "caseId": "T04-s1",
+  "attempt": 2,
+  "verdict": "BLOCKED",
+  "reasons": [
+    "regression on candidate failed",
+    "control T02 failed",
+    "control T03 failed",
+    "control T04 failed",
+    "control T06 failed",
+    "control T07 failed",
+    "test suite exited with code 1"
+  ],
+  "nextAction": "regression on candidate failed",
+  "retry": false,
+  "feedback": [
+    "regression on candidate failed",
+    "control T02 failed",
+    "control T03 failed",
+    "control T04 failed",
+    "control T06 failed",
+    "control T07 failed",
+    "test suite exited with code 1",
+    "T02: op-A-2: expected 1 invoice(s) at amount 12500, observed 2",
+    "T03: op-A-2: expected 1 invoice(s) at amount 12500, observed 2",
+    "T04: op-A-2: expected 1 invoice(s) at amount 12500, observed 2",
+    "T06: op-A-2: expected 1 invoice(s) at amount 12500, observed 2",
+    "T07: Delivery dlv-T07-2-2: expected conflict outcome, observed completed",
+    "T07: op-A-2: unexpected invoice observed at amount 99999 (count 1)",
+    "regression: op-A-1: expected 1 invoice(s) at amount 12500, observed 2",
+    "regression: The receiver got 2 requests for operation op-A-1 (amounts 12500, 12500), and none carried an idempotency key, so it could not recognise the repeat.",
+    "suite reproduce exited with code 1"
+  ],
+  "analysis": {
+    "status": "missing"
+  },
+  "publish": null,
+  "decidedAt": "2026-12-20T09:49:55.363Z"
+}

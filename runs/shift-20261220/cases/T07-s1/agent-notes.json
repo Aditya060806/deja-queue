@@ -1,0 +1,19 @@
+{
+  "investigator": {
+    "chosen": "T07",
+    "accepted": true,
+    "rationale": "Testing idempotency and safety when the same operation ID is reused with a conflicting invoice amount will reveal whether the system blindly applies duplicates or correctly validates state."
+  },
+  "repairer": {
+    "notes": "The worker failed because it omitted the `idempotencyKey` property from the `COMMIT_REQUEST` IPC message, causing the receiver to treat retries as new requests instead of recognizing them. Specifically, the worker constructed the IPC payload without providing a key, meaning `idempotencyKey` must be set to `job.operationId`. The child worker script must be changed to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` message sent to the parent ledger."
+  },
+  "verifier": {
+    "summary": "The automated system verified the invoice matching controls by comparing the original and candidate data against test cases T01 through T07. The checks passed successfully, resolving previous failures in controls T02, T03, T04, and T06 while maintaining correct behavior on T01, T05, and T07. The patch is now ready for review, and the maintainer should perform a final human review before merging the code."
+  },
+  "recheck-s2": {
+    "summary": "The soak test for case T07-s1 using seed 2 resulted in a status of HELD. The verification system checked the candidate against the original baseline with a new random seed, recording zero candidate failures against five original failures. Controls T01 through T07 all passed successfully. The maintainer should review the HELD status details for case T07-s1 to determine if the behavior under the new seed warrants further investigation before final approval."
+  },
+  "recheck-s3": {
+    "summary": "The soak test for case T07-s1 using seed 3 is HELD because it did not maintain the required stability across the new random conditions. Although the candidate registered zero failures against five in the original run, the control cases T02, T03, and T04 failed to pass consistently. The maintainer should investigate why these control cases are fluctuating under the new seed before resubmitting the candidate for review."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "caseId": "T04-s1",
+  "attempt": 2,
+  "requestId": "shift-20261220-T04-s1-a2",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I updated `src/worker/child-worker.ts` to include `idempotencyKey: job.idempotencyKey` in the `COMMIT_REQUEST` IPC payload. This ensures that retried deliveries carry the correct idempotency key so the receiver can recognize and replay the first invoice instead of creating duplicates.\n\nI updated `src/worker/child-worker.ts` to include `idempotencyKey: job.idempotencyKey` in the `COMMIT_REQUEST` IPC message payload so that retried deliveries correctly present the idempotency key to the receiver and allow duplicate requests to be replayed.",
+    "tirionSessionId": "sess_a56e4bab990fb47b",
+    "subagentSessionId": "subagent_session_1c7b875e-2193-45a2-bc7d-4e5abddd2f60",
+    "exitCode": 0,
+    "startedAt": "2026-12-20T09:46:55.664Z",
+    "finishedAt": "2026-12-20T09:47:24.231Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "cfb1aa2c782c7a9b7198df539f815b48213149ee5dde5bd22c0f9263af3336f0",
+  "candidateRevision": "12de26b9c6bd19335b67c0449d8caf33af484f22",
+  "baseRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca"
+}

@@ -1,0 +1,14 @@
+diff --git a/src/worker/child-worker.ts b/src/worker/child-worker.ts
+index afcac57..ef1ac68 100644
+--- a/src/worker/child-worker.ts
++++ b/src/worker/child-worker.ts
+@@ -11,7 +11,8 @@ process.on('message', async (msg: any) => {
+       type: 'COMMIT_REQUEST',
+       invoiceId,
+       operationId: job.operationId,
+-      amount: job.amount
++      amount: job.amount,
++      idempotencyKey: job.idempotencyKey
+     });
+   }
+ });

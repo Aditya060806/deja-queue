@@ -1,0 +1,112 @@
+{
+  "runId": "shift-20261220",
+  "caseId": "T03-s1",
+  "scenario": "T03",
+  "title": "T03 crash after commit",
+  "seed": 1,
+  "generatedAt": "2026-12-20T16:29:56.859Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca",
+  "attempts": 2,
+  "verdict": "BLOCKED",
+  "reasons": [
+    "regression on candidate failed",
+    "control T02 failed",
+    "control T03 failed",
+    "control T04 failed",
+    "control T06 failed",
+    "control T07 failed",
+    "test suite exited with code 1"
+  ],
+  "nextAction": "regression on candidate failed",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 2,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_2794f3bca082cf48",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "cfb1aa2c782c7a9b7198df539f815b48213149ee5dde5bd22c0f9263af3336f0",
+    "candidateRevision": "ba341d0e8e661c6bc9d39a7bb3c51d50eae46988"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 2
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "FAIL"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "FAIL"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "FAIL"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "FAIL"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "FAIL"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "missing"
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T03",
+      "accepted": true,
+      "rationale": "Testing a failure right after the receiver commits the invoice allows us to observe if a retry repeats the side effect of committing the same invoice again."
+    },
+    "repairer": {
+      "notes": "Operation op-A-1 failed because the worker sent two COMMIT_REQUEST messages without an idempotency key, causing the receiver to create two invoices instead of recognizing the second attempt as a replay. The child worker script causes this issue by omitting the `idempotencyKey` property from the `COMMIT_REQUEST` IPC message payload. The worker must be changed to include `idempotencyKey: job.idempotencyKey` in the `COMMIT_REQUEST` message sent to the parent ledger."
+    },
+    "verifier": {
+      "summary": "Controls T02, T03, T04, T06, and T07 failed, and the overall test suite exited with code 1, resulting in a blocked verification verdict for the regression on the candidate. The system checked two original and two candidate invoices against a series of controls, confirming multiple systemic failures. The maintainer must investigate and resolve the failing controls (T02 through T07) before attempting another review."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "analysis-a2.json",
+    "candidate-a1.diff",
+    "candidate-a2.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "decision-a2.json",
+    "experiment.json",
+    "repair-a1.json",
+    "repair-a2.json",
+    "repair-task-a1.md",
+    "repair-task-a2.md",
+    "verification-a1.json",
+    "verification-a2.json",
+    "receipt.json"
+  ]
+}

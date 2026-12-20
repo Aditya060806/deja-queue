@@ -1,0 +1,2094 @@
+{
+  "runId": "shift-20261220",
+  "generatedAt": "2026-12-20T16:39:35.270Z",
+  "shift": {
+    "createdAt": "2026-12-20T09:23:23.028Z",
+    "endsAt": "2026-12-20T16:23:23.028Z",
+    "hours": 7,
+    "slotMinutes": 20,
+    "status": "finished",
+    "agentModel": "google:gemini-3.5-flash-lite",
+    "tirionModel": "gemini-3.5-flash-lite",
+    "revision": "4892219f6ac16d6aadf74f810efddcd2474fabca",
+    "slots": {
+      "total": 21,
+      "succeeded": 12,
+      "failed": 9,
+      "byKind": {
+        "investigate": 6,
+        "recheck": 15
+      }
+    },
+    "slotList": [
+      {
+        "index": 1,
+        "kind": "investigate",
+        "batchId": "b01",
+        "caseId": "T03-s1",
+        "seed": null,
+        "status": "succeeded",
+        "note": "verdict BLOCKED",
+        "startedAt": "2026-12-20T09:23:23.039Z",
+        "finishedAt": "2026-12-20T09:29:26.063Z"
+      },
+      {
+        "index": 2,
+        "kind": "investigate",
+        "batchId": "b02",
+        "caseId": "T04-s1",
+        "seed": null,
+        "status": "succeeded",
+        "note": "verdict BLOCKED",
+        "startedAt": "2026-12-20T09:43:23.037Z",
+        "finishedAt": "2026-12-20T09:50:02.196Z"
+      },
+      {
+        "index": 3,
+        "kind": "investigate",
+        "batchId": "b03",
+        "caseId": "T07-s1",
+        "seed": null,
+        "status": "succeeded",
+        "note": "verdict READY_FOR_REVIEW",
+        "startedAt": "2026-12-20T10:03:23.046Z",
+        "finishedAt": "2026-12-20T10:06:37.174Z"
+      },
+      {
+        "index": 4,
+        "kind": "investigate",
+        "batchId": "b04",
+        "caseId": "T02-s1",
+        "seed": null,
+        "status": "succeeded",
+        "note": "verdict READY_FOR_REVIEW",
+        "startedAt": "2026-12-20T10:23:23.040Z",
+        "finishedAt": "2026-12-20T10:27:28.522Z"
+      },
+      {
+        "index": 5,
+        "kind": "investigate",
+        "batchId": "b05",
+        "caseId": "T05-s1",
+        "seed": null,
+        "status": "succeeded",
+        "note": "verdict NO_FAILURE_OBSERVED",
+        "startedAt": "2026-12-20T10:43:23.053Z",
+        "finishedAt": "2026-12-20T10:43:28.333Z"
+      },
+      {
+        "index": 6,
+        "kind": "investigate",
+        "batchId": "b06",
+        "caseId": "T06-s1",
+        "seed": null,
+        "status": "succeeded",
+        "note": "verdict READY_FOR_REVIEW",
+        "startedAt": "2026-12-20T11:03:23.043Z",
+        "finishedAt": "2026-12-20T11:06:43.958Z"
+      },
+      {
+        "index": 7,
+        "kind": "recheck",
+        "batchId": "b07",
+        "caseId": "T02-s1",
+        "seed": 2,
+        "status": "succeeded",
+        "note": "recheck HELD",
+        "startedAt": "2026-12-20T11:23:23.468Z",
+        "finishedAt": "2026-12-20T11:24:04.979Z"
+      },
+      {
+        "index": 8,
+        "kind": "recheck",
+        "batchId": "b08",
+        "caseId": "T06-s1",
+        "seed": 2,
+        "status": "succeeded",
+        "note": "recheck HELD",
+        "startedAt": "2026-12-20T11:43:23.094Z",
+        "finishedAt": "2026-12-20T11:43:36.050Z"
+      },
+      {
+        "index": 9,
+        "kind": "recheck",
+        "batchId": "b09",
+        "caseId": "T07-s1",
+        "seed": 2,
+        "status": "succeeded",
+        "note": "recheck HELD",
+        "startedAt": "2026-12-20T12:03:23.122Z",
+        "finishedAt": "2026-12-20T12:03:37.724Z"
+      },
+      {
+        "index": 10,
+        "kind": "recheck",
+        "batchId": "b10",
+        "caseId": "T02-s1",
+        "seed": 3,
+        "status": "succeeded",
+        "note": "recheck HELD",
+        "startedAt": "2026-12-20T12:23:23.086Z",
+        "finishedAt": "2026-12-20T12:23:43.111Z"
+      },
+      {
+        "index": 11,
+        "kind": "recheck",
+        "batchId": "b11",
+        "caseId": "T06-s1",
+        "seed": 3,
+        "status": "succeeded",
+        "note": "recheck HELD",
+        "startedAt": "2026-12-20T12:43:23.083Z",
+        "finishedAt": "2026-12-20T12:43:34.616Z"
+      },
+      {
+        "index": 12,
+        "kind": "recheck",
+        "batchId": "b12",
+        "caseId": "T07-s1",
+        "seed": 3,
+        "status": "succeeded",
+        "note": "recheck HELD",
+        "startedAt": "2026-12-20T13:03:23.077Z",
+        "finishedAt": "2026-12-20T13:03:32.214Z"
+      },
+      {
+        "index": 13,
+        "kind": "recheck",
+        "batchId": "b13",
+        "caseId": "T02-s1",
+        "seed": 4,
+        "status": "failed",
+        "note": "recheck unknown",
+        "startedAt": "2026-12-20T13:23:23.083Z",
+        "finishedAt": "2026-12-20T13:23:51.710Z"
+      },
+      {
+        "index": 14,
+        "kind": "recheck",
+        "batchId": "b14",
+        "caseId": "T06-s1",
+        "seed": 4,
+        "status": "failed",
+        "note": "recheck unknown",
+        "startedAt": "2026-12-20T13:43:23.093Z",
+        "finishedAt": "2026-12-20T13:43:52.354Z"
+      },
+      {
+        "index": 15,
+        "kind": "recheck",
+        "batchId": "b15",
+        "caseId": "T07-s1",
+        "seed": 4,
+        "status": "failed",
+        "note": "recheck unknown",
+        "startedAt": "2026-12-20T14:03:23.066Z",
+        "finishedAt": "2026-12-20T14:04:11.330Z"
+      },
+      {
+        "index": 16,
+        "kind": "recheck",
+        "batchId": "b16",
+        "caseId": "T02-s1",
+        "seed": 5,
+        "status": "failed",
+        "note": "recheck unknown",
+        "startedAt": "2026-12-20T14:23:23.094Z",
+        "finishedAt": "2026-12-20T14:24:08.482Z"
+      },
+      {
+        "index": 17,
+        "kind": "recheck",
+        "batchId": "b17",
+        "caseId": "T06-s1",
+        "seed": 5,
+        "status": "failed",
+        "note": "recheck unknown",
+        "startedAt": "2026-12-20T14:43:23.077Z",
+        "finishedAt": "2026-12-20T14:44:12.908Z"
+      },
+      {
+        "index": 18,
+        "kind": "recheck",
+        "batchId": "b18",
+        "caseId": "T07-s1",
+        "seed": 5,
+        "status": "failed",
+        "note": "recheck unknown",
+        "startedAt": "2026-12-20T15:03:23.295Z",
+        "finishedAt": "2026-12-20T15:04:40.425Z"
+      },
+      {
+        "index": 19,
+        "kind": "recheck",
+        "batchId": "b19",
+        "caseId": "T02-s1",
+        "seed": 6,
+        "status": "failed",
+        "note": "recheck unknown",
+        "startedAt": "2026-12-20T15:23:23.116Z",
+        "finishedAt": "2026-12-20T15:23:48.721Z"
+      },
+      {
+        "index": 20,
+        "kind": "recheck",
+        "batchId": "b20",
+        "caseId": "T06-s1",
+        "seed": 6,
+        "status": "failed",
+        "note": "recheck unknown",
+        "startedAt": "2026-12-20T15:43:23.142Z",
+        "finishedAt": "2026-12-20T15:44:02.432Z"
+      },
+      {
+        "index": 21,
+        "kind": "recheck",
+        "batchId": "b21",
+        "caseId": "T07-s1",
+        "seed": 6,
+        "status": "failed",
+        "note": "recheck unknown",
+        "startedAt": "2026-12-20T16:03:23.116Z",
+        "finishedAt": "2026-12-20T16:03:42.663Z"
+      }
+    ]
+  },
+  "timeline": {
+    "firstEventAt": "2026-12-20T09:23:23.033Z",
+    "lastEventAt": "2026-12-20T16:23:23.058Z",
+    "elapsedMinutes": 420,
+    "events": 524,
+    "workflowSteps": 119,
+    "waits": 21,
+    "waitMinutes": 388,
+    "resumes": 0,
+    "ownerReclaims": 0,
+    "failures": 18
+  },
+  "repeatedAfterRestart": [],
+  "repeatedCount": 0,
+  "trace": [
+    {
+      "ts": "2026-12-20T09:23:23.033Z",
+      "seq": 1,
+      "pid": 22352,
+      "kind": "shift.started",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "ends 2026-12-20T16:23:23.028Z; 0 interrupted slot(s)"
+    },
+    {
+      "ts": "2026-12-20T09:23:23.041Z",
+      "seq": 2,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": "investigate",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T09:23:23.139Z",
+      "seq": 3,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T09:29:26.059Z",
+      "seq": 51,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b01",
+      "caseId": "T03-s1",
+      "status": "BLOCKED",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T09:29:26.065Z",
+      "seq": 52,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b01",
+      "caseId": "T03-s1",
+      "status": "succeeded",
+      "note": "verdict BLOCKED"
+    },
+    {
+      "ts": "2026-12-20T09:29:26.068Z",
+      "seq": 53,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T09:43:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T09:43:23.040Z",
+      "seq": 54,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b02",
+      "caseId": null,
+      "status": "investigate",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T09:43:23.159Z",
+      "seq": 55,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b02",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T09:50:02.195Z",
+      "seq": 103,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b02",
+      "caseId": "T04-s1",
+      "status": "BLOCKED",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T09:50:02.196Z",
+      "seq": 104,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b02",
+      "caseId": "T04-s1",
+      "status": "succeeded",
+      "note": "verdict BLOCKED"
+    },
+    {
+      "ts": "2026-12-20T09:50:02.197Z",
+      "seq": 105,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T10:03:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T10:03:23.047Z",
+      "seq": 106,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b03",
+      "caseId": null,
+      "status": "investigate",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T10:03:23.148Z",
+      "seq": 107,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b03",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T10:06:37.172Z",
+      "seq": 146,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b03",
+      "caseId": "T07-s1",
+      "status": "READY_FOR_REVIEW",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T10:06:37.176Z",
+      "seq": 147,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b03",
+      "caseId": "T07-s1",
+      "status": "succeeded",
+      "note": "verdict READY_FOR_REVIEW"
+    },
+    {
+      "ts": "2026-12-20T10:06:37.178Z",
+      "seq": 148,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T10:23:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T10:23:23.042Z",
+      "seq": 149,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b04",
+      "caseId": null,
+      "status": "investigate",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T10:23:23.144Z",
+      "seq": 150,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b04",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T10:27:28.519Z",
+      "seq": 189,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b04",
+      "caseId": "T02-s1",
+      "status": "READY_FOR_REVIEW",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T10:27:28.524Z",
+      "seq": 190,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b04",
+      "caseId": "T02-s1",
+      "status": "succeeded",
+      "note": "verdict READY_FOR_REVIEW"
+    },
+    {
+      "ts": "2026-12-20T10:27:28.527Z",
+      "seq": 191,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T10:43:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T10:43:23.056Z",
+      "seq": 192,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b05",
+      "caseId": null,
+      "status": "investigate",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T10:43:23.194Z",
+      "seq": 193,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b05",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T10:43:28.330Z",
+      "seq": 211,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b05",
+      "caseId": "T05-s1",
+      "status": "NO_FAILURE_OBSERVED",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T10:43:28.336Z",
+      "seq": 212,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b05",
+      "caseId": "T05-s1",
+      "status": "succeeded",
+      "note": "verdict NO_FAILURE_OBSERVED"
+    },
+    {
+      "ts": "2026-12-20T10:43:28.341Z",
+      "seq": 213,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T11:03:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T11:03:23.045Z",
+      "seq": 214,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b06",
+      "caseId": null,
+      "status": "investigate",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T11:03:23.148Z",
+      "seq": 215,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b06",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T11:06:43.956Z",
+      "seq": 254,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b06",
+      "caseId": "T06-s1",
+      "status": "READY_FOR_REVIEW",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T11:06:43.960Z",
+      "seq": 255,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b06",
+      "caseId": "T06-s1",
+      "status": "succeeded",
+      "note": "verdict READY_FOR_REVIEW"
+    },
+    {
+      "ts": "2026-12-20T11:06:43.963Z",
+      "seq": 256,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T11:23:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T11:23:23.488Z",
+      "seq": 257,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b07",
+      "caseId": "T02-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T11:23:23.621Z",
+      "seq": 258,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b07",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T11:24:04.972Z",
+      "seq": 276,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b07",
+      "caseId": "T02-s1",
+      "status": "HELD",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T11:24:04.980Z",
+      "seq": 277,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b07",
+      "caseId": "T02-s1",
+      "status": "succeeded",
+      "note": "recheck HELD"
+    },
+    {
+      "ts": "2026-12-20T11:24:04.986Z",
+      "seq": 278,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T11:43:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T11:43:23.098Z",
+      "seq": 279,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b08",
+      "caseId": "T06-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T11:43:23.105Z",
+      "seq": 280,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b08",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T11:43:36.048Z",
+      "seq": 298,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b08",
+      "caseId": "T06-s1",
+      "status": "HELD",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T11:43:36.051Z",
+      "seq": 299,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b08",
+      "caseId": "T06-s1",
+      "status": "succeeded",
+      "note": "recheck HELD"
+    },
+    {
+      "ts": "2026-12-20T11:43:36.055Z",
+      "seq": 300,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T12:03:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T12:03:23.130Z",
+      "seq": 301,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b09",
+      "caseId": "T07-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T12:03:23.144Z",
+      "seq": 302,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b09",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T12:03:37.720Z",
+      "seq": 320,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b09",
+      "caseId": "T07-s1",
+      "status": "HELD",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T12:03:37.727Z",
+      "seq": 321,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b09",
+      "caseId": "T07-s1",
+      "status": "succeeded",
+      "note": "recheck HELD"
+    },
+    {
+      "ts": "2026-12-20T12:03:37.731Z",
+      "seq": 322,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T12:23:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T12:23:23.089Z",
+      "seq": 323,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b10",
+      "caseId": "T02-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T12:23:23.120Z",
+      "seq": 324,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b10",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T12:23:43.096Z",
+      "seq": 342,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b10",
+      "caseId": "T02-s1",
+      "status": "HELD",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T12:23:43.118Z",
+      "seq": 343,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b10",
+      "caseId": "T02-s1",
+      "status": "succeeded",
+      "note": "recheck HELD"
+    },
+    {
+      "ts": "2026-12-20T12:23:43.124Z",
+      "seq": 344,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T12:43:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T12:43:23.085Z",
+      "seq": 345,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b11",
+      "caseId": "T06-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T12:43:23.093Z",
+      "seq": 346,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b11",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T12:43:34.611Z",
+      "seq": 364,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b11",
+      "caseId": "T06-s1",
+      "status": "HELD",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T12:43:34.618Z",
+      "seq": 365,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b11",
+      "caseId": "T06-s1",
+      "status": "succeeded",
+      "note": "recheck HELD"
+    },
+    {
+      "ts": "2026-12-20T12:43:34.622Z",
+      "seq": 366,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T13:03:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T13:03:23.080Z",
+      "seq": 367,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b12",
+      "caseId": "T07-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T13:03:23.087Z",
+      "seq": 368,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b12",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T13:03:32.212Z",
+      "seq": 386,
+      "pid": 22352,
+      "kind": "batch.finished",
+      "batchId": "b12",
+      "caseId": "T07-s1",
+      "status": "HELD",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T13:03:32.216Z",
+      "seq": 387,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b12",
+      "caseId": "T07-s1",
+      "status": "succeeded",
+      "note": "recheck HELD"
+    },
+    {
+      "ts": "2026-12-20T13:03:32.219Z",
+      "seq": 388,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T13:23:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T13:23:23.086Z",
+      "seq": 389,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b13",
+      "caseId": "T02-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T13:23:23.093Z",
+      "seq": 390,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b13",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T13:23:51.706Z",
+      "seq": 401,
+      "pid": 22352,
+      "kind": "batch.failed",
+      "batchId": "b13",
+      "caseId": "T02-s1",
+      "status": "failed",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T13:23:51.712Z",
+      "seq": 402,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b13",
+      "caseId": "T02-s1",
+      "status": "failed",
+      "note": "recheck unknown"
+    },
+    {
+      "ts": "2026-12-20T13:23:51.717Z",
+      "seq": 403,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T13:43:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T13:43:23.098Z",
+      "seq": 404,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b14",
+      "caseId": "T06-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T13:43:23.106Z",
+      "seq": 405,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b14",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T13:43:52.351Z",
+      "seq": 416,
+      "pid": 22352,
+      "kind": "batch.failed",
+      "batchId": "b14",
+      "caseId": "T06-s1",
+      "status": "failed",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T13:43:52.355Z",
+      "seq": 417,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b14",
+      "caseId": "T06-s1",
+      "status": "failed",
+      "note": "recheck unknown"
+    },
+    {
+      "ts": "2026-12-20T13:43:52.359Z",
+      "seq": 418,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T14:03:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T14:03:23.070Z",
+      "seq": 419,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b15",
+      "caseId": "T07-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T14:03:23.080Z",
+      "seq": 420,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b15",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T14:04:11.327Z",
+      "seq": 431,
+      "pid": 22352,
+      "kind": "batch.failed",
+      "batchId": "b15",
+      "caseId": "T07-s1",
+      "status": "failed",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T14:04:11.332Z",
+      "seq": 432,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b15",
+      "caseId": "T07-s1",
+      "status": "failed",
+      "note": "recheck unknown"
+    },
+    {
+      "ts": "2026-12-20T14:04:11.334Z",
+      "seq": 433,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T14:23:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T14:23:23.098Z",
+      "seq": 434,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b16",
+      "caseId": "T02-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T14:23:23.106Z",
+      "seq": 435,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b16",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T14:24:08.479Z",
+      "seq": 446,
+      "pid": 22352,
+      "kind": "batch.failed",
+      "batchId": "b16",
+      "caseId": "T02-s1",
+      "status": "failed",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T14:24:08.484Z",
+      "seq": 447,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b16",
+      "caseId": "T02-s1",
+      "status": "failed",
+      "note": "recheck unknown"
+    },
+    {
+      "ts": "2026-12-20T14:24:08.486Z",
+      "seq": 448,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T14:43:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T14:43:23.080Z",
+      "seq": 449,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b17",
+      "caseId": "T06-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T14:43:23.087Z",
+      "seq": 450,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b17",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T14:44:12.906Z",
+      "seq": 461,
+      "pid": 22352,
+      "kind": "batch.failed",
+      "batchId": "b17",
+      "caseId": "T06-s1",
+      "status": "failed",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T14:44:12.910Z",
+      "seq": 462,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b17",
+      "caseId": "T06-s1",
+      "status": "failed",
+      "note": "recheck unknown"
+    },
+    {
+      "ts": "2026-12-20T14:44:12.913Z",
+      "seq": 463,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T15:03:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T15:03:23.316Z",
+      "seq": 464,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b18",
+      "caseId": "T07-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T15:03:23.406Z",
+      "seq": 465,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b18",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T15:04:40.377Z",
+      "seq": 476,
+      "pid": 22352,
+      "kind": "batch.failed",
+      "batchId": "b18",
+      "caseId": "T07-s1",
+      "status": "failed",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T15:04:40.440Z",
+      "seq": 477,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b18",
+      "caseId": "T07-s1",
+      "status": "failed",
+      "note": "recheck unknown"
+    },
+    {
+      "ts": "2026-12-20T15:04:40.461Z",
+      "seq": 478,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T15:23:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T15:23:23.125Z",
+      "seq": 479,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b19",
+      "caseId": "T02-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T15:23:23.150Z",
+      "seq": 480,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b19",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T15:23:48.718Z",
+      "seq": 491,
+      "pid": 22352,
+      "kind": "batch.failed",
+      "batchId": "b19",
+      "caseId": "T02-s1",
+      "status": "failed",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T15:23:48.723Z",
+      "seq": 492,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b19",
+      "caseId": "T02-s1",
+      "status": "failed",
+      "note": "recheck unknown"
+    },
+    {
+      "ts": "2026-12-20T15:23:48.727Z",
+      "seq": 493,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T15:43:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T15:43:23.149Z",
+      "seq": 494,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b20",
+      "caseId": "T06-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T15:43:23.177Z",
+      "seq": 495,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b20",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T15:44:02.427Z",
+      "seq": 506,
+      "pid": 22352,
+      "kind": "batch.failed",
+      "batchId": "b20",
+      "caseId": "T06-s1",
+      "status": "failed",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T15:44:02.435Z",
+      "seq": 507,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b20",
+      "caseId": "T06-s1",
+      "status": "failed",
+      "note": "recheck unknown"
+    },
+    {
+      "ts": "2026-12-20T15:44:02.439Z",
+      "seq": 508,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T16:03:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T16:03:23.123Z",
+      "seq": 509,
+      "pid": 22352,
+      "kind": "slot.started",
+      "batchId": "b21",
+      "caseId": "T07-s1",
+      "status": "recheck",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T16:03:23.156Z",
+      "seq": 510,
+      "pid": 22352,
+      "kind": "batch.started",
+      "batchId": "b21",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T16:03:42.654Z",
+      "seq": 521,
+      "pid": 22352,
+      "kind": "batch.failed",
+      "batchId": "b21",
+      "caseId": "T07-s1",
+      "status": "failed",
+      "note": null
+    },
+    {
+      "ts": "2026-12-20T16:03:42.668Z",
+      "seq": 522,
+      "pid": 22352,
+      "kind": "slot.finished",
+      "batchId": "b21",
+      "caseId": "T07-s1",
+      "status": "failed",
+      "note": "recheck unknown"
+    },
+    {
+      "ts": "2026-12-20T16:03:42.677Z",
+      "seq": 523,
+      "pid": 22352,
+      "kind": "shift.waiting",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "until 2026-12-20T16:23:23.028Z"
+    },
+    {
+      "ts": "2026-12-20T16:23:23.058Z",
+      "seq": 524,
+      "pid": 22352,
+      "kind": "shift.finished",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "21 slots: 12 succeeded, 9 failed"
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "T03-s1",
+      "scenario": "T03",
+      "title": "T03 crash after commit",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "BLOCKED",
+      "reasons": [
+        "regression on candidate failed",
+        "control T02 failed",
+        "control T03 failed",
+        "control T04 failed",
+        "control T06 failed",
+        "control T07 failed",
+        "test suite exited with code 1"
+      ],
+      "nextAction": "regression on candidate failed",
+      "attempts": 2,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_2794f3bca082cf48",
+      "candidateRevision": "ba341d0e8e661c6bc9d39a7bb3c51d50eae46988",
+      "diffSha256": "cfb1aa2c782c7a9b7198df539f815b48213149ee5dde5bd22c0f9263af3336f0",
+      "originalRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca",
+      "invoices": {
+        "original": 2,
+        "candidate": 2
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        }
+      ],
+      "analysis": {
+        "status": "missing"
+      },
+      "notes": {
+        "investigator": "Testing a failure right after the receiver commits the invoice allows us to observe if a retry repeats the side effect of committing the same invoice again.",
+        "repairer": "Operation op-A-1 failed because the worker sent two COMMIT_REQUEST messages without an idempotency key, causing the receiver to create two invoices instead of recognizing the second attempt as a replay. The child worker script causes this issue by omitting the `idempotencyKey` property from the `COMMIT_REQUEST` IPC message payload. The worker must be changed to include `idempotencyKey: job.idempotencyKey` in the `COMMIT_REQUEST` message sent to the parent ledger.",
+        "verifier": "Controls T02, T03, T04, T06, and T07 failed, and the overall test suite exited with code 1, resulting in a blocked verification verdict for the regression on the candidate. The system checked two original and two candidate invoices against a series of controls, confirming multiple systemic failures. The maintainer must investigate and resolve the failing controls (T02 through T07) before attempting another review."
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "analysis-a2.json",
+        "candidate-a1.diff",
+        "candidate-a2.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "decision-a2.json",
+        "experiment.json",
+        "repair-a1.json",
+        "repair-a2.json",
+        "repair-task-a1.md",
+        "repair-task-a2.md",
+        "verification-a1.json",
+        "verification-a2.json",
+        "receipt.json"
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "BLOCKED",
+          "reasons": [
+            "regression on candidate failed",
+            "control T02 failed",
+            "control T03 failed",
+            "control T04 failed",
+            "control T06 failed",
+            "control T07 failed",
+            "test suite exited with code 1"
+          ],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_8fbc390552fadfe4",
+          "candidateRevision": "9a954a3ada392bfcea2fcabbd78d00fcafe0e235",
+          "diff": "candidate-a1.diff"
+        },
+        {
+          "attempt": 2,
+          "verdict": "BLOCKED",
+          "reasons": [
+            "regression on candidate failed",
+            "control T02 failed",
+            "control T03 failed",
+            "control T04 failed",
+            "control T06 failed",
+            "control T07 failed",
+            "test suite exited with code 1"
+          ],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_2794f3bca082cf48",
+          "candidateRevision": "ba341d0e8e661c6bc9d39a7bb3c51d50eae46988",
+          "diff": "candidate-a2.diff"
+        }
+      ],
+      "pullRequest": null
+    },
+    {
+      "caseId": "T04-s1",
+      "scenario": "T04",
+      "title": "T04 lost reply",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "BLOCKED",
+      "reasons": [
+        "regression on candidate failed",
+        "control T02 failed",
+        "control T03 failed",
+        "control T04 failed",
+        "control T06 failed",
+        "control T07 failed",
+        "test suite exited with code 1"
+      ],
+      "nextAction": "regression on candidate failed",
+      "attempts": 2,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_a56e4bab990fb47b",
+      "candidateRevision": "12de26b9c6bd19335b67c0449d8caf33af484f22",
+      "diffSha256": "cfb1aa2c782c7a9b7198df539f815b48213149ee5dde5bd22c0f9263af3336f0",
+      "originalRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca",
+      "invoices": {
+        "original": 2,
+        "candidate": 2
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "FAIL"
+        }
+      ],
+      "analysis": {
+        "status": "missing"
+      },
+      "notes": {
+        "investigator": "Testing T04 allows us to observe how the system handles a retry after an unacknowledged transmission, which frequently tests idempotency and duplicate prevention.",
+        "repairer": "The worker failed because retried deliveries for operation `op-A-1` omitted the `idempotencyKey` field in the `COMMIT_REQUEST` IPC message, causing the receiver to create a second invoice instead of replaying the first. Specifically, the worker constructed the IPC payload using only `invoiceId`, `operationId`, and `amount`, failing to include an idempotency key. The child worker script must be changed to include the `idempotencyKey` property set to `job.idempotencyKey` in the `COMMIT_REQUEST` message.",
+        "verifier": "Controls T02, T03, T04, T06, and T07 failed, causing the test suite to exit with code 1 and resulting in a regression on the candidate. The verification checked two original invoices against two candidate invoices across seven controls. Because the candidate failed multiple required controls, the verdict is blocked. The maintainer must investigate the regression failures in controls T02, T03, T04, T06, and T07 before attempting another review."
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "analysis-a2.json",
+        "candidate-a1.diff",
+        "candidate-a2.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "decision-a2.json",
+        "experiment.json",
+        "repair-a1.json",
+        "repair-a2.json",
+        "repair-task-a1.md",
+        "repair-task-a2.md",
+        "verification-a1.json",
+        "verification-a2.json",
+        "receipt.json"
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "BLOCKED",
+          "reasons": [
+            "regression on candidate failed",
+            "control T02 failed",
+            "control T03 failed",
+            "control T04 failed",
+            "control T06 failed",
+            "control T07 failed",
+            "test suite exited with code 1"
+          ],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_3f24d349d66ec1fa",
+          "candidateRevision": "39bb047b308f3014764e5270dc743aa5a3508942",
+          "diff": "candidate-a1.diff"
+        },
+        {
+          "attempt": 2,
+          "verdict": "BLOCKED",
+          "reasons": [
+            "regression on candidate failed",
+            "control T02 failed",
+            "control T03 failed",
+            "control T04 failed",
+            "control T06 failed",
+            "control T07 failed",
+            "test suite exited with code 1"
+          ],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_a56e4bab990fb47b",
+          "candidateRevision": "12de26b9c6bd19335b67c0449d8caf33af484f22",
+          "diff": "candidate-a2.diff"
+        }
+      ],
+      "pullRequest": null
+    },
+    {
+      "caseId": "T02-s1",
+      "scenario": "T02",
+      "title": "T02 duplicate delivery",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "READY_FOR_REVIEW",
+      "reasons": [],
+      "nextAction": "Review the patch before merging. Human approval is required.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_4272f661d5a0b380",
+      "candidateRevision": "61f15ebcefcd7faa876c0baf1ec42c8a6fcda3bd",
+      "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+      "originalRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca",
+      "invoices": {
+        "original": 2,
+        "candidate": 1
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "passed",
+        "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=11",
+        "analyzedRevision": "61f15ebcefcd7faa876c0baf1ec42c8a6fcda3bd",
+        "gate": "OK",
+        "failedConditions": [],
+        "issues": [],
+        "checkedAt": "2026-12-20T10:27:25.617Z",
+        "note": ""
+      },
+      "notes": {
+        "investigator": "Choosing T02 allows testing the system's duplicate handling when two identical delivery attempts are made, potentially repeating delivery effects if idempotency is missing.",
+        "repairer": "During duplicate delivery, operation op-A-1 resulted in two invoices instead of one because the worker's `COMMIT_REQUEST` message omitted the `idempotencyKey`. The child worker script is at fault because it constructs and sends the `COMMIT_REQUEST` without including this required key. To fix this, the worker must include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` payload sent over IPC.",
+        "verifier": "The automated system checked the invoice candidate against all seven validation controls (T01 through T07), comparing them against the original set. This verification successfully met all criteria, resulting in a READY_FOR_REVIEW verdict. The maintainer should now review the patch and provide human approval before merging."
+      },
+      "rechecks": [
+        {
+          "seed": 2,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 3,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 4,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 5,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 6,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        }
+      ],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "publish-a1.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "READY_FOR_REVIEW",
+          "reasons": [],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_4272f661d5a0b380",
+          "candidateRevision": "61f15ebcefcd7faa876c0baf1ec42c8a6fcda3bd",
+          "diff": "candidate-a1.diff"
+        }
+      ],
+      "pullRequest": {
+        "number": 11,
+        "url": "https://github.com/Aditya060806/deja-queue/pull/11"
+      }
+    },
+    {
+      "caseId": "T06-s1",
+      "scenario": "T06",
+      "title": "T06 distinct orders",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "READY_FOR_REVIEW",
+      "reasons": [],
+      "nextAction": "Review the patch before merging. Human approval is required.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_011ef08fc1c1a794",
+      "candidateRevision": "be86e7ee03f038e9056f231a3996fd357618ee7d",
+      "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+      "originalRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca",
+      "invoices": {
+        "original": 3,
+        "candidate": 2
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "passed",
+        "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=12",
+        "analyzedRevision": "be86e7ee03f038e9056f231a3996fd357618ee7d",
+        "gate": "OK",
+        "failedConditions": [],
+        "issues": [],
+        "checkedAt": "2026-12-20T11:06:41.510Z",
+        "note": ""
+      },
+      "notes": {
+        "investigator": "T06 tests the handling of a redelivered invoice interspersed with a different invoice, which is ideal for observing potential duplicate processing effects on retries.",
+        "repairer": "The worker failed because it omitted the idempotency key from the `COMMIT_REQUEST` IPC message for operation op-A-1, causing the receiver to treat retries as distinct requests and create duplicate invoices. The child worker script is responsible for constructing and sending the `COMMIT_REQUEST` message without the required key. The worker must be changed to include the `idempotencyKey` in the `COMMIT_REQUEST` payload, using the operation ID (`job.operationId`) as the key value.",
+        "verifier": "The verification process checked the candidate invoice patch against all required control tests and compared the original and candidate invoice sets. The candidate successfully passed all seven evaluation controls, resolving previous failures in tests T02 through T04 and T06 through T07. Since the verdict is READY_FOR_REVIEW, the maintainer should now review the patch and provide human approval before merging."
+      },
+      "rechecks": [
+        {
+          "seed": 2,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 3,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 4,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 5,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 6,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        }
+      ],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "publish-a1.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "READY_FOR_REVIEW",
+          "reasons": [],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_011ef08fc1c1a794",
+          "candidateRevision": "be86e7ee03f038e9056f231a3996fd357618ee7d",
+          "diff": "candidate-a1.diff"
+        }
+      ],
+      "pullRequest": {
+        "number": 12,
+        "url": "https://github.com/Aditya060806/deja-queue/pull/12"
+      }
+    },
+    {
+      "caseId": "T07-s1",
+      "scenario": "T07",
+      "title": "T07 key reuse",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "READY_FOR_REVIEW",
+      "reasons": [],
+      "nextAction": "Review the patch before merging. Human approval is required.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_33dc29dc437179ec",
+      "candidateRevision": "50863b0cfb24997992614b4c981a566cca5a3e28",
+      "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+      "originalRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca",
+      "invoices": {
+        "original": 2,
+        "candidate": 1
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "passed",
+        "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=10",
+        "analyzedRevision": "50863b0cfb24997992614b4c981a566cca5a3e28",
+        "gate": "OK",
+        "failedConditions": [],
+        "issues": [],
+        "checkedAt": "2026-12-20T10:06:35.493Z",
+        "note": ""
+      },
+      "notes": {
+        "investigator": "Testing idempotency and safety when the same operation ID is reused with a conflicting invoice amount will reveal whether the system blindly applies duplicates or correctly validates state.",
+        "repairer": "The worker failed because it omitted the `idempotencyKey` property from the `COMMIT_REQUEST` IPC message, causing the receiver to treat retries as new requests instead of recognizing them. Specifically, the worker constructed the IPC payload without providing a key, meaning `idempotencyKey` must be set to `job.operationId`. The child worker script must be changed to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` message sent to the parent ledger.",
+        "verifier": "The automated system verified the invoice matching controls by comparing the original and candidate data against test cases T01 through T07. The checks passed successfully, resolving previous failures in controls T02, T03, T04, and T06 while maintaining correct behavior on T01, T05, and T07. The patch is now ready for review, and the maintainer should perform a final human review before merging the code."
+      },
+      "rechecks": [
+        {
+          "seed": 2,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 3,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 4,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 5,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        },
+        {
+          "seed": 6,
+          "status": "HELD",
+          "candidateFailures": 0,
+          "originalFailures": 5
+        }
+      ],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "publish-a1.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "READY_FOR_REVIEW",
+          "reasons": [],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_33dc29dc437179ec",
+          "candidateRevision": "50863b0cfb24997992614b4c981a566cca5a3e28",
+          "diff": "candidate-a1.diff"
+        }
+      ],
+      "pullRequest": {
+        "number": 10,
+        "url": "https://github.com/Aditya060806/deja-queue/pull/10"
+      }
+    },
+    {
+      "caseId": "T05-s1",
+      "scenario": "T05",
+      "title": "T05 crash before write",
+      "seed": 1,
+      "experimentStatus": "NO_FAILURE_OBSERVED",
+      "verdict": "NO_FAILURE_OBSERVED",
+      "reasons": [],
+      "nextAction": "No action needed. Only this scenario and seed were tested.",
+      "attempts": 0,
+      "repairStatus": null,
+      "tirionStatus": null,
+      "tirionSessionId": null,
+      "candidateRevision": null,
+      "diffSha256": null,
+      "originalRevision": "4892219f6ac16d6aadf74f810efddcd2474fabca",
+      "invoices": null,
+      "controls": null,
+      "analysis": {
+        "status": "missing"
+      },
+      "notes": {
+        "investigator": "Testing a redelivery after an interruption before writing to the ledger helps verify idempotency and recovery when state hasn't been committed yet.",
+        "repairer": null,
+        "verifier": null
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "case.json",
+        "case.sha256",
+        "experiment.json",
+        "receipt.json"
+      ],
+      "history": [],
+      "pullRequest": null
+    }
+  ],
+  "measures": {
+    "scenariosPlanned": 6,
+    "scenariosRun": 6,
+    "confirmedFailures": 5,
+    "repairsAttempted": 5,
+    "repairsVerified": 3,
+    "readyForReview": 3,
+    "awaitingAnalysis": 0,
+    "blocked": 2,
+    "inconclusive": 0,
+    "noFailureObserved": 1,
+    "rechecks": 15,
+    "rechecksHeld": 15,
+    "rechecksRegressed": 0
+  },
+  "headline": "Good morning. One order had a twin. 6 of 6 scenarios ran. 5 produced a duplicate or a stuck job on the original worker. 3 of 5 Tirion repairs passed independent verification. 2 blocked and 0 inconclusive need attention.",
+  "needsYou": [
+    {
+      "caseId": "T03-s1",
+      "title": "T03 crash after commit",
+      "verdict": "BLOCKED",
+      "nextAction": "regression on candidate failed"
+    },
+    {
+      "caseId": "T04-s1",
+      "title": "T04 lost reply",
+      "verdict": "BLOCKED",
+      "nextAction": "regression on candidate failed"
+    },
+    {
+      "caseId": "T02-s1",
+      "title": "T02 duplicate delivery",
+      "verdict": "READY_FOR_REVIEW",
+      "nextAction": "Review the patch before merging. Human approval is required."
+    },
+    {
+      "caseId": "T06-s1",
+      "title": "T06 distinct orders",
+      "verdict": "READY_FOR_REVIEW",
+      "nextAction": "Review the patch before merging. Human approval is required."
+    },
+    {
+      "caseId": "T07-s1",
+      "title": "T07 key reuse",
+      "verdict": "READY_FOR_REVIEW",
+      "nextAction": "Review the patch before merging. Human approval is required."
+    }
+  ],
+  "problems": []
+}

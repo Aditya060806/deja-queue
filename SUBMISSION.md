@@ -27,8 +27,9 @@ Checked against the [overview, rules and judging](https://www.wemakedevs.org/hac
 >
 > Results:
 > - A seven-hour unattended run of 21 slots, with one controller and no restart. Five of six crash scenarios reproduced a duplicate, and four repairs were verified and passed 15 rechecks with new seeds.
-> - A case the crew got wrong twice and then fixed after the brief improved: the receiver now refuses a changed amount under the same key, as a conflict.
-> - Nine draft pull requests, each passed by SonarQube Cloud at its exact revision.
+> - A second seven-hour run with SonarQube Cloud inside the workflow: three repairs verified and passed as draft pull requests during the night, and two blocked. When Google stopped accepting the model key in the afternoon, the shift logged each failed slot and kept going to its planned end.
+> - Wrong repairs rejected, then fixed: the verifier blocked ten. Twice its feedback was enough for Tirion's one revision to pass; after the other eight the brief was improved, and the next run's repair passed.
+> - Fourteen draft pull requests, each passed by SonarQube Cloud at its exact revision.
 > - All 39 SonarQube findings on main fixed by Tirion.
 >
 > Built with Tirion, run on Omega, models on the Gemini free tier: $0.
@@ -52,9 +53,9 @@ Checked against the [overview, rules and judging](https://www.wemakedevs.org/hac
 | Points | What we show | Where |
 |---|---|---|
 | 25 · Tirion and SonarQube | Tirion built the crew in headless sessions; each commit message names the session and what the supervisor changed. Tirion is also the repair agent at runtime. SonarQube Cloud's 39 findings on main were fixed by Tirion and closed as fixed, and the gate passes on 5,000+ lines of real code. | [sonarqube-main-20261220](runs/sonarqube-main-20261220/NOTE.md), the commit history, the SonarQube project |
-| 25 · Omega | Three agents with separate roles: investigator, repairer, verifier. Checkpoints are written before each step; tool journal; controller lock. Two real drills resumed with 0 repeated steps. A 7.000-hour unattended run with a readable log. | [night-20261219](runs/night-20261219/NOTE.md), [drill-t03-20261220](runs/drill-t03-20261220/NOTE.md), [drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
-| 20 · Working together ("Best") | Omega hands every code change to Tirion. Nothing is ready for review until independent verification passes and SonarQube Cloud passes the candidate's exact revision. The workflow opens the draft pull request and waits for the gate itself, and a failed gate goes back to Tirion as feedback for its one revision. | [t07-live-20261220b](runs/t07-live-20261220b/NOTE.md), PRs #1–#9 |
-| 20 · Would a team leave it running? | An independent ledger, seven controls on both workers, protected paths, and honest blocked cases kept as found. The verifier blocked six wrong repairs (a local done flag, a key sent only on retries, a unique id per attempt, a delivery id as key), and the brief was improved until the repair was right. | [night-20261219](runs/night-20261219/NOTE.md), [t07-live-20261220](runs/t07-live-20261220/NOTE.md) |
+| 25 · Omega | Three agents with separate roles: investigator, repairer, verifier. Checkpoints are written before each step; tool journal; controller lock. Two real drills resumed with 0 repeated steps. Two 7.000-hour unattended runs with readable logs, one controller each and no restart. | [night-20261219](runs/night-20261219/NOTE.md), [shift-20261220](runs/shift-20261220/NOTE.md), [drill-t03-20261220](runs/drill-t03-20261220/NOTE.md), [drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
+| 20 · Working together ("Best") | Omega hands every code change to Tirion. Nothing is ready for review until independent verification passes and SonarQube Cloud passes the candidate's exact revision. The workflow opens the draft pull request and waits for the gate itself, and a failed gate goes back to Tirion as feedback for its one revision. In the second shift it did this three times during the night. | [shift-20261220](runs/shift-20261220/NOTE.md), [t07-live-20261220b](runs/t07-live-20261220b/NOTE.md), PRs #1–#14 |
+| 20 · Would a team leave it running? | An independent ledger, seven controls on both workers, protected paths, and honest blocked cases kept as found. The verifier blocked ten wrong repairs (a local done flag, a key sent only on retries, a unique id per attempt, a delivery id as key, a job field that does not exist). Two were fixed by Tirion's one revision from the verifier's feedback; after the others the brief was improved, and the next run's repair passed. When the model key stopped working, the shift logged each failed slot and finished on time. | [night-20261219](runs/night-20261219/NOTE.md), [t07-live-20261220](runs/t07-live-20261220/NOTE.md), [shift-20261220](runs/shift-20261220/NOTE.md), [t03-t04-live-20261220](runs/t03-t04-live-20261220/NOTE.md) |
 | 10 · Demo | One order, two invoices, a repair, a rejected repair, a pulled plug and a morning report, in under three minutes | The video |
 
 ## Demo video · 2 minutes 55 seconds
@@ -79,7 +80,7 @@ Record real screens only, and label any cut or speed-up on screen. Never present
 | 0:50–1:20 | The receipt's repairer and Tirion steps, then the one-line diff; the commit history with "Tirion (session …)" | "The repairer turns those facts into a brief for Tirion, Sonar's coding agent. Tirion edits only the worker, in an isolated checkout: it sends the operation id as the idempotency key. Tirion also built this crew. Every commit names the Tirion session that wrote it." |
 | 1:20–1:45 | The comparison table, 2 invoices against 1 with the conflict, and the seven controls; then PR #8 and its SonarQube Cloud check; then the SonarQube record of 39 → 0 | "Independent code, not a model, replays the frozen case: two invoices before, one after, and the changed amount refused as a conflict. Seven controls run on both workers. The candidate becomes a draft pull request, and it is ready only after SonarQube Cloud passes that exact revision. Tirion also fixed all 39 SonarQube findings on main." |
 | 1:45–2:15 | Terminal, live: `npm run investigate -- --run plug --scenarios T06 --rehearsal`. When it prints `b01 verify started`, close the terminal window. Open a new one and run `npm run resume -- --run plug`. It prints `owner reclaimed`, resumes at `verify` and ends with the verdict | "We pull the plug in the middle of verification. This rehearsal uses scripted agents, so anyone can run it without a key; the real drill is in the repository. Resume takes over the dead controller's lock and continues at verify. Nothing that finished runs again, and Tirion is not asked twice." |
-| 2:15–2:45 | The night shift report: the summary, the shift facts (7 h, 21 slots, 0 restarts), the blocked T07 and the rechecks; then the preview index | "Overnight, the crew ran for seven hours unattended: six investigations, four verified repairs and fifteen rechecks with new seeds. It admits what failed. Here the repairer misread T07, and the verifier rejected both attempts. After we improved the brief, T07 was repaired, verified and passed by SonarQube." |
+| 2:15–2:45 | The night shift report: the night in numbers (6 of 6 run, 4 of 5 verified, 4 attempts rejected, 21 of 21 slots, 15 of 15 rechecks held, 7 h 0 min unattended, 0 restarts); then T04's receipt, "Every repair attempt": attempt 1 blocked with its reasons, attempt 2 ready for review; then the preview index | "Overnight, the crew ran seven hours unattended: six of six scenarios, four repairs verified, fifteen rechecks held, no restart. It also rejected four wrong repairs. For T04, Tirion's first change sent the key only on retries. The verifier blocked it, Tirion revised it, and the revision passed. A second night ran SonarQube inside the workflow." |
 | 2:45–2:55 | The README's "Start here" section | "Déjà Queue: Omega keeps the work going, Tirion writes the fix, and nothing is ready until the evidence and SonarQube agree. A person still decides." |
 
 ### Recording commands
@@ -98,7 +99,8 @@ Before you record again, delete `.private/runs/plug` and `runs/plug`, or use a n
 
 **Tirion**
 - **Worked:**
-  - Headless `--prompt` with `--result-file`, a caller-chosen `--session-id`, `--resume` and `--max-model-requests` made it practical to supervise Tirion as a subagent. 18 headless sessions wrote most of the application code.
+  - Headless `--prompt` with `--result-file`, a caller-chosen `--session-id`, `--resume` and `--max-model-requests` made it practical to supervise Tirion as a subagent. From 18 to 20 December, 58 headless development sessions (64 runs, counting resumed ones) wrote most of the application code.
+  - Clear failure messages. When Google stopped accepting the key, Tirion said that retrying would fail the same way and where to change the key. When a session reached the free tier's limit of input tokens per minute, the message named the metric, the limit and Tirion's own 12,000-token framing.
   - The deny rules in `tirion-settings.toml` refused every `git commit` Tirion attempted. On 19 December they also refused a `git checkout` and a `git reset --hard HEAD` that would have discarded the supervisor's uncommitted acceptance tests.
   - `tirion permissions check` explained a denial exactly, down to the rule and its source.
 - **Friction:**
@@ -106,7 +108,7 @@ Before you record again, delete `.private/runs/plug` and `runs/plug`, or use a n
   - Local settings belong to the repository, so a deny rule meant for the main checkout also blocked edits in every linked worktree.
   - Request limits: a session that reached `--max-model-requests` in the middle of a multi-file change stopped with the build broken (lost imports, duplicate exports). Once, a session rewrote a 600-line file with `write_file` and dropped its comments.
   - The sandbox: inside the session's restricted-token sandbox, creating a directory junction failed with `EPERM`. Two of our tests failed there and passed outside it, and sessions called them pre-existing failures.
-  - Ignored instructions: twice, a session ran a plain `tsc`, which emitted 62 `.js` files beside the sources. One session started an integration test in the background against its instructions, then waited on it.
+  - Ignored instructions: twice, a session ran a plain `tsc`, which emitted 62 `.js` files beside the sources. One session started an integration test in the background against its instructions, then waited on it. On 20 December one session ran an integration test it had been told not to run, and another edited the acceptance tests it had been told not to touch; review reverted the edit.
 - **Missing:**
   - Per-checkout settings for linked worktrees.
   - Pacing for free-tier per-minute token limits: long sessions resend their context on every request and hit 250,000 input tokens per minute.
@@ -118,6 +120,7 @@ Before you record again, delete `.private/runs/plug` and `runs/plug`, or use a n
   - Branch and fallback edges for the one-revision repair loop.
   - `SubagentSupervisor` with a file session store, for supervising Tirion.
   - `scriptedModel` and `functionModel` for model-free tests of the whole workflow. The rehearsal mode uses the same scripted crew.
+  - When Google refused the key during the second shift, each failed step recorded which variable to set and a link to the troubleshooting page.
 - **Friction:** the lock-file helpers (`createLockFile`, `lockOwnerRecord` and others) appear in the type declarations but are not exported from the package root. We used `withFileLock` with a long stale time to hold a controller lock for hours.
 - **Missing:**
   - A documented long-held owner lease for controllers.
@@ -135,6 +138,7 @@ Before you record again, delete `.private/runs/plug` and `runs/plug`, or use a n
 4. **Submit** on the WeMakeDevs project page: the repository, the SonarQube Cloud project link, the run log link, the video and the feedback, before 23 December, 11:59 PM IST (target 8 PM). Save the confirmation.
 5. **Optional:** star Omega on GitHub for the HomeView draw, and post on X and LinkedIn tagging Sonar, Future AGI and WeMakeDevs for the social prize.
 6. **Do not** merge any of the draft pull requests. Merging would fix the deliberately broken sample on main, and `npm run reproduce` would stop showing the duplicate.
+7. **Optional, only for more live runs or Tirion sessions:** create a new free-tier Gemini key in Google AI Studio. Since 20 December Google refuses the old one ("The bound service account is deleted or disabled"); delete it there if it is still listed. Set the new key as `GEMINI_API_KEY` for the Omega agents and in Tirion's `google-2` provider profile (`/config`, then Provider profiles). The video and the submission need no key: `npm run reproduce`, the rehearsal and the reports run without one.
 
 ## Final checklist
 

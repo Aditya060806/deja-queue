@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T04",
+    "accepted": true,
+    "rationale": "Testing T04 allows us to observe how the system handles a retry after an unacknowledged transmission, which frequently tests idempotency and duplicate prevention."
+  },
+  "repairer": {
+    "notes": "The worker failed because retried deliveries for operation `op-A-1` omitted the `idempotencyKey` field in the `COMMIT_REQUEST` IPC message, causing the receiver to create a second invoice instead of replaying the first. Specifically, the worker constructed the IPC payload using only `invoiceId`, `operationId`, and `amount`, failing to include an idempotency key. The child worker script must be changed to include the `idempotencyKey` property set to `job.idempotencyKey` in the `COMMIT_REQUEST` message."
+  },
+  "verifier": {
+    "summary": "Controls T02, T03, T04, T06, and T07 failed, causing the test suite to exit with code 1 and resulting in a regression on the candidate. The verification checked two original invoices against two candidate invoices across seven controls. Because the candidate failed multiple required controls, the verdict is blocked. The maintainer must investigate the regression failures in controls T02, T03, T04, T06, and T07 before attempting another review."
+  }
+}
