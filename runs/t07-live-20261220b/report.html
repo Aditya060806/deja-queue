@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Déjà Queue · t07-live-20261220b</title>
+<style>
+:root{--paper:#FAF8F2;--ink:#172321;--ok:#146044;--bad:#97381F;--wait:#40526A;--rule:#d9d4c7;--soft:#efeadf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--ink);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible,code[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--wait);outline-offset:2px}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 20px 48px}
+.masthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.brand{font-weight:800;letter-spacing:.18em}
+.tag{letter-spacing:.14em;color:var(--wait)}
+.masthead nav{margin-left:auto;display:flex;gap:16px}
+.runline{margin:6px 0 0;color:var(--wait);font-size:14px;width:100%}
+.headline{font-size:32px;line-height:1.2;margin:28px 0 8px;font-weight:700}
+.lede{max-width:760px;margin:0 0 16px}
+.counts{list-style:none;padding:0;margin:16px 0;display:flex;flex-wrap:wrap;gap:10px}
+.counts a{display:inline-block;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;background:#fff}
+.counts .n{font-weight:800;margin-right:4px}
+h2{font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin:36px 0 10px;border-bottom:1px dotted var(--ink);padding-bottom:4px}
+h3{font-size:22px;line-height:1.25;margin:2px 0 8px}
+.badge{display:inline-block;white-space:nowrap;font-size:14px;font-weight:600;padding:1px 8px;border-radius:4px;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.wait{color:var(--wait)}.none{color:var(--ink)}
+.bad-text{color:var(--bad);font-weight:600}
+.unknown,.missing{color:var(--wait);font-style:italic}
+.needs{list-style:none;padding:0;margin:0}
+.needs li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.needs .next{grid-column:1/-1;color:var(--wait);font-size:14px;overflow-wrap:anywhere}
+.case-title{font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--wait)}
+.num{text-align:right}
+.filter{display:inline-block;margin-right:12px}
+select,button{font:inherit;padding:4px 8px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:4px}
+.ledger-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin:0}
+.ledger-list div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dotted var(--rule);padding:6px 0}
+.ledger-list dt{color:var(--wait)}.ledger-list dd{margin:0;text-align:right}
+.receipt{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:20px 22px;margin:20px 0;box-shadow:0 1px 0 var(--rule)}
+.receipt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.receipt-head h3{flex:1 1 320px}
+.case-id{margin:0;width:100%;color:var(--wait)}
+.sub{color:var(--wait);font-size:14px;margin:0 0 12px}
+.compare{max-width:560px;margin:8px 0 14px}
+.compare td{text-align:center}
+.compare .total th,.compare .total td{border-bottom:2px dotted var(--ink)}
+.big{font-size:28px;font-weight:800}
+.steps{list-style:none;padding:0;margin:10px 0}
+.steps li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--soft);align-items:start}
+.step-n{font:700 14px ui-monospace,Consolas,monospace;color:var(--wait);padding-top:2px}
+.steps details summary{cursor:pointer;color:var(--ink)}
+.steps details p{margin:6px 0 0;white-space:pre-wrap}
+.step-link{font-size:14px}
+.facts{margin:10px 0;display:grid;gap:6px}
+.facts div{display:grid;grid-template-columns:150px 1fr;gap:12px}
+.facts dt{color:var(--wait)}.facts dd{margin:0}
+.facts ul{margin:0;padding-left:18px}
+.next-action dd{font-weight:700}
+.note{display:block;color:var(--wait);font-size:14px;overflow-wrap:anywhere}
+.hash{font-size:12px}
+.replay{display:flex;gap:8px;align-items:center;background:var(--soft);padding:8px 10px;border-radius:4px;margin:12px 0}
+.replay code{flex:1}
+.evidence{font-size:14px;color:var(--wait)}
+.trace{list-style:none;padding:0 0 0 14px;border-left:2px solid var(--rule);margin:8px 0}
+.trace li{padding:4px 0 4px 10px;font-size:14px}
+.trace .resumed{border-left:4px solid var(--ok);margin-left:-17px;padding-left:23px;font-weight:600}
+.trace .failed{color:var(--bad)}
+.ev{font-weight:600}
+.pid{color:var(--wait)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:10px;font-size:14px}
+@media (min-width:900px){.night{display:grid;grid-template-columns:1fr 1fr;gap:28px}.night h2{grid-column:1/-1}}
+@media (max-width:720px){.headline{font-size:26px}.facts div{grid-template-columns:1fr}.steps li{grid-template-columns:30px 1fr}.step-link{grid-column:2}.masthead nav{margin-left:0}}
+@media print{.replay button,#verdict-filter{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+  <span class="brand">DÉJÀ QUEUE</span><span class="tag">NIGHT SHIFT</span>
+  <nav aria-label="Report"><a href="#all">All experiments</a><a href="#recovery">Recovery</a><a href="events.jsonl">Run log</a></nav>
+  <p class="runline">Run <code>t07-live-20261220b</code> · Manual run · Generated <time datetime="2026-12-20T09:11:38.817Z">2026-12-20 09:11 UTC</time></p>
+</header>
+<main>
+<section aria-labelledby="h-handover">
+  <h1 id="h-handover" class="headline">Good morning. One order had a twin.</h1>
+  <p class="lede">1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification.</p>
+  <ul class="counts"><li><a href="#all" data-filter="READY_FOR_REVIEW" class="ok"><span class="n">1</span> ready for review</a></li><li><a href="#all" data-filter="AWAITING_ANALYSIS" class="wait"><span class="n">0</span> awaiting analysis</a></li><li><a href="#all" data-filter="BLOCKED" class="bad"><span class="n">0</span> blocked</a></li><li><a href="#all" data-filter="INCONCLUSIVE" class="wait"><span class="n">0</span> inconclusive</a></li><li><a href="#all" data-filter="NO_FAILURE_OBSERVED" class="none"><span class="n">0</span> no failure observed</a></li></ul>
+</section>
+<section aria-labelledby="h-needs"><h2 id="h-needs">Needs you</h2><ul class="needs"><li><a href="#case-T07-s1"><span class="case-title">T07 key reuse</span></a> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span><span class="next">Review the patch before merging. Human approval is required.</span></li></ul></section>
+<section id="all" aria-labelledby="h-all"><h2 id="h-all">All experiments</h2><label class="filter">Show <select id="verdict-filter"><option value="ALL">All statuses</option><option value="READY_FOR_REVIEW">Ready for review</option></select></label>
+  <p id="showing" aria-live="polite">Showing 1 of 1</p>
+  <div class="scroll"><table id="experiments">
+    <thead><tr><th scope="col">Case</th><th scope="col">Scenario</th><th scope="col">Experiment</th><th scope="col">Verdict</th><th scope="col" class="num">Invoices before</th><th scope="col" class="num">Invoices after</th></tr></thead>
+    <tbody><tr data-verdict="READY_FOR_REVIEW">
+      <td><a href="#case-T07-s1"><code>T07-s1</code></a></td>
+      <td>T07 key reuse</td>
+      <td>bug confirmed</td>
+      <td><span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span></td>
+      <td class="num">2</td>
+      <td class="num">1</td>
+    </tr></tbody>
+  </table></div></section>
+<section class="night" aria-labelledby="h-shift"><h2 id="h-shift">The shift</h2><div><p>No scheduled shift in this run.</p><dl class="ledger-list"><div><dt>First recorded event</dt><dd><time datetime="2026-12-20T09:07:14.258Z">2026-12-20 09:07 UTC</time></dd></div><div><dt>Last recorded event</dt><dd><time datetime="2026-12-20T09:10:37.502Z">2026-12-20 09:10 UTC</time></dd></div><div><dt>Elapsed</dt><dd>3 min</dd></div><div><dt>Workflow steps finished</dt><dd>12</dd></div><div><dt>Scheduled waits</dt><dd>0 (0 min)</dd></div><div><dt>Resume events</dt><dd>0</dd></div><div><dt>Controller takeovers</dt><dd>0</dd></div><div><dt>Failures logged</dt><dd>0</dd></div><div><dt>Completed steps repeated after a restart</dt><dd>0</dd></div><div><dt>Rechecks with new seeds</dt><dd>0: 0 held, 0 regressed</dd></div></dl></div><div id="recovery"><h3>Recovery</h3><p>No restart happened in this run.</p><details open><summary>2 recorded events</summary><ol class="trace"><li class="">
+      <time datetime="2026-12-20T09:07:14.258Z">2026-12-20 09:07 UTC</time> <span class="ev">campaign started</span> <span class="pid">pid 7780</span><span class="note">base 86e17eee20189f832f4c8b708e146cde44492373</span>
+    </li><li class="">
+      <time datetime="2026-12-20T09:10:37.502Z">2026-12-20 09:10 UTC</time> <span class="ev">batch finished</span> <code>b01</code> <code>T07-s1</code> · READY_FOR_REVIEW <span class="pid">pid 7780</span>
+    </li></ol></details></div></section>
+<section aria-labelledby="h-receipts"><h2 id="h-receipts">Incident receipts</h2><article class="receipt" id="case-T07-s1" aria-labelledby="title-T07-s1">
+    <header class="receipt-head">
+      <p class="case-id"><code>T07-s1</code></p>
+      <h3 id="title-T07-s1">T07 key reuse</h3>
+      <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span>
+    </header>
+    <p class="sub">Scenario T07 · seed 1 · original revision <code title="86e17eee20189f832f4c8b708e146cde44492373">86e17eee</code> · candidate <code title="84ee145f7ee1b3cddaf8a3d92c2f0c87bc154a4d">84ee145f</code></p>
+    <div class="scroll"><table class="compare">
+        <caption class="sr">Original and candidate worker on the same frozen input</caption>
+        <thead><tr><th scope="col"><span class="sr">Check</span></th><th scope="col">Original</th><th scope="col">Candidate</th></tr></thead>
+        <tbody><tr class="total"><th scope="row">Invoices for this order</th><td class="big">2</td><td class="big">1</td></tr><tr><th scope="row">T01 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T02 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T03 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T04 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T05 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T06 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T07 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr></tbody>
+      </table></div>
+    <ol class="steps"><li><span class="step-n">01</span><div><strong>Investigator</strong><details><summary>Since no cases have been run yet, T07 is the only available scenario to test how the invoice wor…</summary><p>Since no cases have been run yet, T07 is the only available scenario to test how the invoice worker handles conflicting payloads on retry attempts.</p></details></div><span class="step-link"><a href="cases/T07-s1/case.json">frozen case</a></span></li><li><span class="step-n">02</span><div><strong>Experiment</strong><details><summary>BUG_CONFIRMED on the original worker</summary><p>BUG_CONFIRMED on the original worker</p></details></div><span class="step-link"><a href="cases/T07-s1/experiment.json">ledger and deliveries</a></span></li><li><span class="step-n">03</span><div><strong>Repairer</strong><details><summary>The worker failed because its `COMMIT_REQUEST` payload omitted the `idempotencyKey` property, ca…</summary><p>The worker failed because its `COMMIT_REQUEST` payload omitted the `idempotencyKey` property, causing the receiver to treat retries of the same operation as new requests and create duplicate invoices. The child worker script is responsible for constructing and sending the IPC message without this required key. To fix this, the worker must include the `idempotencyKey` property in the `COMMIT_REQUEST` message, and its value must be `job.operationId`.</p></details></div><span class="step-link"><a href="cases/T07-s1/repair-task-a1.md">task given to Tirion</a></span></li><li><span class="step-n">04</span><div><strong>Tirion</strong><details><summary>PROPOSED (Tirion succeeded), attempt 1</summary><p>PROPOSED (Tirion succeeded), attempt 1</p></details></div><span class="step-link"><a href="cases/T07-s1/candidate-a1.diff">diff</a></span></li><li><span class="step-n">05</span><div><strong>Verifier</strong><details><summary>The evaluation checked the candidate invoice against the original invoices across seven automate…</summary><p>The evaluation checked the candidate invoice against the original invoices across seven automated validation controls. The candidate successfully passed all checks, including the previously failing tests T02 through T04 and T06 through T07. Since the verification result is READY_FOR_REVIEW, the maintainer should now review the patch and provide human approval before merging.</p></details></div><span class="step-link"><a href="cases/T07-s1/verification-a1.json">verification</a></span></li></ol>
+    
+    <dl class="facts">
+      <div><dt>Analysis</dt><dd><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span> <a href="https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&amp;pullRequest=8" rel="noopener noreferrer">SonarQube Cloud analysis</a> of <code title="84ee145f7ee1b3cddaf8a3d92c2f0c87bc154a4d">84ee145f</code></dd></div>
+      <div><dt>Tirion session</dt><dd><code>sess_18f934eb43067192</code></dd></div>
+      <div><dt>Diff hash</dt><dd><code class="hash">a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522</code></dd></div>
+      
+      <div class="next-action"><dt>Next action</dt><dd>Review the patch before merging. Human approval is required.</dd></div>
+    </dl>
+    <div class="replay"><code tabindex="0" id="cmd-T07-s1">npm run replay -- --run t07-live-20261220b --case T07-s1</code><button type="button" data-copy="cmd-T07-s1">Copy</button></div>
+    <p class="evidence">Evidence: <a href="cases/T07-s1/agent-notes.json">agent-notes.json</a> · <a href="cases/T07-s1/analysis-a1.json">analysis-a1.json</a> · <a href="cases/T07-s1/candidate-a1.diff">candidate-a1.diff</a> · <a href="cases/T07-s1/case.json">case.json</a> · <a href="cases/T07-s1/case.sha256">case.sha256</a> · <a href="cases/T07-s1/decision-a1.json">decision-a1.json</a> · <a href="cases/T07-s1/experiment.json">experiment.json</a> · <a href="cases/T07-s1/publish-a1.json">publish-a1.json</a> · <a href="cases/T07-s1/repair-a1.json">repair-a1.json</a> · <a href="cases/T07-s1/repair-task-a1.md">repair-task-a1.md</a> · <a href="cases/T07-s1/verification-a1.json">verification-a1.json</a> · <a href="cases/T07-s1/receipt.json">receipt.json</a></p>
+  </article></section>
+
+</main>
+<footer><p>Human approval is required before any merge. This report was generated from saved run files.</p></footer>
+</div>
+<script>
+(function(){
+  var select=document.getElementById('verdict-filter');
+  var rows=[].slice.call(document.querySelectorAll('#experiments tbody tr[data-verdict]'));
+  var showing=document.getElementById('showing');
+  function apply(v){var n=0;rows.forEach(function(r){var on=v==='ALL'||r.getAttribute('data-verdict')===v;r.hidden=!on;if(on)n++;});if(showing)showing.textContent='Showing '+n+' of '+rows.length;}
+  if(select){select.addEventListener('change',function(){apply(select.value);});}
+  [].forEach.call(document.querySelectorAll('[data-filter]'),function(a){a.addEventListener('click',function(){if(select){var v=a.getAttribute('data-filter');var has=[].some.call(select.options,function(o){return o.value===v;});select.value=has?v:'ALL';apply(select.value);}});});
+  [].forEach.call(document.querySelectorAll('button[data-copy]'),function(b){b.addEventListener('click',function(){var el=document.getElementById(b.getAttribute('data-copy'));var t=el?el.textContent:'';function sel(){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);el.focus();b.textContent='Selected';}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';},sel);}else{sel();}});});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T07",
+    "accepted": true,
+    "rationale": "Since no cases have been run yet, T07 is the only available scenario to test how the invoice worker handles conflicting payloads on retry attempts."
+  },
+  "repairer": {
+    "notes": "The worker failed because its `COMMIT_REQUEST` payload omitted the `idempotencyKey` property, causing the receiver to treat retries of the same operation as new requests and create duplicate invoices. The child worker script is responsible for constructing and sending the IPC message without this required key. To fix this, the worker must include the `idempotencyKey` property in the `COMMIT_REQUEST` message, and its value must be `job.operationId`."
+  },
+  "verifier": {
+    "summary": "The evaluation checked the candidate invoice against the original invoices across seven automated validation controls. The candidate successfully passed all checks, including the previously failing tests T02 through T04 and T06 through T07. Since the verification result is READY_FOR_REVIEW, the maintainer should now review the patch and provide human approval before merging."
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "runId": "t07-live-20261220b",
+  "generatedAt": "2026-12-20T09:11:38.817Z",
+  "shift": null,
+  "timeline": {
+    "firstEventAt": "2026-12-20T09:07:14.258Z",
+    "lastEventAt": "2026-12-20T09:10:37.502Z",
+    "elapsedMinutes": 3,
+    "events": 41,
+    "workflowSteps": 12,
+    "waits": 0,
+    "waitMinutes": 0,
+    "resumes": 0,
+    "ownerReclaims": 0,
+    "failures": 0
+  },
+  "repeatedAfterRestart": [],
+  "repeatedCount": 0,
+  "trace": [
+    {
+      "ts": "2026-12-20T09:07:14.258Z",
+      "seq": 1,
+      "pid": 7780,
+      "kind": "campaign.started",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "base 86e17eee20189f832f4c8b708e146cde44492373"
+    },
+    {
+      "ts": "2026-12-20T09:07:14.340Z",
+      "seq": 2,
+      "pid": 7780,
+      "kind": "batch.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-20T09:10:37.502Z",
+      "seq": 41,
+      "pid": 7780,
+      "kind": "batch.finished",
+      "batchId": "b01",
+      "caseId": "T07-s1",
+      "status": "READY_FOR_REVIEW",
+      "note": null
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "T07-s1",
+      "scenario": "T07",
+      "title": "T07 key reuse",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "READY_FOR_REVIEW",
+      "reasons": [],
+      "nextAction": "Review the patch before merging. Human approval is required.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_18f934eb43067192",
+      "candidateRevision": "84ee145f7ee1b3cddaf8a3d92c2f0c87bc154a4d",
+      "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+      "originalRevision": "86e17eee20189f832f4c8b708e146cde44492373",
+      "invoices": {
+        "original": 2,
+        "candidate": 1
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "passed",
+        "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=8",
+        "analyzedRevision": "84ee145f7ee1b3cddaf8a3d92c2f0c87bc154a4d",
+        "gate": "OK",
+        "failedConditions": [],
+        "issues": [],
+        "checkedAt": "2026-12-20T09:10:35.756Z",
+        "note": ""
+      },
+      "notes": {
+        "investigator": "Since no cases have been run yet, T07 is the only available scenario to test how the invoice worker handles conflicting payloads on retry attempts.",
+        "repairer": "The worker failed because its `COMMIT_REQUEST` payload omitted the `idempotencyKey` property, causing the receiver to treat retries of the same operation as new requests and create duplicate invoices. The child worker script is responsible for constructing and sending the IPC message without this required key. To fix this, the worker must include the `idempotencyKey` property in the `COMMIT_REQUEST` message, and its value must be `job.operationId`.",
+        "verifier": "The evaluation checked the candidate invoice against the original invoices across seven automated validation controls. The candidate successfully passed all checks, including the previously failing tests T02 through T04 and T06 through T07. Since the verification result is READY_FOR_REVIEW, the maintainer should now review the patch and provide human approval before merging."
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "publish-a1.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ]
+    }
+  ],
+  "measures": {
+    "scenariosPlanned": 6,
+    "scenariosRun": 1,
+    "confirmedFailures": 1,
+    "repairsAttempted": 1,
+    "repairsVerified": 1,
+    "readyForReview": 1,
+    "awaitingAnalysis": 0,
+    "blocked": 0,
+    "inconclusive": 0,
+    "noFailureObserved": 0,
+    "rechecks": 0,
+    "rechecksHeld": 0,
+    "rechecksRegressed": 0
+  },
+  "headline": "Good morning. One order had a twin. 1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification.",
+  "needsYou": [
+    {
+      "caseId": "T07-s1",
+      "title": "T07 key reuse",
+      "verdict": "READY_FOR_REVIEW",
+      "nextAction": "Review the patch before merging. Human approval is required."
+    }
+  ],
+  "problems": []
+}
