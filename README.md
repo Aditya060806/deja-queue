@@ -20,7 +20,7 @@ A retry is safe only when the receiver can recognise a repeat of the same logica
 - **The qualifying unattended run:** the first seven-hour shift. Read [its log](runs/night-20261219/events.jsonl): 596 events from one controller, with no restart. Then [what happened](runs/night-20261219/NOTE.md) and [its morning report](https://aditya060806.github.io/deja-queue/runs/night-20261219/report.html). The [second seven-hour shift](runs/shift-20261220/NOTE.md) ran SonarQube Cloud inside the workflow and records the nine slots that failed after Google refused the key.
 - **How it works:** [the architecture](#how-it-works): the agents, the verifier and what it rejects, and how the work survives a restart.
 - **A repair receipt:** [T04 in the night report](https://aditya060806.github.io/deja-queue/runs/night-20261219/report.html#case-T04-s1). The verifier rejected Tirion's first attempt, and the revision passed. Every receipt's files are under `runs/<run>/cases/<case>/`.
-- **Tirion at work:** from commit 1b4c1fa on the evening of 18 December, every code commit in the [history](https://github.com/Aditya060806/deja-queue/commits/main) says what Tirion wrote, or that the supervisor wrote the change, and most name the Tirion session. The five code commits before it do not say who wrote them. [Three of Tirion's own session records](runs/tirion-sessions/NOTE.md) show it fixing SonarQube findings, changing the crew, and repairing T07 at the crew's request.
+- **Tirion at work:** from commit 1b4c1fa on the evening of 18 December, every code commit in the [history](https://github.com/Aditya060806/deja-queue/commits/main) says what Tirion wrote, or that the supervisor wrote the change, and most name the Tirion session. The five code commits before it do not say who wrote them. [Five of Tirion's own session records](runs/tirion-sessions/NOTE.md) show it fixing SonarQube findings, changing the crew, hardening it on 21 December, and repairing T07 at the crew's request.
 - **SonarQube Cloud:** [the project](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue). Tirion fixed the 39 findings of the first analysis of main, and SonarQube Cloud shows each one closed ([record](runs/sonarqube-main-20261220/NOTE.md)). Draft pull requests [#1](https://github.com/Aditya060806/deja-queue/pull/1) to [#14](https://github.com/Aditya060806/deja-queue/pull/14) are the verified repairs. SonarQube Cloud passed each one at its exact revision, and none is merged.
 - **Recovery:** [a real drill](runs/drill-t03-20261220/NOTE.md) on the release code. To pull the plug yourself, with no key, run `npm ci`, then `npm run investigate -- --run plug --scenarios T06 --rehearsal`. Close the window when it prints `b01 verify started`, then run `npm run resume -- --run plug` ([details](#the-pull-the-plug-test)).
 - **Reproduce it locally, with no key:** `npm run reproduce` shows the duplicate (2 invoices, exit 1 as labelled), and `npm run replay -- --run night-20261219 --case T03-s1` rebuilds a repair from its saved files ([all commands](#run-it-yourself)).
@@ -42,7 +42,7 @@ A retry is safe only when the receiver can recognise a repeat of the same logica
 
 A candidate is never called ready for review without a passing SonarQube Cloud analysis of its exact revision. SonarQube Cloud was connected on 19 December, after the first runs and the first night shift. `npm run analyze` then published their seven verified candidates as draft pull requests #1 to #7. From 20 December the workflow publishes each verified candidate itself and waits for the gate before it decides, as it did for #8 to #14. None is merged.
 
-SonarQube Cloud's first analysis of main found 39 issues: 5 bugs, 27 vulnerabilities and 7 code smells. Tirion fixed all of them, and one more that a later analysis reported. Since fb274a1, main has had 0 open issues and the gate passes. [The before-and-after record](runs/sonarqube-main-20261220/NOTE.md) is read from SonarQube Cloud's API. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
+SonarQube Cloud's first analysis of main found 39 issues: 5 bugs, 27 vulnerabilities and 7 code smells. Tirion fixed all of them, and the two that later analyses reported: one on 20 December, and one in the 21 December hardening code, fixed in the next commit. Main has 0 open issues, and the gate has passed on every analysis since 6c31c18. [The before-and-after record](runs/sonarqube-main-20261220/NOTE.md) is read from SonarQube Cloud's API. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
 ## How it works
 
 ```mermaid
@@ -60,6 +60,8 @@ flowchart TD
     ana --> expl["Verifier agent<br/>explains the decided verdict"]
     ver2 --> expl
     expl --> receipt["receipt<br/>private record + sanitized public copy"]
+    expl -.->|"the agent call fails"| una["explanation unavailable<br/>the verdict stands"]
+    una --> receipt
   end
   receipt --> report["Morning report"]
 ```
@@ -92,6 +94,7 @@ Verdicts: `READY_FOR_REVIEW` (everything passed, including the quality gate; a h
 - Each batch is an Omega `AgentWorkflowRunner` run. Every checkpoint is written to disk atomically before the next superstep starts, as in Omega's crash-safe recipe.
 - Tool steps go through Omega's file tool journal, and every stage function returns what it saved, so a resumed step cannot repeat a finished effect. A Tirion call interrupted mid-flight is reconciled from its saved session and result files, or marked indeterminate and blocked rather than repeated.
 - One controller owns a run through Omega's `withFileLock`; a lock left by a controller that died is taken over and logged as `owner.reclaimed`.
+- An agent call that fails is sorted into a refused key, a rate limit, a network failure or a provider error, and Omega's `retryOn` never retries a refused key. When the closing explanation of a batch or a recheck still fails, an `onError` handler and an `"error"` edge route it to a step that records that the explanation is unavailable, and why. The verdict, the receipt and the slot's result stand; a recheck's slot note reads, for example, "recheck HELD; explanation unavailable (authentication)". The second shift ran before this change: nine of its slots failed at that step after Google refused the key.
 - A shift resumes an interrupted batch in its next slot. A batch that fails on two resumes (a damaged checkpoint, for example) is abandoned with its last error, logged as `batch.abandoned`, and the shift moves on.
 - Every step, wait, failure and resume is appended to `runs/<run>/events.jsonl` with ids, kinds, statuses and short notes. A note that names a local path, such as an error message, is published with the path replaced.
 
@@ -102,8 +105,8 @@ Requirements: Node.js 24 (the receiver uses `node:sqlite`), git, and npm. Live r
 ```powershell
 npm ci
 npm run typecheck
-npm test                  # 110 unit tests; no network, no model
-npm run test:integration  # campaign stages, the Omega workflow and the rehearsal, with a fake Tirion and a scripted crew (about 5 minutes)
+npm test                  # 164 unit tests; no network, no model
+npm run test:integration  # campaign stages, the Omega workflow and the rehearsal, with a fake Tirion and a scripted crew (about 8 minutes on CI)
 npm run reproduce         # the labelled faulty sample: prints "Reproduction invoice count: 2" and exits 1 on main
 npm run replay -- --run t03-live-20261219b --case T03-s1   # rebuilds the recorded before and after from runs/, no model
 ```
@@ -115,7 +118,7 @@ A live campaign:
 ```powershell
 $env:GEMINI_API_KEY = '<your key>'            # read by the Omega agents; never stored or logged
 $env:DQ_CANDIDATE_ROOT = 'D:\dq-work\candidates'  # only if your checkout path has non-ASCII characters
-npm run preflight                                # checks everything before any model call
+npm run preflight                                # checks everything, and asks Google once whether the key works, before any agent runs
 npm run investigate -- --run my-run --scenarios T03
 npm run shift -- --run my-night --hours 7        # the overnight schedule
 npm run report -- --run my-run                    # runs/my-run/report.html, the morning report
@@ -148,7 +151,7 @@ npm run resume -- --run plug-rehearsal
 | `DQ_TIRION_PROFILE`, `DQ_TIRION_MODEL` | Tirion provider profile and model, default `google-2` and `gemini-3.5-flash-lite`. Tirion keeps its own key. |
 | `DQ_TIRION_PATH` | Path to the Tirion executable, when it is not in the default install location. |
 | `DQ_GIT_PATH` | Absolute path to git. Unset: the usual install location, else the first absolute PATH directory that holds git. git is never started by name. |
-| `DQ_CANDIDATE_ROOT` | Folder for candidate checkouts. Tirion cannot work in a path with non-ASCII characters. Set the same folder when you run `npm run report` or `npm run analyze` for that run, so the export replaces the folder's path in the evidence. |
+| `DQ_CANDIDATE_ROOT` | Folder for candidate checkouts. Tirion cannot work in a path with non-ASCII characters. A run records the folder in its private manifest when it starts, and its resume, report and export use that record, so the setting matters only when a run starts. For runs made before 21 December, the export finds the folder from the run's repair files. `npm run report` warns about any local path left in a public file and exits 1. |
 | `DQ_SONAR_PROJECT_KEY`, `DQ_SONAR_HOST` | SonarQube Cloud project for candidate analysis; this repository's is `Aditya060806_deja-queue`. Unset: candidates stay `AWAITING_ANALYSIS`. |
 | `DQ_PUBLISH_CANDIDATES=1` | Push each verified candidate to a `candidate/...` branch and open a draft pull request for analysis. Never force-pushed, never merged. |
 | `SONAR_TOKEN` | Optional. Public SonarQube Cloud projects can be read without it. |
@@ -196,8 +199,7 @@ Adding the job took four pieces, none of them in the crew: the effect and its ke
 - The crew investigates and repairs the invoice job only; the reservation job runs on the harness and in the tests, not yet in the overnight shift.
 - Concurrent deliveries of the same operation are not tested.
 - Live runs use free-tier Gemini models; a daily quota can end a repair early, which is recorded as a failed repair, never as a pass.
-- A recheck ends with an agent's short explanation. When that agent cannot run, as when Google refused the key during the second shift, the recheck's result is saved but its slot is logged as failed with the note "recheck unknown". The report reads the saved result, so the recheck still counts.
-- `npm run preflight` checks that a model key is set, not that Google accepts it.
+- The three fixes of 21 December (a failed explanation no longer fails its slot, preflight asks Google whether the key works, and a run remembers its candidate folder) are covered by unit and integration tests and by an export of the two shifts' saved files. No live shift has run on them yet, because the Omega agents' key is still refused.
 - Candidate analysis needs `DQ_SONAR_PROJECT_KEY` and `DQ_PUBLISH_CANDIDATES=1`, because SonarQube Cloud analyses a candidate only as a pull request. The first night shift ran before the project was connected, so its candidates were analysed after it ended.
 
 ## Cost
@@ -211,12 +213,13 @@ All model use so far ran on the Google AI free tier: $0. The first verified repa
   - the verdict rules, candidate handling and the Tirion worker;
   - the campaign stages, the SonarQube client, the Omega workflow, the runner, the CLI and the shift scheduling;
   - the reservation job, the shift's resume cap, and the fixes for all 40 SonarQube Cloud findings on main;
-  - the brief's request log and job fields, the console progress lines, the report's attempt history, pull requests and slots, and a first draft of the report's new sections.
+  - the brief's request log and job fields, the console progress lines, the report's attempt history, pull requests and slots, and a first draft of the report's new sections;
+  - on 21 December, the three hardening fixes: the model-failure classifier and the error routes for a failed explanation, the preflight key check, and the run's saved candidate folder with the export check, plus a SonarQube finding in that code.
   
-  Most sessions ran on Gemini 3.1 Flash Lite, one on Gemini 3 Flash, and the SonarQube fixes on Gemini 3.5 Flash Lite. At runtime, Tirion is also the repair agent the crew calls, on Gemini 3.5 Flash Lite.
+  Most sessions ran on Gemini 3.1 Flash Lite, one on Gemini 3 Flash, and the SonarQube fixes and the 21 December work on Gemini 3.5 Flash Lite. At runtime, Tirion is also the repair agent the crew calls, on Gemini 3.5 Flash Lite.
 - **Omega** (Future AGI) is the runtime framework: the three agents, the workflows, the durable checkpoints, the tool journal and the controller lock. Omega's agents run on Gemini 3.5 Flash Lite.
 - **Gemini** (Google), on the free tier, is the model behind every Tirion session and every Omega agent.
-- **Claude, through Kiro**, supervised the Tirion sessions. It wrote each task prompt, reviewed every change, and wrote the acceptance tests, test fixtures, CI workflow, browser checks, evidence notes and documentation. Where review found defects, it made integration corrections and, for some modules, rewrote Tirion's draft. The commit messages say which, notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock, the shift loop, the rehearsal mode and the report's new sections (the night in numbers, the attempt list, the SonarQube column and the slot list). After Google stopped accepting the key on 20 December, it also made the one-line key pattern in the publisher that Tirion could not.
+- **Claude, through Kiro**, supervised the Tirion sessions. It wrote each task prompt, reviewed every change, and wrote the acceptance tests, test fixtures, CI workflow, browser checks, evidence notes and documentation. Where review found defects, it made integration corrections and, for some modules, rewrote Tirion's draft. The commit messages say which, notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock, the shift loop, the rehearsal mode and the report's new sections (the night in numbers, the attempt list, the SonarQube column and the slot list). After Google stopped accepting the key on 20 December, it also made the one-line key pattern in the publisher that Tirion could not. On 21 December it stopped two Tirion sessions that edited files outside their task, one of them an acceptance test after a refused `git checkout` of it, reverted those edits, and added the `Edit(tests/**)` deny rule.
 - **ChatGPT and OpenAI Codex** (OpenAI) were used for ideation, competitive evaluation, planning, documentation and supervisory guidance. Codex also helped with dependency setup and the early documentation.
 - **Kiro Crew** helped with the initial Git and tool setup.
 

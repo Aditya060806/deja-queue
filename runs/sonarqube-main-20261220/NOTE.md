@@ -40,3 +40,7 @@ In review, the supervisor (Kiro) fixed three defects in `git.ts`:
 - It cast the options to `any`.
 
 The supervisor also routed the preflight and publishing runners through the same git path (4931e21), although SonarQube Cloud had not flagged them. After the remediation, all of these pass: the typecheck, 119 unit tests, 18 integration tests and the labelled reproduction (exit 1, 2 invoices).
+
+## Later: 21 December
+
+The analysis of 7788aa8 (20 December, 23:15 UTC) reported one new issue, typescript:S8786 (major), in the hardening code: `/[\\\/]+$/` in `pathSpellings` (`src/workflows/campaign-tools.ts`) backtracks super-linearly. The gate stayed OK. Tirion (`sess_fabad0c7e84d9088`) replaced it with a loop in eceed8e, and the analysis of c34c741 at 23:29 UTC closed it as `FIXED`. That makes 41 issues reported on main since the first analysis, all closed as fixed; main then had 0 open issues and 0 security hotspots, A ratings and 1.3% duplication over 5,973 lines.

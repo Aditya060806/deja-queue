@@ -30,7 +30,8 @@ Each answer below can be pasted into the form as it stands. Every number in them
 > - A second seven-hour run with SonarQube Cloud inside the workflow: three repairs verified and passed as draft pull requests during the shift, and two blocked. When Google stopped accepting the model key in the afternoon, the shift logged each failed slot and kept going to its planned end.
 > - Wrong repairs rejected, then fixed: the verifier blocked ten. Twice its feedback was enough for Tirion's one revision to pass. After the other eight the brief was improved, and the next run's repair passed.
 > - Fourteen draft pull requests, each passed by SonarQube Cloud at its exact revision.
-> - All 39 findings of SonarQube Cloud's first analysis of main fixed by Tirion.
+> - All 39 findings of SonarQube Cloud's first analysis of main fixed by Tirion, and the two that later analyses reported.
+> - Hardened afterwards by Tirion: a failed agent explanation can no longer fail a finished recheck, preflight asks Google whether the key works, and every run remembers where its checkouts live, so its evidence exports cleanly.
 >
 > Built with Tirion, run on Omega, models on the Gemini free tier: $0.
 
@@ -49,7 +50,8 @@ Each answer below can be pasted into the form as it stands. Every number in them
 
 **Tirion integration:**
 
-> - The builder. 58 headless development sessions from 18 to 20 December (`tirion --prompt` with result files, session ids and request limits), one supervised task at a time, with the acceptance tests written first. From commit 1b4c1fa, every code commit says what Tirion wrote and what the supervisor changed, and three of Tirion's own session records are published.
+> - The builder. 65 headless development sessions from 18 to 21 December (`tirion --prompt` with result files, session ids and request limits), one supervised task at a time, with the acceptance tests written first. From commit 1b4c1fa, every code commit says what Tirion wrote and what the supervisor changed, and five of Tirion's own session records are published.
+> - Guardrails for the builder. Deny rules in `tirion-settings.toml` refuse `git commit`, `push`, `reset`, `checkout`, `restore`, `clean` and `stash`, reading `.env`, and, since 21 December, any edit under `tests/`. The next session that tried to edit a test was refused and fixed the code instead.
 > - The runtime repair agent. The crew starts Tirion as a supervised Omega subagent in an isolated git worktree, with deny rules, a request budget and a timeout. The verifier then checks that only the worker changed.
 > - One revision. When verification or SonarQube Cloud fails with actionable reasons, Tirion gets those reasons for exactly one more attempt.
 > - Quality. Tirion fixed all 39 findings of SonarQube Cloud's first analysis of main, and one more found later.
@@ -58,13 +60,14 @@ Each answer below can be pasted into the form as it stands. Every number in them
 
 > - Three agents with separate roles: investigator, repairer and verifier. Every code change is handed to Tirion.
 > - Each batch is an `AgentWorkflowRunner` run, with branch and fallback edges for "bug confirmed, then repair" and for the one revision.
+> - Failure handling. `retryOn` never retries a refused key. When an agent's closing explanation still fails, an `onError` handler and an `"error"` edge route it to a step that records why, so the verdict and the slot's result stand. In the second shift, before this fix, nine slots failed at that step.
 > - Durability. Every checkpoint is written to disk atomically, through `onEvent`, before the next superstep. A file tool journal records each tool step, and `runner.resume` continues an interrupted batch without repeating a finished step. A controller lock takes over from a controller that died.
 > - A shift scheduler decides each 20-minute slot from saved files: investigate each scenario, refresh SonarQube analyses, then recheck verified candidates with new seeds.
 > - Model-free tests and the rehearsal use Omega's `scriptedModel` and `functionModel`.
 
 **SonarQube integration:**
 
-> - Main: imported on 19 December with automatic analysis and the default Sonar way gate, unchanged. The first analysis found 39 issues: 5 bugs, 27 vulnerabilities and 7 code smells. Tirion fixed all of them and one more. Main now has 0 open issues and 0 security hotspots, with A ratings, on 5,492 lines of code.
+> - Main: imported on 19 December with automatic analysis and the default Sonar way gate, unchanged. The first analysis found 39 issues: 5 bugs, 27 vulnerabilities and 7 code smells. Tirion fixed all of them and the two that later analyses reported. Main now has 0 open issues and 0 security hotspots, with A ratings, on 5,973 lines of code.
 > - Candidates: each verified candidate is pushed as a draft pull request. The analysis stage reads SonarQube Cloud's result for that pull request and accepts it only when the analysed commit is the candidate's revision and the gate passed. A failed gate goes back to Tirion as feedback for its one revision; that path is unit-tested, and every live candidate so far passed.
 > - 14 of 14 draft pull requests passed at their exact revisions.
 
@@ -97,11 +100,11 @@ Each answer below can be pasted into the form as it stands. Every number in them
 > - The crew investigates the invoice job only. A second job, warehouse reservations, runs on the same harness and tests but not yet in the shift.
 > - Concurrent deliveries of the same operation are not tested.
 > - Free-tier models can hit a quota, which is recorded as a failure, never as a pass. In the second shift, a refused key made nine recheck slots fail at their explanation step although their results were saved.
-> - `npm run preflight` checks that a model key is set, not that Google accepts it.
+> - The three fixes of 21 December, for those nine slots, for a preflight that did not check the key with Google, and for the candidate folder's path in exports, are covered by unit and integration tests and by an export of the two shifts' saved files. No live shift has run on them yet, because the Omega agents' key is still refused.
 
 **AI tool disclosure:**
 
-> Tirion (Sonar) is the primary builder: 58 headless sessions wrote the application code, and Tirion is the crew's repair agent at runtime. Omega (Future AGI) runs the three agents. Gemini models on the free tier power both. Claude, through Kiro, supervised Tirion: it wrote the task prompts and the acceptance tests, reviewed every change, wrote the evidence notes and documents, and rewrote parts of some Tirion drafts; the commit messages say which. ChatGPT and OpenAI Codex were used for ideation, competitive evaluation, planning, documentation and supervisory guidance, and Codex helped with dependency setup. Kiro Crew helped with the initial Git and tool setup. The full list is in the README.
+> Tirion (Sonar) is the primary builder: 65 headless sessions wrote the application code, and Tirion is the crew's repair agent at runtime. Omega (Future AGI) runs the three agents. Gemini models on the free tier power both. Claude, through Kiro, supervised Tirion: it wrote the task prompts and the acceptance tests, reviewed every change, wrote the evidence notes and documents, and rewrote parts of some Tirion drafts; the commit messages say which. ChatGPT and OpenAI Codex were used for ideation, competitive evaluation, planning, documentation and supervisory guidance, and Codex helped with dependency setup. Kiro Crew helped with the initial Git and tool setup. The full list is in the README.
 
 **Demo video description (for the upload):**
 
@@ -127,7 +130,7 @@ Each answer below can be pasted into the form as it stands. Every number in them
 
 | Points | What we show | Where |
 |---|---|---|
-| 25 · Tirion and SonarQube | Tirion built the crew in 58 headless sessions. From commit 1b4c1fa on 18 December, every code commit says what Tirion wrote and what the supervisor changed, and most name the session; three of Tirion's own session records are published. Tirion is also the repair agent at runtime. SonarQube Cloud's 39 findings on main were fixed by Tirion and closed as fixed, and the gate passes on 5,492 lines of real code with 0 open issues. | [sonarqube-main-20261220](runs/sonarqube-main-20261220/NOTE.md), [tirion-sessions](runs/tirion-sessions/NOTE.md), the commit history, the SonarQube project |
+| 25 · Tirion and SonarQube | Tirion built the crew in 65 headless sessions. From commit 1b4c1fa on 18 December, every code commit says what Tirion wrote and what the supervisor changed, and most name the session; five of Tirion's own session records are published. Tirion is also the repair agent at runtime. SonarQube Cloud's 39 findings on main, and the two that later analyses reported, were fixed by Tirion and closed as fixed, and the gate passes on 5,973 lines of real code with 0 open issues. | [sonarqube-main-20261220](runs/sonarqube-main-20261220/NOTE.md), [tirion-sessions](runs/tirion-sessions/NOTE.md), the commit history, the SonarQube project |
 | 25 · Omega | Three agents with separate roles: investigator, repairer, verifier. Checkpoints are written before each step, with a tool journal and a controller lock. Two real drills resumed with 0 repeated steps. Two 7.000-hour unattended runs with readable logs, one controller each and no restart. | [night-20261219](runs/night-20261219/NOTE.md), [shift-20261220](runs/shift-20261220/NOTE.md), [drill-t03-20261220](runs/drill-t03-20261220/NOTE.md), [drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
 | 20 · Working together ("Best") | Omega hands every code change to Tirion. Nothing is ready for review until independent verification passes and SonarQube Cloud passes the candidate's exact revision. The workflow opens the draft pull request and waits for the gate itself, and a failed gate goes back to Tirion as feedback for its one revision. In the second shift it did this three times, unattended. | [shift-20261220](runs/shift-20261220/NOTE.md), [t07-live-20261220b](runs/t07-live-20261220b/NOTE.md), PRs #1–#14 |
 | 20 · Would a team leave it running? | An independent ledger, seven controls on both workers, protected paths, and honest blocked cases kept as found. The verifier blocked ten wrong repairs: a local done flag, a key sent only on retries, a unique id per attempt, a delivery id as the key, and a job field that does not exist. Two were fixed by Tirion's one revision from the verifier's feedback. After the others the brief was improved, and the next run's repair passed. When the model key stopped working, the shift logged each failed slot and finished on time. | [night-20261219](runs/night-20261219/NOTE.md), [t07-live-20261220](runs/t07-live-20261220/NOTE.md), [shift-20261220](runs/shift-20261220/NOTE.md), [t03-t04-live-20261220](runs/t03-t04-live-20261220/NOTE.md) |
@@ -138,17 +141,17 @@ Each answer below can be pasted into the form as it stands. Every number in them
 
 Target length: 2 minutes 50 seconds. Record real screens only, and label any cut or speed-up on screen. Never present the rehearsal as the qualifying run.
 
-Two shots are better with a working Gemini key, so set the new key first if you can (participant step 1 below):
+Tirion's new key works. The Omega agents still read the refused one from the Windows user variable `GEMINI_API_KEY`, so set the new key there first if you can (participant step 1 below):
 
-- **Tirion building the project:** with a key, record 15 to 20 seconds of a real Tirion session at work and label the speed-up. Without one, use Tirion's own record of a real session.
-- **The pull-the-plug test:** with a key, pull the plug on a live batch with the real agents and Tirion. Without one, use the rehearsal, which runs scripted agents on the real workflow, checkpoints and verification. Label it as a rehearsal on screen and follow it with the real drill's report.
+- **Tirion building the project:** use Tirion's own record of a real development session from 21 December (tab 1). It shows the task, the code Tirion wrote, a refused attempt to edit a test, and the tests passing.
+- **The pull-the-plug test:** with the agents' key set, pull the plug on a live batch with the real agents and Tirion; the console also shows Tirion's real repair. Without it, use the rehearsal, which runs scripted agents on the real workflow, checkpoints and verification. Label it as a rehearsal on screen and follow it with the real drill's report.
 
 ### Before recording
 
 1. In the project folder, run `npm ci` once. Then run `function prompt { 'PS> ' }` in each terminal, so the prompt does not show your folders, and clear the screen. Use a large font (about 20 pt).
 2. Close notifications and other windows. Hide the browser's bookmarks bar, and set the zoom to 125%. Every page below is public; you need no sign-in.
 3. Open these tabs, in this order:
-   1. [Tirion's record of session sess_bc71ab350a8daaa9](https://aditya060806.github.io/deja-queue/runs/tirion-sessions/sess_bc71ab350a8daaa9.html)
+   1. [Tirion's record of session sess_f83f2777de6cbb26](https://aditya060806.github.io/deja-queue/runs/tirion-sessions/sess_f83f2777de6cbb26.html)
    2. [the commit history](https://github.com/Aditya060806/deja-queue/commits/main)
    3. [the night report at T04](https://aditya060806.github.io/deja-queue/runs/night-20261219/report.html#case-T04-s1)
    4. [PR #6, T04's verified revision](https://github.com/Aditya060806/deja-queue/pull/6), scrolled to the SonarQube Cloud comment
@@ -166,14 +169,14 @@ Two shots are better with a working Gemini key, so set the new key first if you 
 | Time | Screen and action | What the screen shows | Narration |
 |---|---|---|---|
 | 0:00–0:14 | Terminal: run `npm run reproduce` | `Reproduction invoice count: 2`, then the labelled failure and exit code 1 | "One order. Two invoices. The worker crashed right after the payment service saved the invoice, the queue retried, and the retry succeeded. Every dashboard is green. That's the bug Déjà Queue hunts at night." |
-| 0:14–0:36 | Tab 1, Tirion's session record: scroll through Task, Conversation (the three edits) and the test run. Then tab 2, the commit history. With a key: a real Tirion session at work instead, sped up and labelled | Tirion's task, its edits to three files, and the test run: 131 of 133 pass, and the two that fail are the ones the task said cannot pass inside Tirion's sandbox; commits that name Tirion sessions | "Tirion, Sonar's coding agent, built this crew: fifty-eight headless sessions in three days, one small task at a time, with the tests written first. This is one of Tirion's own session records. It reads the task, edits three files, and runs the tests. And the commit history says what Tirion wrote." |
+| 0:14–0:36 | Tab 1, Tirion's session record: scroll through Task, then press Ctrl+F, search for `Edit(tests` and scroll a little further. Then tab 2, the commit history | Tirion's task, the preflight key check; in the conversation, `patch tests/preflight.test.ts · failed` with "matched Shared deny rule `Edit(tests/**)`", then its patch to `src/cli/preflight.ts` and both test files passing; commits that name Tirion sessions | "Tirion, Sonar's coding agent, built this crew in sixty-five headless sessions, with the tests written first. In Tirion's own record of one session, it writes a key check and tries to edit a test. A deny rule stops it, so it fixes the code instead. And the commit history says what Tirion wrote." |
 | 0:36–1:06 | Tab 3, T04's receipt: the steps from Investigator to Tirion, then "Every repair attempt": attempt 1 blocked with its reasons, attempt 2 ready for review; then the comparison table | 2 invoices on the original, 1 on the candidate; seven controls; the rejected first attempt | "At night, three Omega agents take over. The investigator picks a crash experiment. The harness reproduces the duplicate twice and freezes the evidence. The repairer briefs Tirion, which fixes only the worker, in an isolated checkout. Then trusted code, not a model, decides: it replays the frozen case and seven controls. Here, Tirion's first fix sent the key only on retries. The verifier rejected it, Tirion revised it, and the revision passed." |
 | 1:06–1:24 | Tab 4, PR #6 with "Quality Gate passed"; tab 5, SonarQube Cloud: gate passed, 0 issues; tab 6, the record of 39 → 0 | A draft pull request with SonarQube Cloud's passed gate; the project's passed gate | "A verified fix becomes a draft pull request, and it's ready for review only when SonarQube Cloud passes that exact commit. All fourteen did. Tirion also fixed the thirty-nine findings from SonarQube's first scan of main. Nothing is merged until a person approves." |
 | 1:24–2:10 | Terminal, live. With a key: `npm run investigate -- --run plug-live --scenarios T03`. Without one: `npm run investigate -- --run plug --scenarios T06 --rehearsal`, with an on-screen label "Rehearsal: scripted agents, real workflow". When it prints `b01 verify started`, close the window. Open a new terminal and run `npm run resume -- --run plug-live` (or `--run plug`). Cut once the resumed `verify` has started, label "about 3 minutes later", and show the end. Then tab 7, the real drill | The step lines; after the restart, `owner reclaimed: previous controller pid … had stopped` and `b01 resumed: next verify`; the final verdict; the drill's "No completed step ran again after a restart" | "Now, the pull-the-plug test. I start a batch, and the moment it prints 'verify started', I close the window. The controller dies mid-verification. In a new terminal, resume takes over the dead controller's lock and carries on at verify. Nothing that finished runs again, and Tirion isn't asked twice." *(Rehearsal only: "This is the no-key rehearsal: scripted agents, but the real workflow, checkpoints and verification.")* "About three minutes later, the verdict. And here's the same drill on the release code." |
 | 2:10–2:42 | Tab 8, the index, for two seconds; tab 9, the night report: the numbers, "Needs you", the slot list; tab 10, the second shift's report: "Slots succeeded 12 of 21" and its failed slots | 6 of 6 run, 5 failures reproduced, 4 of 5 verified, 4 attempts rejected, 21 of 21 slots, 15 of 15 rechecks held, 7 h 0 min unattended, 0 restarts | "And this is the morning report from the qualifying run: seven hours unattended, one controller, no restart. Six scenarios, five duplicates found, four repairs verified, four bad attempts rejected, and all fifteen rechecks held. It leads with what needs me: T07 stayed blocked that night, and was fixed the next day. The second seven-hour shift ran SonarQube inside the workflow. When Google stopped accepting our model key, it logged every failed slot and kept going." |
 | 2:42–2:52 | Tab 11, the README's "Start here" | The links a judge needs | "Déjà Queue. Omega keeps the work going, Tirion writes the fix, and nothing is ready until the evidence and SonarQube agree. A person still decides." |
 
-The narration is 364 words, about 2 minutes 26 seconds at 150 words a minute; pauses and actions fill the rest. The rehearsal line adds 14 words, and the video still ends before 3:00.
+The narration is 366 words, about 2 minutes 26 seconds at 150 words a minute; pauses and actions fill the rest. The rehearsal line adds 14 words, and the video still ends before 3:00.
 
 ### What the terminal shows
 
@@ -208,21 +211,22 @@ run plug batch b01 succeeded case T06-s1 verdict AWAITING_ANALYSIS
 
 **Tirion**
 - **Worked:**
-  - Headless `--prompt` with `--result-file`, a caller-chosen `--session-id`, `--resume` and `--max-model-requests` made it practical to supervise Tirion as a subagent. From 18 to 20 December, 58 headless development sessions (64 runs, counting resumed ones) wrote most of the application code.
+  - Headless `--prompt` with `--result-file`, a caller-chosen `--session-id`, `--resume` and `--max-model-requests` made it practical to supervise Tirion as a subagent. From 18 to 21 December, 65 headless development sessions (74 runs, counting resumed ones) wrote most of the application code.
   - `tirion sessions export --html` gave us a redacted, self-contained record of a session to publish, and `tirion savings` an estimate of what its context trimming saved: at most 49% across our 83 sessions, by its own report.
   - Clear failure messages. When Google stopped accepting the key, Tirion said that retrying would fail the same way and where to change the key. When a session reached the free tier's limit of input tokens per minute, the message named the metric, the limit and Tirion's own 12,000-token framing.
-  - The deny rules in `tirion-settings.toml` refused every `git commit` Tirion attempted. On 19 December they also refused a `git checkout` and a `git reset --hard HEAD` that would have discarded the supervisor's uncommitted acceptance tests.
+  - The deny rules in `tirion-settings.toml` refused every `git commit` Tirion attempted. On 19 December they also refused a `git checkout` and a `git reset --hard HEAD` that would have discarded the supervisor's uncommitted acceptance tests. On 21 December we added `Edit(tests/**)`; the next session's attempt to edit a test was refused with the rule's name, and the session fixed the code instead.
   - `tirion permissions check` explained a denial exactly, down to the rule and its source.
 - **Friction:**
   - The path: in a workspace whose path has non-ASCII characters (`D:\...\Déjà Queue`), Tirion resolved it to a different spelling and treated every file as outside the workspace. The first live repair stopped after one model request under `fail-on-ask`, and we moved candidate checkouts to an ASCII folder.
   - Local settings belong to the repository, so a deny rule meant for the main checkout also blocked edits in every linked worktree.
   - Request limits: a session that reached `--max-model-requests` in the middle of a multi-file change stopped with the build broken (lost imports, duplicate exports). Once, a session rewrote a 600-line file with `write_file` and dropped its comments.
   - The sandbox: inside the session's restricted-token sandbox, creating a directory junction failed with `EPERM`. Two of our tests failed there and passed outside it, and sessions called them pre-existing failures.
-  - Ignored instructions: twice, a session ran a plain `tsc`, which emitted 62 `.js` files beside the sources. One session started an integration test in the background against its instructions, then waited on it. On 20 December one session ran an integration test it had been told not to run, and another edited the acceptance tests it had been told not to touch; review reverted the edit.
+  - Ignored instructions: twice, a session ran a plain `tsc`, which emitted 62 `.js` files beside the sources. One session started an integration test in the background against its instructions, then waited on it. On 20 December one session ran an integration test it had been told not to run, and another edited the acceptance tests it had been told not to touch; review reverted the edit. On 21 December one session changed `src/repair/candidate.ts`, outside its task, to make the two sandbox-only failures pass, and another began editing an acceptance test after a refused `git checkout` of it. We stopped both and reverted the edits.
+  - The shell on Windows: a check Tirion wrote as `npm run typecheck && node --test ...` does not parse in Windows PowerShell 5.1, so the session stopped and reported that the check still failed, although its edit was correct.
   - `tirion sessions replay` of a finished session stopped with "replay model request diverged", so we could not replay a session for the video.
 - **Missing:**
   - Per-checkout settings for linked worktrees.
-  - Pacing for free-tier per-minute token limits: long sessions resend their context on every request and hit 250,000 input tokens per minute.
+  - Pacing for free-tier per-minute token limits: long sessions resend their context on every request and hit 250,000 input tokens per minute. On 21 December a resumed session stopped on that limit after 16 requests; a fresh session with a short prompt finished the change in 34.
 
 **Omega**
 - **Worked:**
@@ -232,7 +236,7 @@ run plug batch b01 succeeded case T06-s1 verdict AWAITING_ANALYSIS
   - `SubagentSupervisor` with a file session store, for supervising Tirion.
   - `scriptedModel` and `functionModel` for model-free tests of the whole workflow. The rehearsal mode uses the same scripted crew.
   - When Google refused the key during the second shift, each failed step recorded which variable to set and a link to the troubleshooting page.
-  - `"error"` edges and a step's `onError` handler can route a failed agent step to a compensation step, and a resume from the checkpoint after it does not call the model again. We confirmed this in a probe for the next fix; the crew does not use it yet.
+  - `"error"` edges and a step's `onError` handler route a failed agent step to a compensation step, and a resume from the checkpoint after it does not call the model again. Since 21 December the crew uses them for its closing explanation, with `retryOn` so that a refused key is never retried.
 - **Friction:** the lock-file helpers (`createLockFile`, `lockOwnerRecord` and others) appear in the type declarations but are not exported from the package root. We used `withFileLock` with a long stale time to hold a controller lock for hours.
 - **Missing:**
   - A documented long-held owner lease for controllers.
@@ -245,10 +249,9 @@ run plug batch b01 succeeded case T06-s1 verdict AWAITING_ANALYSIS
 
 ## What the participant must do
 
-1. **Set a new Gemini key, if you can (5 minutes).** It makes the video stronger and lets Tirion finish the three hardening fixes; the submission works without it.
-   - Create a free-tier key in Google AI Studio, with no billing account, and delete the old key if it is still listed.
-   - Store it for Tirion with `tirion auth set google-2`, which reads the key from the terminal.
-   - Set it as your Windows user variable `GEMINI_API_KEY` in "Edit environment variables for your account".
+1. **Give the Omega agents the new key, if you can (2 minutes).** Tirion already has it, and Tirion finished the three hardening fixes with it. The agents still read the refused key, so `npm run preflight` reports "FAIL agent-key-works: Google refused the key". The submission works without this step; with it, the pull-the-plug shot can be live.
+   - Set the new free-tier key as your Windows user variable `GEMINI_API_KEY` in "Edit environment variables for your account", replacing the old value.
+   - Open a new terminal, so it reads the new value, and run `npm run preflight`. `agent-key-works` should pass.
    - Never paste the key into a chat, a file in this folder or a commit.
 2. **Register** on the [Night Shift page](https://www.wemakedevs.org/hackathons/nightshift) with your WeMakeDevs account, if you have not.
 3. **Record the video** from the package above, with your own voice, in under 3 minutes. Check that no key, token or personal folder is visible, then upload it (YouTube unlisted works).
@@ -265,8 +268,8 @@ run plug batch b01 succeeded case T06-s1 verdict AWAITING_ANALYSIS
 - [x] Tirion as the primary builder, with every AI tool disclosed in the README: Tirion, Omega's agents, Gemini, Claude through Kiro as supervisor, ChatGPT and OpenAI Codex, and Kiro Crew.
 - [x] SonarQube Cloud project imported (19 Dec, `Aditya060806_deja-queue`) with the default Sonar way gate, unchanged. The project link and badge are in the README.
 - [x] The 39 issues from the first analysis fixed with Tirion, and SonarQube Cloud shows all of them closed as fixed: 0 open issues from fb274a1 on ([record](runs/sonarqube-main-20261220/NOTE.md)).
-- [x] The main gate checked again after the final code push: OK at 35ca1c5, with 0 open issues (20 Dec). Later commits change only documents, evidence and the preview page; check the badge once more before submitting.
-- [x] A fresh clone of 35ca1c5 passes typecheck, 140 unit tests, 19 integration tests and preflight, reproduces the labelled duplicate, and replays three saved repairs with no model (20 Dec).
+- [x] The main gate checked again after the final code push: OK at c34c741, with 0 open issues and 0 security hotspots (21 Dec). Later commits change only documents and evidence; check the badge once more before submitting.
+- [x] The three hardening fixes of 21 December, by Tirion: a failed explanation keeps its verdict and slot, preflight asks Google whether the key works, and a run remembers its candidate folder. Unit tests 164 of 164 and integration tests 19 of 19 pass, and CI passed on Windows and Ubuntu.
 - [x] A direct link to a real log spanning six or more consecutive unattended hours: [night-20261219/events.jsonl](runs/night-20261219/events.jsonl). It covers 7.000 hours, with 596 events from one controller and no restart ([note](runs/night-20261219/NOTE.md)).
 - [x] A pull-the-plug drill recorded on the release code ([drill-t03-20261220](runs/drill-t03-20261220/NOTE.md)), and a dry run of the video's rehearsal in a fresh clone (20 Dec).
 - [ ] Video at most three minutes, showing Tirion building the project, the agents at work and the pull-the-plug test, with clear audio and no credentials or private paths. (Participant)
