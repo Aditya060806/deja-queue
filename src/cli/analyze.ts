@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { assertCaseId, createCampaignContext } from '../workflows/campaign-tools.js';
+import { byCodeUnit } from '../verify/manifest.js';
 import { runAnalysis } from '../workflows/analysis.js';
 import { verifiedAttempt } from '../workflows/recheck.js';
 import { withOwner } from '../workflows/campaign-runner.js';
@@ -40,7 +41,7 @@ async function main(argv: string[]): Promise<number> {
 
   const ctx = createCampaignContext(root, runId);
   const casesDir = path.join(ctx.runDir, 'cases');
-  const ids = caseId ? [caseId] : fs.readdirSync(casesDir).filter(n => /^T0[2-7]-s[1-9][0-9]*$/.test(n)).sort();
+  const ids = caseId ? [caseId] : fs.readdirSync(casesDir).filter(n => /^T0[2-7]-s[1-9][0-9]*$/.test(n)).sort(byCodeUnit);
   return withOwner(ctx, async () => {
     let analysed = 0;
     for (const id of ids) {

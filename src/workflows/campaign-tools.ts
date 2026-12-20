@@ -9,7 +9,7 @@ import { git } from '../repair/git.js';
 import { checkChangedPaths } from '../repair/paths.js';
 import { composeRepairTask } from '../repair/repair-task.js';
 import { runTirionRepair } from '../repair/tirion-worker.js';
-import { hashVerificationFiles, compareManifests } from '../verify/manifest.js';
+import { hashVerificationFiles, compareManifests, byCodeUnit } from '../verify/manifest.js';
 import { decideVerdict, VerificationFacts, AnalysisResult, REQUIRED_CONTROL_IDS } from '../verify/verdict.js';
 import { caseEvidenceProblems, candidateEvidenceProblems, originalEvidenceProblems, protectedFileProblems, runSuite, SuiteResult } from '../verify/checks.js';
 
@@ -566,7 +566,7 @@ export function writeCaseReceipt(ctx: CampaignContext, caseId: string) {
 
   const sanitize = publicSanitizer(ctx.repoRoot);
   const pubCaseDir = path.join(ctx.publicDir, 'cases', caseId);
-  const evidence = fs.readdirSync(caseDir).filter(name => PUBLIC_CASE_FILE.test(name) && name !== 'receipt.json').sort();
+  const evidence = fs.readdirSync(caseDir).filter(name => PUBLIC_CASE_FILE.test(name) && name !== 'receipt.json').sort(byCodeUnit);
 
   const receipt = {
     runId: ctx.runId,

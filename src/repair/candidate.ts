@@ -2,6 +2,7 @@ import { git } from './git.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { byCodeUnit } from '../verify/manifest.js';
 
 // Resolved path equality; Windows paths ignore letter case and slash direction.
 export function samePath(a: string, b: string): boolean {
@@ -108,7 +109,7 @@ export function inspectCandidate(worktreePath: string, baseRevision: string): { 
     .split(/\r?\n/)
     .map(p => p.trim())
     .filter(Boolean)
-    .sort();
+    .sort(byCodeUnit);
 
   // Normalize diff to LF line endings
   const diff = rawDiff.replace(/\r\n/g, '\n');

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { byCodeUnit } from '../verify/manifest.js';
 import { CampaignContext, INVESTIGABLE_SCENARIOS, readIfExists, readSavedJson, writeJsonAtomic } from './campaign-tools.js';
 import { appendEvent, abandonBatch, nextBatchId, runBatch, unfinishedBatch, CampaignRunDeps } from './campaign-runner.js';
 import { runAnalysis } from './analysis.js';
@@ -95,7 +96,7 @@ export function createShiftPlan(ctx: CampaignContext, opts: { hours: number; slo
 
 function caseIds(ctx: CampaignContext): string[] {
   const dir = path.join(ctx.runDir, 'cases');
-  return fs.existsSync(dir) ? fs.readdirSync(dir).filter(name => /^T0[2-7]-s[1-9][0-9]*$/.test(name)).sort() : [];
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter(name => /^T0[2-7]-s[1-9][0-9]*$/.test(name)).sort(byCodeUnit) : [];
 }
 
 function failedInvestigationsInARow(plan: ShiftPlan): number {

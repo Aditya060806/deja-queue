@@ -101,7 +101,7 @@ export function exportRunEvidence(ctx: CampaignContext): void {
   const sanitize = publicSanitizer(ctx.repoRoot);
   const exportJson = (from: string, to: string) => writeTextAtomic(to, sanitize(JSON.stringify(JSON.parse(fs.readFileSync(from, 'utf8')), null, 2)));
   const casesDir = path.join(ctx.runDir, 'cases');
-  for (const caseId of fs.existsSync(casesDir) ? fs.readdirSync(casesDir).sort() : []) {
+  for (const caseId of fs.existsSync(casesDir) ? fs.readdirSync(casesDir).sort(byCodeUnit) : []) {
     const caseDir = path.join(casesDir, caseId);
     if (!fs.existsSync(path.join(caseDir, 'experiment.json'))) continue;
     writeCaseReceipt(ctx, caseId);
@@ -255,7 +255,7 @@ export function buildReportModel(publicDir: string, generatedAt: string = new Da
 
   const cases: ReportCase[] = [];
   const casesDir = path.join(publicDir, 'cases');
-  for (const caseId of fs.existsSync(casesDir) ? fs.readdirSync(casesDir).sort() : []) {
+  for (const caseId of fs.existsSync(casesDir) ? fs.readdirSync(casesDir).sort(byCodeUnit) : []) {
     const dir = path.join(casesDir, caseId);
     const receiptFile = path.join(dir, 'receipt.json');
     if (!fs.existsSync(receiptFile)) {
