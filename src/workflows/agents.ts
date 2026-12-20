@@ -1,4 +1,5 @@
 import { agent } from '@future-agi/omega-core';
+import { retryModelFailure } from './model-failure.js';
 
 // The three Omega roles. None is offered a tool: every action they trigger is a workflow step that
 // the runner validates and records, and the verdict is decided by code, never by a model.
@@ -32,5 +33,6 @@ export function agentModel(override?: string): string {
 }
 
 // A model call can hit the free tier's per-minute limit. Agent steps have no side effects, so they may
-// run again: three attempts, 20 then 30 seconds apart. A daily limit still fails the step.
-export const AGENT_RETRY = { maxAttempts: 3, backoffMs: 20_000, backoffFactor: 1.5 };
+// run again: three attempts, 20 then 30 seconds apart. A daily limit still fails the step, and a
+// refused key is never tried again.
+export const AGENT_RETRY = { maxAttempts: 3, backoffMs: 20_000, backoffFactor: 1.5, retryOn: retryModelFailure };

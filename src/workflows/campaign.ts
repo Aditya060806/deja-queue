@@ -45,6 +45,7 @@ export type CampaignDeps = {
   tirionArgsPrefix?: string[];
   analysis?: AnalysisDeps;
   model?: string;
+  agentRetry?: { maxAttempts: number; backoffMs: number; backoffFactor?: number };
 };
 
 export function buildCampaign(ctx: CampaignContext, deps: CampaignDeps = {}) {

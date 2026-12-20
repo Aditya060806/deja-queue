@@ -86,7 +86,8 @@ export function failureCode(kind: ModelFailureKind): string {
   return `model_${kind}`;
 }
 
-export function failureSentence(kind: ModelFailureKind): string {
+// Takes a plain string, because a workflow passes the kind through a step's arguments.
+export function failureSentence(kind: string): string {
   switch (kind) {
     case 'authentication':
       return 'The model provider refused the key, so no explanation could be written.';
@@ -96,7 +97,7 @@ export function failureSentence(kind: ModelFailureKind): string {
       return 'The model provider could not be reached, so no explanation could be written.';
     case 'provider':
       return 'The model provider returned an error, so no explanation could be written.';
-    case 'unknown':
+    default:
       return 'The explanation could not be written.';
   }
 }

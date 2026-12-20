@@ -16,6 +16,7 @@ import {
 import { CampaignContext, publicSanitizer, readIfExists, readSavedJson, writeJsonAtomic } from './campaign-tools.js';
 import { buildCampaign, CampaignDeps } from './campaign.js';
 import { buildRecheck } from './recheck.js';
+import { withFailureCodes } from './model-failure.js';
 
 export type BatchKind = 'investigate' | 'recheck';
 
@@ -38,11 +39,13 @@ export interface BatchResult {
   status: string;
   caseId: string | null;
   verdict: string | null;
+  explanation?: string | null;
+  explanationFailure?: string | null;
   finishedAt: string;
 }
 
 const BATCH_ID = /^b[0-9]{2,4}$/;
-const STEP_EVENTS = new Set(['workflow.step.started', 'workflow.step.finished', 'workflow.step.failed', 'workflow.finished', 'workflow.failed']);
+const STEP_EVENTS = new Set(['workflow.step.started', 'workflow.step.finished', 'workflow.step.failed', 'workflow.step.retrying', 'workflow.finished', 'workflow.failed']);
 
 function lastSeq(file: string): number {
   if (!fs.existsSync(file)) return 0;
@@ -158,6 +161,8 @@ function resultFromOutput(batchId: string, kind: BatchKind, status: string, outp
     status,
     caseId: typeof out.caseId === 'string' ? out.caseId : (typeof fromInput.caseId === 'string' ? fromInput.caseId : null),
     verdict: typeof out.verdict === 'string' ? out.verdict : (typeof out.status === 'string' ? out.status : null),
+    explanation: typeof out.explanation === 'string' ? out.explanation : null,
+    explanationFailure: typeof out.explanationFailure === 'string' ? out.explanationFailure : null,
     finishedAt: new Date().toISOString()
   };
 }
@@ -177,7 +182,7 @@ export async function runBatch(ctx: CampaignContext, opts: { batchId: string; in
   const kind: BatchKind = opts.input !== undefined ? (opts.kind ?? 'investigate') : (legacy ? 'investigate' : saved.kind);
   const { workflow, agents, tools, model } = kind === 'recheck' ? buildRecheck(ctx, deps) : buildCampaign(ctx, deps);
   requireToolJournal();
-  const app = createOmega({ providers: [deps.provider ?? createProviderFromModel(model)], tools });
+  const app = createOmega({ providers: [withFailureCodes(deps.provider ?? createProviderFromModel(model))], tools });
   const runner = new AgentWorkflowRunner({
     runtime: app.runtime,
     agents: agents.map(a => a.spec),

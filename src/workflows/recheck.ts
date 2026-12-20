@@ -7,6 +7,8 @@ import { candidateEvidenceProblems, originalEvidenceProblems } from '../verify/c
 import { REQUIRED_CONTROL_IDS } from '../verify/verdict.js';
 import { CampaignContext, assertCaseId, caseDirFor, readIfExists, readSavedJson, writeJsonAtomic, mergeAgentNotes } from './campaign-tools.js';
 import { AGENT_RETRY, agentModel, buildAgents } from './agents.js';
+import type { CampaignDeps } from './campaign.js';
+import { retryModelFailure, kindFromCode, failureSentence } from './model-failure.js';
 
 const VERIFIED = new Set(['AWAITING_ANALYSIS', 'READY_FOR_REVIEW']);
 
@@ -72,8 +74,10 @@ export async function runRecheck(ctx: CampaignContext, req: { caseId: string; se
   return readSavedJson(recheckPath);
 }
 
-// The recheck as an Omega workflow: a deterministic soak test, then the verifier explains it.
-export function buildRecheck(ctx: CampaignContext, deps: { model?: string } = {}) {
+// The recheck as an Omega workflow: a deterministic soak test, then the verifier explains it. When
+// the explanation cannot be written (a refused key, a rate limit, the network), the step's error
+// handler records why, and the saved recheck result still decides the batch.
+export function buildRecheck(ctx: CampaignContext, deps: CampaignDeps = {}) {
   const model = agentModel(deps.model);
   const { verifier } = buildAgents(model);
 
@@ -95,6 +99,17 @@ export function buildRecheck(ctx: CampaignContext, deps: { model?: string } = {}
     }
   });
 
+  const record_explanation_unavailable = tool({
+    name: 'record_explanation_unavailable',
+    description: 'Record that an explanation was unavailable',
+    inputSchema: { caseId: 'string', seed: 'number', reason: 'string' },
+    annotations: { idempotent: true },
+    execute: async (input: { caseId: string; seed: number; reason: string }) => {
+      mergeAgentNotes(ctx, input.caseId, { [`recheck-s${input.seed}`]: { explanation: 'unavailable', reason: input.reason, summary: failureSentence(input.reason) } });
+      return { caseId: input.caseId, saved: true };
+    }
+  });
+
   const record_recheck_note = tool({
     name: 'record_recheck_note',
     description: "Save the verifier's explanation of a recheck",
@@ -106,6 +121,29 @@ export function buildRecheck(ctx: CampaignContext, deps: { model?: string } = {}
     }
   });
 
+  const recheck_result = tool({
+    name: 'recheck_result',
+    description: 'Read the saved recheck result and agent notes',
+    inputSchema: { caseId: 'string', seed: 'number' },
+    annotations: { idempotent: true },
+    execute: async (input: { caseId: string; seed: number }) => {
+      const r = readSavedJson(path.join(caseDirFor(ctx, input.caseId), `recheck-s${input.seed}.json`));
+      const notes = readIfExists(path.join(caseDirFor(ctx, input.caseId), 'agent-notes.json')) ?? {};
+      const note = notes[`recheck-s${input.seed}`] ?? {};
+      const explanation = note.explanation === 'unavailable' ? 'unavailable' : 'recorded';
+      const explanationFailure = note.reason ?? null;
+      return {
+        caseId: r.caseId,
+        seed: r.seed,
+        status: r.status,
+        candidateFailures: r.candidateFailures,
+        originalFailures: r.originalFailures,
+        explanation,
+        explanationFailure
+      };
+    }
+  });
+
   const workflow = defineWorkflow({
     id: 'deja-queue-recheck',
     name: 'Déjà Queue recheck',
@@ -113,19 +151,25 @@ export function buildRecheck(ctx: CampaignContext, deps: { model?: string } = {}
       inputStep(),
       toolStep('recheck', run_recheck, { arguments: { caseId: '{{input.caseId}}', seed: '{{input.seed}}' } }),
       agentStep('explain', verifier, {
-        retry: AGENT_RETRY,
+        retry: { ...(deps.agentRetry ?? AGENT_RETRY), retryOn: retryModelFailure },
+        onError: error => ({ goto: 'explanation_unavailable', update: { reason: kindFromCode(error.code) } }),
         input: 'This is a soak test of an already verified candidate with a new seed. Status {{nodes.recheck.content.status}} for case {{nodes.recheck.content.caseId}} with seed {{nodes.recheck.content.seed}}. Candidate failures: {{nodes.recheck.content.candidateFailures}}. Original failures: {{nodes.recheck.content.originalFailures}}.\nControls:\n{{nodes.recheck.content.controlsText}}'
       }),
       toolStep('record', record_recheck_note, { arguments: { caseId: '{{input.caseId}}', seed: '{{input.seed}}', summary: '{{nodes.explain.content}}' } }),
-      outputStep('final', { inputFrom: 'nodes.recheck.content' })
+      toolStep('explanation_unavailable', record_explanation_unavailable, { arguments: { caseId: '{{input.caseId}}', seed: '{{input.seed}}', reason: '{{nodes.explain.reason}}' } }),
+      toolStep('recheck_result', recheck_result, { arguments: { caseId: '{{input.caseId}}', seed: '{{input.seed}}' } }),
+      outputStep('final', { inputFrom: 'nodes.recheck_result.content' })
     ],
     edges: [
       workflowEdge('input', 'recheck'),
       workflowEdge('recheck', 'explain'),
       workflowEdge('explain', 'record'),
-      workflowEdge('record', 'final')
+      workflowEdge('explain', 'explanation_unavailable', { kind: 'error' }),
+      workflowEdge('record', 'recheck_result'),
+      workflowEdge('explanation_unavailable', 'recheck_result'),
+      workflowEdge('recheck_result', 'final')
     ]
   });
 
-  return { workflow, agents: [verifier], tools: [run_recheck, record_recheck_note], model };
+  return { workflow, agents: [verifier], tools: [run_recheck, record_explanation_unavailable, record_recheck_note, recheck_result], model };
 }

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { byCodeUnit } from '../verify/manifest.js';
 import { CampaignContext, INVESTIGABLE_SCENARIOS, readIfExists, readSavedJson, writeJsonAtomic } from './campaign-tools.js';
-import { appendEvent, abandonBatch, nextBatchId, runBatch, unfinishedBatch, CampaignRunDeps } from './campaign-runner.js';
+import { appendEvent, abandonBatch, nextBatchId, runBatch, unfinishedBatch, CampaignRunDeps, BatchResult } from './campaign-runner.js';
 import { runAnalysis } from './analysis.js';
 import { campaignInput } from './campaign.js';
 import { agentModel } from './agents.js';
@@ -135,6 +135,17 @@ export function nextWork(ctx: CampaignContext, plan: ShiftPlan, now: number = Da
   return { kind: 'idle' };
 }
 
+export function recheckNote(result: BatchResult): string {
+  if (result.status !== 'succeeded' || !result.verdict) {
+    return 'recheck unknown';
+  }
+  let note = `recheck ${result.verdict}`;
+  if (result.explanation === 'unavailable') {
+    note += `; explanation unavailable (${result.explanationFailure ?? 'unknown'})`;
+  }
+  return note;
+}
+
 function cut(text: string): string {
   return text.length > 300 ? `${text.slice(0, 297)}...` : text;
 }
@@ -157,7 +168,7 @@ async function runSlot(ctx: CampaignContext, plan: ShiftPlan, work: Exclude<Work
     } else if (work.kind === 'recheck') {
       const result = await runBatch(ctx, { batchId: slot.batchId!, kind: 'recheck', input: { caseId: work.caseId, seed: work.seed }, deps });
       slot.status = result.status === 'succeeded' ? 'succeeded' : 'failed';
-      slot.note = `recheck ${result.verdict ?? 'unknown'}`;
+      slot.note = recheckNote(result);
     } else if (work.kind === 'resume') {
       const result = await runBatch(ctx, { batchId: work.batchId, deps });
       slot.caseId = result.caseId ?? undefined;
