@@ -6,6 +6,7 @@ import { withOwner } from '../workflows/campaign-runner.js';
 import { candidateRootProblem } from '../repair/candidate.js';
 import { createShiftPlan, readShiftPlan, runShift } from '../workflows/shift.js';
 import { git } from '../repair/git.js';
+import { lastSeq, followEvents } from './progress.js';
 
 const USAGE = 'usage: shift --run ID --hours H [--slot-minutes M] [--scenarios T03,T04]';
 const repoRoot = process.cwd();
@@ -42,11 +43,18 @@ async function main(): Promise<number> {
   }
 
   const ctx = createCampaignContext(repoRoot, options.runId);
+  const fromSeq = lastSeq(path.join(ctx.runDir, 'events.jsonl'));
   const plan = await withOwner(ctx, async () => {
-    const saved = readShiftPlan(ctx);
-    if (saved?.status === 'finished') throw new StopError(`The shift of run ${options.runId} already finished`);
-    if (!saved) createShiftPlan(ctx, { hours: options.hours, slotMinutes: options.slotMinutes, scenarios: options.scenarios });
-    return runShift(ctx);
+    const stopFollow = followEvents(path.join(ctx.runDir, 'events.jsonl'), line => console.log(line), { fromSeq });
+    try {
+      const saved = readShiftPlan(ctx);
+      if (saved?.status === 'finished') throw new StopError(`The shift of run ${options.runId} already finished`);
+      if (!saved) createShiftPlan(ctx, { hours: options.hours, slotMinutes: options.slotMinutes, scenarios: options.scenarios });
+      // Awaited, so the finally below stops the printer after the shift, not as it starts.
+      return await runShift(ctx);
+    } finally {
+      stopFollow();
+    }
   });
   const failed = plan.slots.filter(s => s.status === 'failed').length;
   console.log(`run ${options.runId} shift ${plan.status} slots ${plan.slots.length} (${failed} failed) ends ${plan.endsAt}`);

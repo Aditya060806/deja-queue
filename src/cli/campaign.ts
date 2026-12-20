@@ -7,6 +7,7 @@ import { ScenarioId } from '../experiments/scenarios.js';
 import { candidateRootProblem } from '../repair/candidate.js';
 import { readShiftPlan, runShift } from '../workflows/shift.js';
 import { git } from '../repair/git.js';
+import { lastSeq, followEvents, rehearsalEnv } from './progress.js';
 
 const USAGE = 'usage: investigate --run ID [--seed N] [--scenarios T03,T04] [--rehearsal] | resume --run ID';
 const repoRoot = process.cwd();
@@ -67,7 +68,11 @@ async function main(): Promise<number> {
   }
   const rehearsal = options.command === 'resume' ? saved !== null : options.rehearsal;
   const scenario: ScenarioId = saved?.scenario ?? options.scenarios[0];
-  if (rehearsal) console.log(REHEARSAL_BANNER);
+  if (rehearsal) {
+    console.log(REHEARSAL_BANNER);
+    const kept = rehearsalEnv(process.env);
+    for (const key of Object.keys(process.env)) if (!(key in kept)) delete process.env[key];
+  }
 
   // The scripted Tirion reads no paths, so only a live run needs an ASCII candidate folder.
   const rootProblem = rehearsal ? null : candidateRootProblem(repoRoot);
@@ -79,27 +84,34 @@ async function main(): Promise<number> {
 
   const ctx = createCampaignContext(repoRoot, options.runId);
   const deps: CampaignRunDeps = rehearsal ? await rehearsalDeps(scenario) : {};
+  const fromSeq = lastSeq(path.join(ctx.runDir, 'events.jsonl'));
   const result: BatchResult | null = await withOwner(ctx, async (): Promise<BatchResult | null> => {
-    if (options.command === 'resume') {
-      appendEvent(ctx, { kind: 'campaign.resumed' });
-      const plan = readShiftPlan(ctx);
-      if (plan?.status === 'running') {
-        // A shift owns its batches: continuing it resumes the interrupted batch first.
-        const finished = await runShift(ctx, deps);
-        console.log(`run ${options.runId} shift ${finished.status} slots ${finished.slots.length} ends ${finished.endsAt}`);
-        return null;
+    const stopFollow = followEvents(path.join(ctx.runDir, 'events.jsonl'), line => console.log(line), { fromSeq });
+    try {
+      if (options.command === 'resume') {
+        appendEvent(ctx, { kind: 'campaign.resumed' });
+        const plan = readShiftPlan(ctx);
+        if (plan?.status === 'running') {
+          // A shift owns its batches: continuing it resumes the interrupted batch first.
+          const finished = await runShift(ctx, deps);
+          console.log(`run ${options.runId} shift ${finished.status} slots ${finished.slots.length} ends ${finished.endsAt}`);
+          return null;
+        }
+        const open = unfinishedBatch(ctx);
+        if (!open) throw new StopError(`Nothing to resume for ${options.runId}`);
+        // Awaited, so the finally below stops the printer after the batch, not as it starts.
+        return await runBatch(ctx, { batchId: open, deps });
       }
+      if (rehearsal && !saved) writeJsonAtomic(rehearsalPath, { scenario, fakeMode: 'fix', createdAt: new Date().toISOString() });
+      if (!rehearsal && !existed && fs.existsSync(rehearsalPath)) fs.unlinkSync(rehearsalPath);
+      appendEvent(ctx, { kind: existed ? 'campaign.continued' : 'campaign.started', note: `${rehearsal ? 'rehearsal with scripted agents and Tirion; ' : ''}base ${ctx.baseRevision}` });
       const open = unfinishedBatch(ctx);
-      if (!open) throw new StopError(`Nothing to resume for ${options.runId}`);
-      return runBatch(ctx, { batchId: open, deps });
+      if (open) throw new StopError(`Batch ${open} is unfinished; run resume first`);
+      const scenarios = rehearsal ? [scenario] : options.scenarios;
+      return await runBatch(ctx, { batchId: nextBatchId(ctx), input: campaignInput(ctx, { seed: options.seed, scenarios }), deps });
+    } finally {
+      stopFollow();
     }
-    if (rehearsal && !saved) writeJsonAtomic(rehearsalPath, { scenario, fakeMode: 'fix', createdAt: new Date().toISOString() });
-    if (!rehearsal && !existed && fs.existsSync(rehearsalPath)) fs.unlinkSync(rehearsalPath);
-    appendEvent(ctx, { kind: existed ? 'campaign.continued' : 'campaign.started', note: `${rehearsal ? 'rehearsal with scripted agents and Tirion; ' : ''}base ${ctx.baseRevision}` });
-    const open = unfinishedBatch(ctx);
-    if (open) throw new StopError(`Batch ${open} is unfinished; run resume first`);
-    const scenarios = rehearsal ? [scenario] : options.scenarios;
-    return runBatch(ctx, { batchId: nextBatchId(ctx), input: campaignInput(ctx, { seed: options.seed, scenarios }), deps });
   });
 
   if (!result) return 0;

@@ -68,9 +68,11 @@ test('rehearsal: the command line controller is killed during verification and r
     let firstExit: number | null | undefined;
     const firstExited = new Promise(resolve => first.once('exit', code => { firstExit = code; resolve(code); }));
 
-    await waitFor(() => firstExit !== undefined || events().some(e => e.kind === 'workflow.step.started' && e.nodeId === 'verify'), 240_000, 'verification to start');
+    // The person running the test sees on the console when to pull the plug.
+    await waitFor(() => firstExit !== undefined || /b01 verify started/.test(firstOut), 240_000, 'the console to print that verification started');
     assert.strictEqual(firstExit, undefined, `the controller stopped on its own: ${firstOut.slice(-1500)}`);
     assert.match(firstOut, /[Rr]ehearsal/, 'the controller says it is a rehearsal');
+    assert.match(firstOut, /b01 repair finished/);
     killTree(first.pid!);
     await Promise.race([firstExited, new Promise((_, reject) => setTimeout(() => reject(new Error('the controller did not stop')), 15_000))]);
     assert.notStrictEqual(firstExit, 0);
@@ -89,6 +91,9 @@ test('rehearsal: the command line controller is killed during verification and r
     const code = await new Promise(resolve => resumed.once('exit', resolve));
     assert.strictEqual(code, 0, out.slice(-2000));
     assert.match(out, /batch b01 succeeded case T06-s1 verdict AWAITING_ANALYSIS/);
+    assert.match(out, /owner reclaimed: previous controller pid \d+ had stopped/);
+    assert.match(out, /b01 resumed: next verify/);
+    assert.ok(!/b01 (investigate|experiment|plan_repair|repair) started/.test(out), 'the resume prints no finished step starting again');
 
     const after = events().filter(e => e.seq > killedAtSeq);
     assert.ok(after.some(e => e.kind === 'owner.reclaimed'), 'the dead controller lock was taken over');
