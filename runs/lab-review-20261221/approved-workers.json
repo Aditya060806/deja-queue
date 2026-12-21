@@ -1,0 +1,47 @@
+{
+  "reviewedBy": "the supervisor (Claude, through Kiro)",
+  "reviewedAt": "2026-12-21",
+  "rule": "The public experiment lab runs a worker only when its exact content, identified by its git blob id, is listed here. Each file was read in full: it only answers the harness's IPC messages (RUN_JOB, COMMIT_RESPONSE, ACK_PERMISSION) and only sends COMMIT_REQUEST, BARRIER_REACHED and COMPLETED. None imports a module or touches files, the network, child processes, the environment or eval; the only timer is the 50 ms exit delay of the original.",
+  "original": {
+    "blob": "afcac5793934449cb48ca1fb34f3f3cd4d7dac11",
+    "note": "The labelled faulty sample, src/worker/child-worker.ts, unchanged since 18 December. It sends no idempotency key."
+  },
+  "workers": {
+    "5277ff2b0ae7d0aa2d5a5eecd8cd002fc9b622a8": {
+      "outcome": "verified",
+      "note": "Adds idempotencyKey: job.operationId to the commit request, so every retry of an operation carries the same key."
+    },
+    "6fb2d01220d8f10eaf0fb6fcf3225a1b97618730": {
+      "outcome": "verified",
+      "note": "Sends the operation id as the idempotency key and also derives the invoice id from it."
+    },
+    "1e1754c3f1bbb7559b8baa9ac8bd3886a4bf9202": {
+      "outcome": "verified",
+      "note": "Sends the operation id as the idempotency key through a local constant."
+    },
+    "ca90459250bb0b63ff3ae6d57394ebd1b4eab15f": {
+      "outcome": "rejected",
+      "note": "Sends a key only when attempt > 1, so the first delivery's invoice has no key and the retry still creates a second one."
+    },
+    "f24c536f32f4769c9a7add7fc5948fca1761dc3c": {
+      "outcome": "rejected",
+      "note": "Keeps a committed flag in memory. Every delivery runs in a new process, so the flag never carries over to the retry."
+    },
+    "ef1ac68b8c22f1993c2aa5630473cdc23e239e15": {
+      "outcome": "rejected",
+      "note": "Sends job.idempotencyKey, a field the job does not have, so no key reaches the receiver."
+    },
+    "ab61ecb0991b693ff41f0b949cbd723ba8503614": {
+      "outcome": "rejected",
+      "note": "Sends the delivery id as the key. Each redelivery has its own id, so the receiver sees a new operation every time."
+    },
+    "028c2906cbf3fe6a64ee345a950b35ba9a0069be": {
+      "outcome": "rejected",
+      "note": "Makes the invoice id depend on the attempt number and sends no key, so a retry creates a second invoice."
+    },
+    "f04788e96d072d655b46dc1dcdf14cb1bdddfac0": {
+      "outcome": "rejected",
+      "note": "The same change as 028c2906 without the fallback for a missing attempt number."
+    }
+  }
+}
