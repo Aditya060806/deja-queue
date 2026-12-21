@@ -1,0 +1,26 @@
+{
+  "caseId": "T03-s1",
+  "attempt": 1,
+  "requestId": "shift-20261221-T03-s1-a1",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I updated `src/worker/child-worker.ts` to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` payload. This ensures that retries of the same logical operation are correctly recognized by the receiver and do not create duplicate invoices.\n\nI updated `src/worker/child-worker.ts` to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` payload. This ensures that retries of the same logical operation share the idempotency key and prevent duplicate invoice creation.",
+    "tirionSessionId": "sess_f6b1894cc85bc63b",
+    "subagentSessionId": "subagent_session_064b750f-16f3-4b77-9b34-2f668661994b",
+    "exitCode": 0,
+    "startedAt": "2026-12-21T08:30:25.533Z",
+    "finishedAt": "2026-12-21T08:30:38.604Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+  "candidateRevision": "dfd7bf0e3c751c19ec441e7e153ef9637cd2ef71",
+  "baseRevision": "791a650b4fcf0726c48f7e1ad229c6ada571a8c8"
+}

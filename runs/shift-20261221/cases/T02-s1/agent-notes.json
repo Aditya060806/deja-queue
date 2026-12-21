@@ -1,0 +1,22 @@
+{
+  "investigator": {
+    "chosen": "T02",
+    "accepted": true,
+    "rationale": "Testing two identical delivery attempts for the same invoice is a direct test of idempotency where a retry repeats the exact same effect."
+  },
+  "repairer": {
+    "notes": "The worker failed because it omitted the `idempotencyKey` field from the `COMMIT_REQUEST` IPC message, sending only `invoiceId`, `operationId`, and `amount`. Because no idempotency key was provided, the receiver could not recognize repeat deliveries and created duplicate invoices for the same logical operation. The message-sending logic in the worker causes this failure by failing to supply the required key. To fix this, the worker must include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` payload."
+  },
+  "verifier": {
+    "summary": "The automated verification process checked the candidate invoice patch against all compliance controls, comparing them to the original baseline. The candidate successfully resolved previous failures in controls T02, T03, T04, and T06 while maintaining the passing status on T01, T05, and T07. Because all checks passed successfully, the verdict is marked as ready for review. The maintainer should now inspect the patch and provide human approval before merging."
+  },
+  "recheck-s2": {
+    "summary": "The soak test with seed 2 resulted in a status of HELD because case T02-s1 failed under the new seed despite the candidate's zero failures. The control checks show mixed outcomes, with T02 originally failing and now passing, but the active HELD hold on T02-s1 blocks progression. The maintainer must investigate the seed-specific failure in case T02-s1 and determine if it represents a flakiness or a genuine regression before requesting a re-verification."
+  },
+  "recheck-s3": {
+    "summary": "The soak test for case T02-s1 with seed 3 resulted in a status of HELD despite recording zero candidate failures against five original failures. The control cases T01 through T07 all passed successfully in both original and candidate runs. However, because the final status is held rather than approved, the maintainer must investigate the seed-specific discrepancy for T02-s1 before proceeding. Review the test logs for T02-s1 with seed 3 to confirm stability before requesting a re-evaluation."
+  },
+  "recheck-s4": {
+    "summary": "The verification status is HELD because case T02-s1 failed with seed 4 despite the candidate passing the original test run. Although the candidate recorded zero failures overall compared to five in the original run, the new seed introduced a regression in case T02-s1. The maintainer should investigate the non-deterministic behavior in case T02-s1 and address the underlying cause before resubmitting the code for review."
+  }
+}

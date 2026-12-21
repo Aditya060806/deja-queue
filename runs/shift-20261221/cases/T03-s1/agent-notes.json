@@ -1,0 +1,22 @@
+{
+  "investigator": {
+    "chosen": "T03",
+    "accepted": true,
+    "rationale": "Testing a redelivery after the receiver committed the invoice directly challenges idempotency and risks repeating side effects if the receiver doesn't handle the duplicate acknowledgment properly."
+  },
+  "repairer": {
+    "notes": "The worker failed because it omitted the `idempotencyKey` field in its `COMMIT_REQUEST` message, causing the receiver to treat retries as distinct operations and create duplicate invoices. Specifically, the worker uses `job.id` to construct `invoiceId`, but it must pass `job.operationId` as the `idempotencyKey` property in the IPC message. The worker source script is responsible for building and sending the `COMMIT_REQUEST` payload. To fix this, the worker must include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` object sent via IPC."
+  },
+  "verifier": {
+    "summary": "The automated verification system evaluated the candidate invoice against all seven required control tests by comparing it with the original invoices. All controls—including the previously failing tests T02, T03, T04, T06, and T07—successfully passed on the candidate. The verdict is READY_FOR_REVIEW. The maintainer should now review the patch before merging, as human approval is required."
+  },
+  "recheck-s2": {
+    "summary": "The soak test with seed 2 resulted in a status of HELD because case T03-s1 failed under the new seed conditions. Although the candidate had zero failures overall, the regression in T03 prevents it from meeting the required reliability threshold. The maintainer should investigate the non-deterministic behavior in case T03 under seed 2 and resolve the underlying root cause before requesting another review."
+  },
+  "recheck-s3": {
+    "summary": "The soak test for case T03-s1 with seed 3 resulted in a status of HELD. The run checked the candidate against the new seed, recording 0 candidate failures compared to 5 original failures, but controls T02, T03, and T04 failed in the original baseline. The maintainer should review the historical control failures and verify the stability of case T03 under the new seed before promoting this candidate."
+  },
+  "recheck-s4": {
+    "summary": "Case T03-s1 failed under the new seed, resulting in a HELD status despite zero candidate failures overall. The verification process checked the candidate against multiple control cases with a fresh seed, and while most controls passed, the regression in T03-s1 means the fix is not fully stable. The maintainer should investigate the non-determinism or seed-dependent failure in case T03-s1 before proceeding."
+  }
+}

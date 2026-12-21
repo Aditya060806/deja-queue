@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Déjà Queue · shift-20261221</title>
+<style>
+:root{--paper:#FAF8F2;--ink:#172321;--ok:#146044;--bad:#97381F;--wait:#40526A;--rule:#d9d4c7;--soft:#efeadf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--ink);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible,code[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--wait);outline-offset:2px}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 20px 48px}
+.masthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.brand{font-weight:800;letter-spacing:.18em}
+.tag{letter-spacing:.14em;color:var(--wait)}
+.masthead nav{margin-left:auto;display:flex;gap:16px}
+.runline{margin:6px 0 0;color:var(--wait);font-size:14px;width:100%}
+.headline{font-size:32px;line-height:1.2;margin:28px 0 8px;font-weight:700}
+.lede{max-width:760px;margin:0 0 16px}
+.counts{list-style:none;padding:0;margin:16px 0;display:flex;flex-wrap:wrap;gap:10px}
+.counts a{display:inline-block;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;background:#fff}
+.counts .n{font-weight:800;margin-right:4px}
+h2{font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin:36px 0 10px;border-bottom:1px dotted var(--ink);padding-bottom:4px}
+h3{font-size:22px;line-height:1.25;margin:2px 0 8px}
+.badge{display:inline-block;white-space:nowrap;font-size:14px;font-weight:600;padding:1px 8px;border-radius:4px;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.wait{color:var(--wait)}.none{color:var(--ink)}
+.bad-text{color:var(--bad);font-weight:600}
+.unknown,.missing{color:var(--wait);font-style:italic}
+.needs{list-style:none;padding:0;margin:0}
+.needs li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.needs .next{grid-column:1/-1;color:var(--wait);font-size:14px;overflow-wrap:anywhere}
+.case-title{font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--wait)}
+.num{text-align:right}
+.filter{display:inline-block;margin-right:12px}
+select,button{font:inherit;padding:4px 8px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:4px}
+.ledger-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin:0}
+.ledger-list div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dotted var(--rule);padding:6px 0}
+.ledger-list dt{color:var(--wait)}.ledger-list dd{margin:0;text-align:right}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 0;margin:16px 0 8px;padding:8px 0;border:1px solid var(--rule);border-radius:6px;background:#fff;box-shadow:0 1px 0 var(--rule)}
+.numbers div{display:flex;flex-direction:column;gap:2px;padding:8px 18px}
+.numbers dd{order:-1;margin:0;font-size:28px;line-height:1.15;font-weight:800}
+.numbers dt{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--wait)}
+.attempts-head{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--wait);margin:14px 0 2px}
+.attempts{list-style:none;padding:0;margin:0 0 14px;max-width:760px}
+.attempts>li{padding:8px 0;border-bottom:1px solid var(--soft);font-size:14px;overflow-wrap:anywhere}
+.attempts ul{margin:4px 0 0;padding-left:20px;color:var(--wait)}
+.slots{list-style:none;padding:0;margin:8px 0;font-size:14px}
+.slots li{display:grid;grid-template-columns:3.5em 7em 11em 9em minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--soft)}
+.slots .n{color:var(--wait);overflow-wrap:anywhere}
+.receipt{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:20px 22px;margin:20px 0;box-shadow:0 1px 0 var(--rule)}
+.receipt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.receipt-head h3{flex:1 1 320px}
+.case-id{margin:0;width:100%;color:var(--wait)}
+.sub{color:var(--wait);font-size:14px;margin:0 0 12px}
+.compare{max-width:560px;margin:8px 0 14px}
+.compare td{text-align:center}
+.compare .total th,.compare .total td{border-bottom:2px dotted var(--ink)}
+.big{font-size:28px;font-weight:800}
+.steps{list-style:none;padding:0;margin:10px 0}
+.steps li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--soft);align-items:start}
+.step-n{font:700 14px ui-monospace,Consolas,monospace;color:var(--wait);padding-top:2px}
+.steps details summary{cursor:pointer;color:var(--ink)}
+.steps details p{margin:6px 0 0;white-space:pre-wrap}
+.step-link{font-size:14px}
+.facts{margin:10px 0;display:grid;gap:6px}
+.facts div{display:grid;grid-template-columns:150px 1fr;gap:12px}
+.facts dt{color:var(--wait)}.facts dd{margin:0}
+.facts ul{margin:0;padding-left:18px}
+.next-action dd{font-weight:700}
+.note{display:block;color:var(--wait);font-size:14px;overflow-wrap:anywhere}
+.hash{font-size:12px}
+.replay{display:flex;gap:8px;align-items:center;background:var(--soft);padding:8px 10px;border-radius:4px;margin:12px 0}
+.replay code{flex:1}
+.evidence{font-size:14px;color:var(--wait)}
+.trace{list-style:none;padding:0 0 0 14px;border-left:2px solid var(--rule);margin:8px 0}
+.trace li{padding:4px 0 4px 10px;font-size:14px}
+.trace .resumed{border-left:4px solid var(--ok);margin-left:-17px;padding-left:23px;font-weight:600}
+.trace .failed{color:var(--bad)}
+.ev{font-weight:600}
+.pid{color:var(--wait)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:10px;font-size:14px}
+@media (min-width:900px){.night{display:grid;grid-template-columns:1fr 1fr;gap:28px}.night h2,.night .slot-block{grid-column:1/-1}}
+@media (max-width:720px){.headline{font-size:26px}.facts div{grid-template-columns:1fr}.steps li{grid-template-columns:30px 1fr}.step-link{grid-column:2}.masthead nav{margin-left:0}.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}.numbers div{padding:8px 14px}.slots li{display:flex;flex-wrap:wrap;gap:2px 10px}}
+@media print{.replay button,#verdict-filter{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+  <span class="brand">DÉJÀ QUEUE</span><span class="tag">NIGHT SHIFT</span>
+  <nav aria-label="Report"><a href="#all">All experiments</a><a href="#recovery">Recovery</a><a href="events.jsonl">Run log</a></nav>
+  <p class="runline">Run <code>shift-20261221</code> · shift finished · Generated <time datetime="2026-12-21T16:29:47.883Z">2026-12-21 16:29 UTC</time></p>
+</header>
+<main>
+<section aria-labelledby="h-handover">
+  <h1 id="h-handover" class="headline">Good morning. One order had a twin.</h1>
+  <p class="lede">6 of 6 scenarios ran. 5 produced a duplicate or a stuck job on the original worker. 5 of 5 Tirion repairs passed independent verification.</p>
+  <ul class="counts"><li><a href="#all" data-filter="READY_FOR_REVIEW" class="ok"><span class="n">5</span> ready for review</a></li><li><a href="#all" data-filter="AWAITING_ANALYSIS" class="wait"><span class="n">0</span> awaiting analysis</a></li><li><a href="#all" data-filter="BLOCKED" class="bad"><span class="n">0</span> blocked</a></li><li><a href="#all" data-filter="INCONCLUSIVE" class="wait"><span class="n">0</span> inconclusive</a></li><li><a href="#all" data-filter="NO_FAILURE_OBSERVED" class="none"><span class="n">1</span> no failure observed</a></li></ul>
+  <dl class="numbers"><div><dt>Scenarios run</dt><dd>6 of 6</dd></div><div><dt>Failures reproduced</dt><dd>5</dd></div><div><dt>Repairs verified</dt><dd>5 of 5</dd></div><div><dt>Attempts rejected</dt><dd>0</dd></div><div><dt>Slots succeeded</dt><dd>21 of 21</dd></div><div><dt>Rechecks held</dt><dd>15 of 15</dd></div><div><dt>Unattended</dt><dd>7 h 0 min</dd></div><div><dt>Restarts</dt><dd>0</dd></div></dl>
+</section>
+<section aria-labelledby="h-needs"><h2 id="h-needs">Needs you</h2><ul class="needs"><li><a href="#case-T02-s1"><span class="case-title">T02 duplicate delivery</span></a> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span><span class="next">Review the patch before merging. Human approval is required.</span></li><li><a href="#case-T03-s1"><span class="case-title">T03 crash after commit</span></a> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span><span class="next">Review the patch before merging. Human approval is required.</span></li><li><a href="#case-T04-s1"><span class="case-title">T04 lost reply</span></a> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span><span class="next">Review the patch before merging. Human approval is required.</span></li><li><a href="#case-T06-s1"><span class="case-title">T06 distinct orders</span></a> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span><span class="next">Review the patch before merging. Human approval is required.</span></li><li><a href="#case-T07-s1"><span class="case-title">T07 key reuse</span></a> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span><span class="next">Review the patch before merging. Human approval is required.</span></li></ul></section>
+<section id="all" aria-labelledby="h-all"><h2 id="h-all">All experiments</h2><label class="filter">Show <select id="verdict-filter"><option value="ALL">All statuses</option><option value="READY_FOR_REVIEW">Ready for review</option><option value="NO_FAILURE_OBSERVED">No failure observed</option></select></label>
+  <p id="showing" aria-live="polite">Showing 6 of 6</p>
+  <div class="scroll"><table id="experiments">
+    <thead><tr><th scope="col">Case</th><th scope="col">Scenario</th><th scope="col">Verdict</th><th scope="col" class="num">Invoices before</th><th scope="col" class="num">Invoices after</th><th scope="col">Attempts</th><th scope="col">SonarQube</th></tr></thead>
+    <tbody><tr data-verdict="READY_FOR_REVIEW">
+      <td><a href="#case-T02-s1"><code>T02-s1</code></a></td>
+      <td>T02 duplicate delivery</td>
+      <td><span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span></td>
+      <td class="num">2</td>
+      <td class="num">1</td>
+      <td>1</td>
+      <td><a href="https://github.com/Aditya060806/deja-queue/pull/18" rel="noopener noreferrer">PR #18</a> <span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td>
+    </tr><tr data-verdict="READY_FOR_REVIEW">
+      <td><a href="#case-T03-s1"><code>T03-s1</code></a></td>
+      <td>T03 crash after commit</td>
+      <td><span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span></td>
+      <td class="num">2</td>
+      <td class="num">1</td>
+      <td>1</td>
+      <td><a href="https://github.com/Aditya060806/deja-queue/pull/16" rel="noopener noreferrer">PR #16</a> <span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td>
+    </tr><tr data-verdict="READY_FOR_REVIEW">
+      <td><a href="#case-T04-s1"><code>T04-s1</code></a></td>
+      <td>T04 lost reply</td>
+      <td><span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span></td>
+      <td class="num">2</td>
+      <td class="num">1</td>
+      <td>1</td>
+      <td><a href="https://github.com/Aditya060806/deja-queue/pull/17" rel="noopener noreferrer">PR #17</a> <span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td>
+    </tr><tr data-verdict="READY_FOR_REVIEW">
+      <td><a href="#case-T06-s1"><code>T06-s1</code></a></td>
+      <td>T06 distinct orders</td>
+      <td><span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span></td>
+      <td class="num">3</td>
+      <td class="num">2</td>
+      <td>1</td>
+      <td><a href="https://github.com/Aditya060806/deja-queue/pull/20" rel="noopener noreferrer">PR #20</a> <span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td>
+    </tr><tr data-verdict="READY_FOR_REVIEW">
+      <td><a href="#case-T07-s1"><code>T07-s1</code></a></td>
+      <td>T07 key reuse</td>
+      <td><span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span></td>
+      <td class="num">2</td>
+      <td class="num">1</td>
+      <td>1</td>
+      <td><a href="https://github.com/Aditya060806/deja-queue/pull/19" rel="noopener noreferrer">PR #19</a> <span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td>
+    </tr><tr data-verdict="NO_FAILURE_OBSERVED">
+      <td><a href="#case-T05-s1"><code>T05-s1</code></a></td>
+      <td>T05 crash before write</td>
+      <td><span class="badge none"><span aria-hidden="true">–</span> No failure observed</span></td>
+      <td class="num"><span class="unknown">Unknown</span></td>
+      <td class="num"><span class="unknown">Unknown</span></td>
+      <td>No repair</td>
+      <td>No candidate</td>
+    </tr></tbody>
+  </table></div></section>
+<section class="night" aria-labelledby="h-shift"><h2 id="h-shift">The shift</h2><div><dl class="ledger-list"><div><dt>Planned shift</dt><dd><time datetime="2026-12-21T08:30:16.483Z">2026-12-21 08:30 UTC</time> to <time datetime="2026-12-21T15:30:16.483Z">2026-12-21 15:30 UTC</time> (7 h, a slot every 20 min)</dd></div><div><dt>Revision</dt><dd><code title="791a650b4fcf0726c48f7e1ad229c6ada571a8c8">791a650b4fcf</code></dd></div><div><dt>Slots</dt><dd>21: 21 succeeded, 0 failed · 6 investigate, 15 recheck</dd></div><div><dt>Models</dt><dd>Omega agents google:gemini-3.5-flash-lite · Tirion gemini-3.5-flash-lite</dd></div><div><dt>First recorded event</dt><dd><time datetime="2026-12-21T08:30:16.485Z">2026-12-21 08:30 UTC</time></dd></div><div><dt>Last recorded event</dt><dd><time datetime="2026-12-21T15:30:16.508Z">2026-12-21 15:30 UTC</time></dd></div><div><dt>Elapsed</dt><dd>7 h 0 min</dd></div><div><dt>Workflow steps finished</dt><dd>155</dd></div><div><dt>Scheduled waits</dt><dd>21 (6 h 27 min)</dd></div><div><dt>Resume events</dt><dd>0</dd></div><div><dt>Controller takeovers</dt><dd>0</dd></div><div><dt>Failures logged</dt><dd>0</dd></div><div><dt>Completed steps repeated after a restart</dt><dd>0</dd></div><div><dt>Rechecks with new seeds</dt><dd>15: 15 held, 0 regressed</dd></div></dl></div><div id="recovery"><h3>Recovery</h3><p>No restart happened in this run.</p><details><summary>65 recorded events</summary><ol class="trace"><li class="">
+      <time datetime="2026-12-21T08:30:16.485Z">2026-12-21 08:30 UTC</time> <span class="ev">shift started</span> <span class="pid">pid 15876</span><span class="note">ends 2026-12-21T15:30:16.483Z; 0 interrupted slot(s)</span>
+    </li><li class="">
+      <time datetime="2026-12-21T08:32:49.721Z">2026-12-21 08:32 UTC</time> <span class="ev">batch finished</span> <code>b01</code> <code>T03-s1</code> · READY_FOR_REVIEW <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T08:32:49.722Z">2026-12-21 08:32 UTC</time> <span class="ev">slot finished</span> <code>b01</code> <code>T03-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">verdict READY_FOR_REVIEW</span>
+    </li><li class="">
+      <time datetime="2026-12-21T08:32:49.725Z">2026-12-21 08:32 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T08:50:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T08:56:38.785Z">2026-12-21 08:56 UTC</time> <span class="ev">batch finished</span> <code>b02</code> <code>T04-s1</code> · READY_FOR_REVIEW <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T08:56:38.790Z">2026-12-21 08:56 UTC</time> <span class="ev">slot finished</span> <code>b02</code> <code>T04-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">verdict READY_FOR_REVIEW</span>
+    </li><li class="">
+      <time datetime="2026-12-21T08:56:38.798Z">2026-12-21 08:56 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T09:10:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T09:16:06.586Z">2026-12-21 09:16 UTC</time> <span class="ev">batch finished</span> <code>b03</code> <code>T02-s1</code> · READY_FOR_REVIEW <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T09:16:06.593Z">2026-12-21 09:16 UTC</time> <span class="ev">slot finished</span> <code>b03</code> <code>T02-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">verdict READY_FOR_REVIEW</span>
+    </li><li class="">
+      <time datetime="2026-12-21T09:16:06.602Z">2026-12-21 09:16 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T09:30:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T09:30:27.978Z">2026-12-21 09:30 UTC</time> <span class="ev">batch finished</span> <code>b04</code> <code>T05-s1</code> · NO_FAILURE_OBSERVED <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T09:30:27.993Z">2026-12-21 09:30 UTC</time> <span class="ev">slot finished</span> <code>b04</code> <code>T05-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">verdict NO_FAILURE_OBSERVED</span>
+    </li><li class="">
+      <time datetime="2026-12-21T09:30:28.039Z">2026-12-21 09:30 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T09:50:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T09:57:47.684Z">2026-12-21 09:57 UTC</time> <span class="ev">batch finished</span> <code>b05</code> <code>T07-s1</code> · READY_FOR_REVIEW <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T09:57:47.689Z">2026-12-21 09:57 UTC</time> <span class="ev">slot finished</span> <code>b05</code> <code>T07-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">verdict READY_FOR_REVIEW</span>
+    </li><li class="">
+      <time datetime="2026-12-21T09:57:47.702Z">2026-12-21 09:57 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T10:10:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T10:15:26.427Z">2026-12-21 10:15 UTC</time> <span class="ev">batch finished</span> <code>b06</code> <code>T06-s1</code> · READY_FOR_REVIEW <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T10:15:26.432Z">2026-12-21 10:15 UTC</time> <span class="ev">slot finished</span> <code>b06</code> <code>T06-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">verdict READY_FOR_REVIEW</span>
+    </li><li class="">
+      <time datetime="2026-12-21T10:15:26.453Z">2026-12-21 10:15 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T10:30:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T10:30:36.429Z">2026-12-21 10:30 UTC</time> <span class="ev">batch finished</span> <code>b07</code> <code>T02-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T10:30:36.439Z">2026-12-21 10:30 UTC</time> <span class="ev">slot finished</span> <code>b07</code> <code>T02-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T10:30:36.483Z">2026-12-21 10:30 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T10:50:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T10:50:27.788Z">2026-12-21 10:50 UTC</time> <span class="ev">batch finished</span> <code>b08</code> <code>T03-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T10:50:27.792Z">2026-12-21 10:50 UTC</time> <span class="ev">slot finished</span> <code>b08</code> <code>T03-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T10:50:27.805Z">2026-12-21 10:50 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T11:10:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T11:10:43.119Z">2026-12-21 11:10 UTC</time> <span class="ev">batch finished</span> <code>b09</code> <code>T04-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T11:10:43.131Z">2026-12-21 11:10 UTC</time> <span class="ev">slot finished</span> <code>b09</code> <code>T04-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T11:10:43.155Z">2026-12-21 11:10 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T11:30:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T11:30:27.753Z">2026-12-21 11:30 UTC</time> <span class="ev">batch finished</span> <code>b10</code> <code>T06-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T11:30:27.755Z">2026-12-21 11:30 UTC</time> <span class="ev">slot finished</span> <code>b10</code> <code>T06-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T11:30:27.762Z">2026-12-21 11:30 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T11:50:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T11:50:38.529Z">2026-12-21 11:50 UTC</time> <span class="ev">batch finished</span> <code>b11</code> <code>T07-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T11:50:38.540Z">2026-12-21 11:50 UTC</time> <span class="ev">slot finished</span> <code>b11</code> <code>T07-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T11:50:38.569Z">2026-12-21 11:50 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T12:10:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T12:10:38.024Z">2026-12-21 12:10 UTC</time> <span class="ev">batch finished</span> <code>b12</code> <code>T02-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T12:10:38.030Z">2026-12-21 12:10 UTC</time> <span class="ev">slot finished</span> <code>b12</code> <code>T02-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T12:10:38.054Z">2026-12-21 12:10 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T12:30:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T12:30:38.454Z">2026-12-21 12:30 UTC</time> <span class="ev">batch finished</span> <code>b13</code> <code>T03-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T12:30:38.459Z">2026-12-21 12:30 UTC</time> <span class="ev">slot finished</span> <code>b13</code> <code>T03-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T12:30:38.484Z">2026-12-21 12:30 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T12:50:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T12:50:36.724Z">2026-12-21 12:50 UTC</time> <span class="ev">batch finished</span> <code>b14</code> <code>T04-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T12:50:36.729Z">2026-12-21 12:50 UTC</time> <span class="ev">slot finished</span> <code>b14</code> <code>T04-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T12:50:36.741Z">2026-12-21 12:50 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T13:10:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T13:10:25.932Z">2026-12-21 13:10 UTC</time> <span class="ev">batch finished</span> <code>b15</code> <code>T06-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T13:10:25.934Z">2026-12-21 13:10 UTC</time> <span class="ev">slot finished</span> <code>b15</code> <code>T06-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T13:10:25.939Z">2026-12-21 13:10 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T13:30:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T13:30:26.946Z">2026-12-21 13:30 UTC</time> <span class="ev">batch finished</span> <code>b16</code> <code>T07-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T13:30:26.949Z">2026-12-21 13:30 UTC</time> <span class="ev">slot finished</span> <code>b16</code> <code>T07-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T13:30:26.960Z">2026-12-21 13:30 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T13:50:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T13:50:35.105Z">2026-12-21 13:50 UTC</time> <span class="ev">batch finished</span> <code>b17</code> <code>T02-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T13:50:35.109Z">2026-12-21 13:50 UTC</time> <span class="ev">slot finished</span> <code>b17</code> <code>T02-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T13:50:35.120Z">2026-12-21 13:50 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T14:10:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T14:10:29.285Z">2026-12-21 14:10 UTC</time> <span class="ev">batch finished</span> <code>b18</code> <code>T03-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T14:10:29.289Z">2026-12-21 14:10 UTC</time> <span class="ev">slot finished</span> <code>b18</code> <code>T03-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T14:10:29.303Z">2026-12-21 14:10 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T14:30:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T14:30:35.910Z">2026-12-21 14:30 UTC</time> <span class="ev">batch finished</span> <code>b19</code> <code>T04-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T14:30:35.917Z">2026-12-21 14:30 UTC</time> <span class="ev">slot finished</span> <code>b19</code> <code>T04-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T14:30:35.931Z">2026-12-21 14:30 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T14:50:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T14:50:38.653Z">2026-12-21 14:50 UTC</time> <span class="ev">batch finished</span> <code>b20</code> <code>T06-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T14:50:38.660Z">2026-12-21 14:50 UTC</time> <span class="ev">slot finished</span> <code>b20</code> <code>T06-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T14:50:38.695Z">2026-12-21 14:50 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T15:10:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T15:10:35.842Z">2026-12-21 15:10 UTC</time> <span class="ev">batch finished</span> <code>b21</code> <code>T07-s1</code> · HELD <span class="pid">pid 15876</span>
+    </li><li class="">
+      <time datetime="2026-12-21T15:10:35.847Z">2026-12-21 15:10 UTC</time> <span class="ev">slot finished</span> <code>b21</code> <code>T07-s1</code> · succeeded <span class="pid">pid 15876</span><span class="note">recheck HELD</span>
+    </li><li class="">
+      <time datetime="2026-12-21T15:10:35.863Z">2026-12-21 15:10 UTC</time> <span class="ev">shift waiting</span> <span class="pid">pid 15876</span><span class="note">until 2026-12-21T15:30:16.483Z</span>
+    </li><li class="">
+      <time datetime="2026-12-21T15:30:16.508Z">2026-12-21 15:30 UTC</time> <span class="ev">shift finished</span> <span class="pid">pid 15876</span><span class="note">21 slots: 21 succeeded, 0 failed</span>
+    </li></ol></details></div><div class="slot-block"><details open><summary>21 slots, times in UTC</summary><ol class="slots"><li><span class="t"><time datetime="2026-12-21T08:30:16.487Z">08:30</time></span><span class="k">investigate</span><span class="c"><code>T03-s1</code></span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">verdict READY_FOR_REVIEW</span></li><li><span class="t"><time datetime="2026-12-21T08:50:16.505Z">08:50</time></span><span class="k">investigate</span><span class="c"><code>T04-s1</code></span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">verdict READY_FOR_REVIEW</span></li><li><span class="t"><time datetime="2026-12-21T09:10:16.500Z">09:10</time></span><span class="k">investigate</span><span class="c"><code>T02-s1</code></span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">verdict READY_FOR_REVIEW</span></li><li><span class="t"><time datetime="2026-12-21T09:30:16.521Z">09:30</time></span><span class="k">investigate</span><span class="c"><code>T05-s1</code></span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">verdict NO_FAILURE_OBSERVED</span></li><li><span class="t"><time datetime="2026-12-21T09:50:16.499Z">09:50</time></span><span class="k">investigate</span><span class="c"><code>T07-s1</code></span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">verdict READY_FOR_REVIEW</span></li><li><span class="t"><time datetime="2026-12-21T10:10:16.490Z">10:10</time></span><span class="k">investigate</span><span class="c"><code>T06-s1</code></span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">verdict READY_FOR_REVIEW</span></li><li><span class="t"><time datetime="2026-12-21T10:30:16.594Z">10:30</time></span><span class="k">recheck</span><span class="c"><code>T02-s1</code> seed 2</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T10:50:16.588Z">10:50</time></span><span class="k">recheck</span><span class="c"><code>T03-s1</code> seed 2</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T11:10:16.606Z">11:10</time></span><span class="k">recheck</span><span class="c"><code>T04-s1</code> seed 2</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T11:30:16.656Z">11:30</time></span><span class="k">recheck</span><span class="c"><code>T06-s1</code> seed 2</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T11:50:16.632Z">11:50</time></span><span class="k">recheck</span><span class="c"><code>T07-s1</code> seed 2</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T12:10:16.717Z">12:10</time></span><span class="k">recheck</span><span class="c"><code>T02-s1</code> seed 3</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T12:30:16.688Z">12:30</time></span><span class="k">recheck</span><span class="c"><code>T03-s1</code> seed 3</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T12:50:16.583Z">12:50</time></span><span class="k">recheck</span><span class="c"><code>T04-s1</code> seed 3</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T13:10:16.506Z">13:10</time></span><span class="k">recheck</span><span class="c"><code>T06-s1</code> seed 3</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T13:30:16.544Z">13:30</time></span><span class="k">recheck</span><span class="c"><code>T07-s1</code> seed 3</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T13:50:16.549Z">13:50</time></span><span class="k">recheck</span><span class="c"><code>T02-s1</code> seed 4</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T14:10:16.559Z">14:10</time></span><span class="k">recheck</span><span class="c"><code>T03-s1</code> seed 4</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T14:30:16.644Z">14:30</time></span><span class="k">recheck</span><span class="c"><code>T04-s1</code> seed 4</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T14:50:16.639Z">14:50</time></span><span class="k">recheck</span><span class="c"><code>T06-s1</code> seed 4</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li><li><span class="t"><time datetime="2026-12-21T15:10:16.576Z">15:10</time></span><span class="k">recheck</span><span class="c"><code>T07-s1</code> seed 4</span><span class="r"><span class="badge ok"><span aria-hidden="true">✓</span> Succeeded</span></span><span class="n">recheck HELD</span></li></ol></details></div></section>
+<section aria-labelledby="h-receipts"><h2 id="h-receipts">Incident receipts</h2><article class="receipt" id="case-T02-s1" aria-labelledby="title-T02-s1">
+    <header class="receipt-head">
+      <p class="case-id"><code>T02-s1</code></p>
+      <h3 id="title-T02-s1">T02 duplicate delivery</h3>
+      <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span>
+    </header>
+    <p class="sub">Scenario T02 · seed 1 · original revision <code title="791a650b4fcf0726c48f7e1ad229c6ada571a8c8">791a650b</code> · candidate <code title="ed391b8744b1e5951fea181e300799fb08fb70a7">ed391b87</code></p>
+    <div class="scroll"><table class="compare">
+        <caption class="sr">Original and candidate worker on the same frozen input</caption>
+        <thead><tr><th scope="col"><span class="sr">Check</span></th><th scope="col">Original</th><th scope="col">Candidate</th></tr></thead>
+        <tbody><tr class="total"><th scope="row">Invoices for this order</th><td class="big">2</td><td class="big">1</td></tr><tr><th scope="row">T01 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T02 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T03 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T04 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T05 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T06 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T07 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr></tbody>
+      </table></div>
+    <h4 class="attempts-head">Every repair attempt, oldest first</h4><ol class="attempts"><li><strong>Attempt 1</strong> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span> · Tirion <code>sess_23a7a6ddb530ff34</code> · candidate <code title="ed391b8744b1e5951fea181e300799fb08fb70a7">ed391b87</code> · <a href="cases/T02-s1/candidate-a1.diff">diff</a></li></ol>
+    <ol class="steps"><li><span class="step-n">01</span><div><strong>Investigator</strong><details><summary>Testing two identical delivery attempts for the same invoice is a direct test of idempotency whe…</summary><p>Testing two identical delivery attempts for the same invoice is a direct test of idempotency where a retry repeats the exact same effect.</p></details></div><span class="step-link"><a href="cases/T02-s1/case.json">frozen case</a></span></li><li><span class="step-n">02</span><div><strong>Experiment</strong><details><summary>BUG_CONFIRMED on the original worker</summary><p>BUG_CONFIRMED on the original worker</p></details></div><span class="step-link"><a href="cases/T02-s1/experiment.json">ledger and deliveries</a></span></li><li><span class="step-n">03</span><div><strong>Repairer</strong><details><summary>The worker failed because it omitted the `idempotencyKey` field from the `COMMIT_REQUEST` IPC me…</summary><p>The worker failed because it omitted the `idempotencyKey` field from the `COMMIT_REQUEST` IPC message, sending only `invoiceId`, `operationId`, and `amount`. Because no idempotency key was provided, the receiver could not recognize repeat deliveries and created duplicate invoices for the same logical operation. The message-sending logic in the worker causes this failure by failing to supply the required key. To fix this, the worker must include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` payload.</p></details></div><span class="step-link"><a href="cases/T02-s1/repair-task-a1.md">task given to Tirion</a></span></li><li><span class="step-n">04</span><div><strong>Tirion</strong><details><summary>PROPOSED (Tirion succeeded), attempt 1</summary><p>PROPOSED (Tirion succeeded), attempt 1</p></details></div><span class="step-link"><a href="cases/T02-s1/candidate-a1.diff">diff</a></span></li><li><span class="step-n">05</span><div><strong>Verifier</strong><details><summary>The automated verification process checked the candidate invoice patch against all compliance co…</summary><p>The automated verification process checked the candidate invoice patch against all compliance controls, comparing them to the original baseline. The candidate successfully resolved previous failures in controls T02, T03, T04, and T06 while maintaining the passing status on T01, T05, and T07. Because all checks passed successfully, the verdict is marked as ready for review. The maintainer should now inspect the patch and provide human approval before merging.</p></details></div><span class="step-link"><a href="cases/T02-s1/verification-a1.json">verification</a></span></li><li><span class="step-n">06</span><div><strong>SonarQube Cloud</strong><details><summary>The quality gate passed for revision ed391b87.</summary><p>The quality gate passed for revision ed391b87.</p></details></div><span class="step-link"><a href="https://github.com/Aditya060806/deja-queue/pull/18" rel="noopener noreferrer">PR #18</a></span></li></ol>
+    <p class="rechecks"><strong>Rechecks with new seeds:</strong> seed 2 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span> · seed 3 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span> · seed 4 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span></p>
+    <dl class="facts">
+      <div><dt>Analysis</dt><dd><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span> <a href="https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&amp;pullRequest=18" rel="noopener noreferrer">SonarQube Cloud analysis</a> of <code title="ed391b8744b1e5951fea181e300799fb08fb70a7">ed391b87</code></dd></div>
+      <div><dt>Tirion session</dt><dd><code>sess_23a7a6ddb530ff34</code></dd></div>
+      <div><dt>Diff hash</dt><dd><code class="hash">a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522</code></dd></div>
+      
+      <div class="next-action"><dt>Next action</dt><dd>Review the patch before merging. Human approval is required.</dd></div>
+    </dl>
+    <div class="replay"><code tabindex="0" id="cmd-T02-s1">npm run replay -- --run shift-20261221 --case T02-s1</code><button type="button" data-copy="cmd-T02-s1">Copy</button></div>
+    <p class="evidence">Evidence: <a href="cases/T02-s1/agent-notes.json">agent-notes.json</a> · <a href="cases/T02-s1/analysis-a1.json">analysis-a1.json</a> · <a href="cases/T02-s1/candidate-a1.diff">candidate-a1.diff</a> · <a href="cases/T02-s1/case.json">case.json</a> · <a href="cases/T02-s1/case.sha256">case.sha256</a> · <a href="cases/T02-s1/decision-a1.json">decision-a1.json</a> · <a href="cases/T02-s1/experiment.json">experiment.json</a> · <a href="cases/T02-s1/publish-a1.json">publish-a1.json</a> · <a href="cases/T02-s1/repair-a1.json">repair-a1.json</a> · <a href="cases/T02-s1/repair-task-a1.md">repair-task-a1.md</a> · <a href="cases/T02-s1/verification-a1.json">verification-a1.json</a> · <a href="cases/T02-s1/receipt.json">receipt.json</a></p>
+  </article><article class="receipt" id="case-T03-s1" aria-labelledby="title-T03-s1">
+    <header class="receipt-head">
+      <p class="case-id"><code>T03-s1</code></p>
+      <h3 id="title-T03-s1">T03 crash after commit</h3>
+      <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span>
+    </header>
+    <p class="sub">Scenario T03 · seed 1 · original revision <code title="791a650b4fcf0726c48f7e1ad229c6ada571a8c8">791a650b</code> · candidate <code title="dfd7bf0e3c751c19ec441e7e153ef9637cd2ef71">dfd7bf0e</code></p>
+    <div class="scroll"><table class="compare">
+        <caption class="sr">Original and candidate worker on the same frozen input</caption>
+        <thead><tr><th scope="col"><span class="sr">Check</span></th><th scope="col">Original</th><th scope="col">Candidate</th></tr></thead>
+        <tbody><tr class="total"><th scope="row">Invoices for this order</th><td class="big">2</td><td class="big">1</td></tr><tr><th scope="row">T01 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T02 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T03 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T04 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T05 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T06 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T07 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr></tbody>
+      </table></div>
+    <h4 class="attempts-head">Every repair attempt, oldest first</h4><ol class="attempts"><li><strong>Attempt 1</strong> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span> · Tirion <code>sess_f6b1894cc85bc63b</code> · candidate <code title="dfd7bf0e3c751c19ec441e7e153ef9637cd2ef71">dfd7bf0e</code> · <a href="cases/T03-s1/candidate-a1.diff">diff</a></li></ol>
+    <ol class="steps"><li><span class="step-n">01</span><div><strong>Investigator</strong><details><summary>Testing a redelivery after the receiver committed the invoice directly challenges idempotency an…</summary><p>Testing a redelivery after the receiver committed the invoice directly challenges idempotency and risks repeating side effects if the receiver doesn&#39;t handle the duplicate acknowledgment properly.</p></details></div><span class="step-link"><a href="cases/T03-s1/case.json">frozen case</a></span></li><li><span class="step-n">02</span><div><strong>Experiment</strong><details><summary>BUG_CONFIRMED on the original worker</summary><p>BUG_CONFIRMED on the original worker</p></details></div><span class="step-link"><a href="cases/T03-s1/experiment.json">ledger and deliveries</a></span></li><li><span class="step-n">03</span><div><strong>Repairer</strong><details><summary>The worker failed because it omitted the `idempotencyKey` field in its `COMMIT_REQUEST` message,…</summary><p>The worker failed because it omitted the `idempotencyKey` field in its `COMMIT_REQUEST` message, causing the receiver to treat retries as distinct operations and create duplicate invoices. Specifically, the worker uses `job.id` to construct `invoiceId`, but it must pass `job.operationId` as the `idempotencyKey` property in the IPC message. The worker source script is responsible for building and sending the `COMMIT_REQUEST` payload. To fix this, the worker must include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` object sent via IPC.</p></details></div><span class="step-link"><a href="cases/T03-s1/repair-task-a1.md">task given to Tirion</a></span></li><li><span class="step-n">04</span><div><strong>Tirion</strong><details><summary>PROPOSED (Tirion succeeded), attempt 1</summary><p>PROPOSED (Tirion succeeded), attempt 1</p></details></div><span class="step-link"><a href="cases/T03-s1/candidate-a1.diff">diff</a></span></li><li><span class="step-n">05</span><div><strong>Verifier</strong><details><summary>The automated verification system evaluated the candidate invoice against all seven required con…</summary><p>The automated verification system evaluated the candidate invoice against all seven required control tests by comparing it with the original invoices. All controls—including the previously failing tests T02, T03, T04, T06, and T07—successfully passed on the candidate. The verdict is READY_FOR_REVIEW. The maintainer should now review the patch before merging, as human approval is required.</p></details></div><span class="step-link"><a href="cases/T03-s1/verification-a1.json">verification</a></span></li><li><span class="step-n">06</span><div><strong>SonarQube Cloud</strong><details><summary>The quality gate passed for revision dfd7bf0e.</summary><p>The quality gate passed for revision dfd7bf0e.</p></details></div><span class="step-link"><a href="https://github.com/Aditya060806/deja-queue/pull/16" rel="noopener noreferrer">PR #16</a></span></li></ol>
+    <p class="rechecks"><strong>Rechecks with new seeds:</strong> seed 2 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span> · seed 3 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span> · seed 4 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span></p>
+    <dl class="facts">
+      <div><dt>Analysis</dt><dd><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span> <a href="https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&amp;pullRequest=16" rel="noopener noreferrer">SonarQube Cloud analysis</a> of <code title="dfd7bf0e3c751c19ec441e7e153ef9637cd2ef71">dfd7bf0e</code></dd></div>
+      <div><dt>Tirion session</dt><dd><code>sess_f6b1894cc85bc63b</code></dd></div>
+      <div><dt>Diff hash</dt><dd><code class="hash">a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522</code></dd></div>
+      
+      <div class="next-action"><dt>Next action</dt><dd>Review the patch before merging. Human approval is required.</dd></div>
+    </dl>
+    <div class="replay"><code tabindex="0" id="cmd-T03-s1">npm run replay -- --run shift-20261221 --case T03-s1</code><button type="button" data-copy="cmd-T03-s1">Copy</button></div>
+    <p class="evidence">Evidence: <a href="cases/T03-s1/agent-notes.json">agent-notes.json</a> · <a href="cases/T03-s1/analysis-a1.json">analysis-a1.json</a> · <a href="cases/T03-s1/candidate-a1.diff">candidate-a1.diff</a> · <a href="cases/T03-s1/case.json">case.json</a> · <a href="cases/T03-s1/case.sha256">case.sha256</a> · <a href="cases/T03-s1/decision-a1.json">decision-a1.json</a> · <a href="cases/T03-s1/experiment.json">experiment.json</a> · <a href="cases/T03-s1/publish-a1.json">publish-a1.json</a> · <a href="cases/T03-s1/repair-a1.json">repair-a1.json</a> · <a href="cases/T03-s1/repair-task-a1.md">repair-task-a1.md</a> · <a href="cases/T03-s1/verification-a1.json">verification-a1.json</a> · <a href="cases/T03-s1/receipt.json">receipt.json</a></p>
+  </article><article class="receipt" id="case-T04-s1" aria-labelledby="title-T04-s1">
+    <header class="receipt-head">
+      <p class="case-id"><code>T04-s1</code></p>
+      <h3 id="title-T04-s1">T04 lost reply</h3>
+      <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span>
+    </header>
+    <p class="sub">Scenario T04 · seed 1 · original revision <code title="791a650b4fcf0726c48f7e1ad229c6ada571a8c8">791a650b</code> · candidate <code title="0c3cd3578a3d1b6fde9c1366efa564f3c6176e75">0c3cd357</code></p>
+    <div class="scroll"><table class="compare">
+        <caption class="sr">Original and candidate worker on the same frozen input</caption>
+        <thead><tr><th scope="col"><span class="sr">Check</span></th><th scope="col">Original</th><th scope="col">Candidate</th></tr></thead>
+        <tbody><tr class="total"><th scope="row">Invoices for this order</th><td class="big">2</td><td class="big">1</td></tr><tr><th scope="row">T01 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T02 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T03 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T04 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T05 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T06 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T07 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr></tbody>
+      </table></div>
+    <h4 class="attempts-head">Every repair attempt, oldest first</h4><ol class="attempts"><li><strong>Attempt 1</strong> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span> · Tirion <code>sess_f8792dc890a81fa7</code> · candidate <code title="0c3cd3578a3d1b6fde9c1366efa564f3c6176e75">0c3cd357</code> · <a href="cases/T04-s1/candidate-a1.diff">diff</a></li></ol>
+    <ol class="steps"><li><span class="step-n">01</span><div><strong>Investigator</strong><details><summary>Testing a redelivery after an unacknowledged request helps verify how the system handles duplica…</summary><p>Testing a redelivery after an unacknowledged request helps verify how the system handles duplicate transmissions when the outcome of the first attempt is uncertain.</p></details></div><span class="step-link"><a href="cases/T04-s1/case.json">frozen case</a></span></li><li><span class="step-n">02</span><div><strong>Experiment</strong><details><summary>BUG_CONFIRMED on the original worker</summary><p>BUG_CONFIRMED on the original worker</p></details></div><span class="step-link"><a href="cases/T04-s1/experiment.json">ledger and deliveries</a></span></li><li><span class="step-n">03</span><div><strong>Repairer</strong><details><summary>During delivery dlv-T04-1-1, the worker failed to include an idempotency key in the `COMMIT_REQU…</summary><p>During delivery dlv-T04-1-1, the worker failed to include an idempotency key in the `COMMIT_REQUEST` IPC message, causing the receiver to treat the retry as a new operation and create a second invoice. The `invoiceId` currently uses `job.id`, which is a delivery id that changes on every retry and must not be used as the key. The worker must include the `idempotencyKey` field set to `job.operationId` in the `COMMIT_REQUEST` message to ensure retries of the same logical operation are recognized.</p></details></div><span class="step-link"><a href="cases/T04-s1/repair-task-a1.md">task given to Tirion</a></span></li><li><span class="step-n">04</span><div><strong>Tirion</strong><details><summary>PROPOSED (Tirion succeeded), attempt 1</summary><p>PROPOSED (Tirion succeeded), attempt 1</p></details></div><span class="step-link"><a href="cases/T04-s1/candidate-a1.diff">diff</a></span></li><li><span class="step-n">05</span><div><strong>Verifier</strong><details><summary>The automated verification system checked the candidate invoice against all required compliance …</summary><p>The automated verification system checked the candidate invoice against all required compliance and data controls, comparing the results with the original invoices. All tests, including the previously failing controls T02 through T04 and T06 through T07, successfully passed on the candidate. The patch is now fully ready for human review. The maintainer should review the patch before merging it into the codebase.</p></details></div><span class="step-link"><a href="cases/T04-s1/verification-a1.json">verification</a></span></li><li><span class="step-n">06</span><div><strong>SonarQube Cloud</strong><details><summary>The quality gate passed for revision 0c3cd357.</summary><p>The quality gate passed for revision 0c3cd357.</p></details></div><span class="step-link"><a href="https://github.com/Aditya060806/deja-queue/pull/17" rel="noopener noreferrer">PR #17</a></span></li></ol>
+    <p class="rechecks"><strong>Rechecks with new seeds:</strong> seed 2 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span> · seed 3 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span> · seed 4 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span></p>
+    <dl class="facts">
+      <div><dt>Analysis</dt><dd><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span> <a href="https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&amp;pullRequest=17" rel="noopener noreferrer">SonarQube Cloud analysis</a> of <code title="0c3cd3578a3d1b6fde9c1366efa564f3c6176e75">0c3cd357</code></dd></div>
+      <div><dt>Tirion session</dt><dd><code>sess_f8792dc890a81fa7</code></dd></div>
+      <div><dt>Diff hash</dt><dd><code class="hash">a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522</code></dd></div>
+      
+      <div class="next-action"><dt>Next action</dt><dd>Review the patch before merging. Human approval is required.</dd></div>
+    </dl>
+    <div class="replay"><code tabindex="0" id="cmd-T04-s1">npm run replay -- --run shift-20261221 --case T04-s1</code><button type="button" data-copy="cmd-T04-s1">Copy</button></div>
+    <p class="evidence">Evidence: <a href="cases/T04-s1/agent-notes.json">agent-notes.json</a> · <a href="cases/T04-s1/analysis-a1.json">analysis-a1.json</a> · <a href="cases/T04-s1/candidate-a1.diff">candidate-a1.diff</a> · <a href="cases/T04-s1/case.json">case.json</a> · <a href="cases/T04-s1/case.sha256">case.sha256</a> · <a href="cases/T04-s1/decision-a1.json">decision-a1.json</a> · <a href="cases/T04-s1/experiment.json">experiment.json</a> · <a href="cases/T04-s1/publish-a1.json">publish-a1.json</a> · <a href="cases/T04-s1/repair-a1.json">repair-a1.json</a> · <a href="cases/T04-s1/repair-task-a1.md">repair-task-a1.md</a> · <a href="cases/T04-s1/verification-a1.json">verification-a1.json</a> · <a href="cases/T04-s1/receipt.json">receipt.json</a></p>
+  </article><article class="receipt" id="case-T06-s1" aria-labelledby="title-T06-s1">
+    <header class="receipt-head">
+      <p class="case-id"><code>T06-s1</code></p>
+      <h3 id="title-T06-s1">T06 distinct orders</h3>
+      <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span>
+    </header>
+    <p class="sub">Scenario T06 · seed 1 · original revision <code title="791a650b4fcf0726c48f7e1ad229c6ada571a8c8">791a650b</code> · candidate <code title="69c2d3eba7d68a9112ec8524be36181ae63f405d">69c2d3eb</code></p>
+    <div class="scroll"><table class="compare">
+        <caption class="sr">Original and candidate worker on the same frozen input</caption>
+        <thead><tr><th scope="col"><span class="sr">Check</span></th><th scope="col">Original</th><th scope="col">Candidate</th></tr></thead>
+        <tbody><tr class="total"><th scope="row">Invoices for this order</th><td class="big">3</td><td class="big">2</td></tr><tr><th scope="row">T01 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T02 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T03 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T04 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T05 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T06 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T07 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr></tbody>
+      </table></div>
+    <h4 class="attempts-head">Every repair attempt, oldest first</h4><ol class="attempts"><li><strong>Attempt 1</strong> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span> · Tirion <code>sess_02f3e7bd6e383ad5</code> · candidate <code title="69c2d3eba7d68a9112ec8524be36181ae63f405d">69c2d3eb</code> · <a href="cases/T06-s1/candidate-a1.diff">diff</a></li></ol>
+    <ol class="steps"><li><span class="step-n">01</span><div><strong>Investigator</strong><details><summary>Testing scenario T06 is a logical continuation to explore how the invoice worker handles the red…</summary><p>Testing scenario T06 is a logical continuation to explore how the invoice worker handles the redelivery of an earlier invoice after another has intervened, checking for state corruption or duplicate effects.</p></details></div><span class="step-link"><a href="cases/T06-s1/case.json">frozen case</a></span></li><li><span class="step-n">02</span><div><strong>Experiment</strong><details><summary>BUG_CONFIRMED on the original worker</summary><p>BUG_CONFIRMED on the original worker</p></details></div><span class="step-link"><a href="cases/T06-s1/experiment.json">ledger and deliveries</a></span></li><li><span class="step-n">03</span><div><strong>Repairer</strong><details><summary>The worker failed because the second delivery of operation op-A-1 created a duplicate invoice in…</summary><p>The worker failed because the second delivery of operation op-A-1 created a duplicate invoice instead of deduplicating. This happened because the worker&#39;s IPC message omitted the `idempotencyKey` field in its `COMMIT_REQUEST`. To fix this, the worker must include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` payload.</p></details></div><span class="step-link"><a href="cases/T06-s1/repair-task-a1.md">task given to Tirion</a></span></li><li><span class="step-n">04</span><div><strong>Tirion</strong><details><summary>PROPOSED (Tirion succeeded), attempt 1</summary><p>PROPOSED (Tirion succeeded), attempt 1</p></details></div><span class="step-link"><a href="cases/T06-s1/candidate-a1.diff">diff</a></span></li><li><span class="step-n">05</span><div><strong>Verifier</strong><details><summary>The verification system checked the invoice matching results, comparing three original invoices …</summary><p>The verification system checked the invoice matching results, comparing three original invoices against two candidates across seven control tests. All control tests passed successfully, resolving the previous failures in T02, T03, T04, and T06. The code has determined that the patch is fully verified and ready for human evaluation. The maintainer should now review the patch and provide the necessary approval before merging.</p></details></div><span class="step-link"><a href="cases/T06-s1/verification-a1.json">verification</a></span></li><li><span class="step-n">06</span><div><strong>SonarQube Cloud</strong><details><summary>The quality gate passed for revision 69c2d3eb.</summary><p>The quality gate passed for revision 69c2d3eb.</p></details></div><span class="step-link"><a href="https://github.com/Aditya060806/deja-queue/pull/20" rel="noopener noreferrer">PR #20</a></span></li></ol>
+    <p class="rechecks"><strong>Rechecks with new seeds:</strong> seed 2 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span> · seed 3 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span> · seed 4 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span></p>
+    <dl class="facts">
+      <div><dt>Analysis</dt><dd><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span> <a href="https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&amp;pullRequest=20" rel="noopener noreferrer">SonarQube Cloud analysis</a> of <code title="69c2d3eba7d68a9112ec8524be36181ae63f405d">69c2d3eb</code></dd></div>
+      <div><dt>Tirion session</dt><dd><code>sess_02f3e7bd6e383ad5</code></dd></div>
+      <div><dt>Diff hash</dt><dd><code class="hash">a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522</code></dd></div>
+      
+      <div class="next-action"><dt>Next action</dt><dd>Review the patch before merging. Human approval is required.</dd></div>
+    </dl>
+    <div class="replay"><code tabindex="0" id="cmd-T06-s1">npm run replay -- --run shift-20261221 --case T06-s1</code><button type="button" data-copy="cmd-T06-s1">Copy</button></div>
+    <p class="evidence">Evidence: <a href="cases/T06-s1/agent-notes.json">agent-notes.json</a> · <a href="cases/T06-s1/analysis-a1.json">analysis-a1.json</a> · <a href="cases/T06-s1/candidate-a1.diff">candidate-a1.diff</a> · <a href="cases/T06-s1/case.json">case.json</a> · <a href="cases/T06-s1/case.sha256">case.sha256</a> · <a href="cases/T06-s1/decision-a1.json">decision-a1.json</a> · <a href="cases/T06-s1/experiment.json">experiment.json</a> · <a href="cases/T06-s1/publish-a1.json">publish-a1.json</a> · <a href="cases/T06-s1/repair-a1.json">repair-a1.json</a> · <a href="cases/T06-s1/repair-task-a1.md">repair-task-a1.md</a> · <a href="cases/T06-s1/verification-a1.json">verification-a1.json</a> · <a href="cases/T06-s1/receipt.json">receipt.json</a></p>
+  </article><article class="receipt" id="case-T07-s1" aria-labelledby="title-T07-s1">
+    <header class="receipt-head">
+      <p class="case-id"><code>T07-s1</code></p>
+      <h3 id="title-T07-s1">T07 key reuse</h3>
+      <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span>
+    </header>
+    <p class="sub">Scenario T07 · seed 1 · original revision <code title="791a650b4fcf0726c48f7e1ad229c6ada571a8c8">791a650b</code> · candidate <code title="bda01981ba263be95b8f39b45e0b1903b1a0e1d8">bda01981</code></p>
+    <div class="scroll"><table class="compare">
+        <caption class="sr">Original and candidate worker on the same frozen input</caption>
+        <thead><tr><th scope="col"><span class="sr">Check</span></th><th scope="col">Original</th><th scope="col">Candidate</th></tr></thead>
+        <tbody><tr class="total"><th scope="row">Invoices for this order</th><td class="big">2</td><td class="big">1</td></tr><tr><th scope="row">T01 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T02 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T03 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T04 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T05 control</th><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T06 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr><tr><th scope="row">T07 control</th><td><span class="badge bad"><span aria-hidden="true">✗</span> Fail</span></td><td><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span></td></tr></tbody>
+      </table></div>
+    <h4 class="attempts-head">Every repair attempt, oldest first</h4><ol class="attempts"><li><strong>Attempt 1</strong> <span class="badge ok"><span aria-hidden="true">✓</span> Ready for review</span> · Tirion <code>sess_3b504fef231f5fb7</code> · candidate <code title="bda01981ba263be95b8f39b45e0b1903b1a0e1d8">bda01981</code> · <a href="cases/T07-s1/candidate-a1.diff">diff</a></li></ol>
+    <ol class="steps"><li><span class="step-n">01</span><div><strong>Investigator</strong><details><summary>Testing a duplicate delivery with a conflicting invoice amount on the same operation ID checks t…</summary><p>Testing a duplicate delivery with a conflicting invoice amount on the same operation ID checks the worker&#39;s idempotency and state safety against mutated retries.</p></details></div><span class="step-link"><a href="cases/T07-s1/case.json">frozen case</a></span></li><li><span class="step-n">02</span><div><strong>Experiment</strong><details><summary>BUG_CONFIRMED on the original worker</summary><p>BUG_CONFIRMED on the original worker</p></details></div><span class="step-link"><a href="cases/T07-s1/experiment.json">ledger and deliveries</a></span></li><li><span class="step-n">03</span><div><strong>Repairer</strong><details><summary>The worker failed because it sent a `COMMIT_REQUEST` without an `idempotencyKey` field, causing …</summary><p>The worker failed because it sent a `COMMIT_REQUEST` without an `idempotencyKey` field, causing the receiver to treat a retry with a different amount as a new valid request and create a second invoice. The worker source constructs the IPC message incorrectly by omitting `idempotencyKey` entirely. The worker must be changed to include `idempotencyKey` in the `COMMIT_REQUEST` message. Specifically, the `idempotencyKey` value must be set to `job.operationId`.</p></details></div><span class="step-link"><a href="cases/T07-s1/repair-task-a1.md">task given to Tirion</a></span></li><li><span class="step-n">04</span><div><strong>Tirion</strong><details><summary>PROPOSED (Tirion succeeded), attempt 1</summary><p>PROPOSED (Tirion succeeded), attempt 1</p></details></div><span class="step-link"><a href="cases/T07-s1/candidate-a1.diff">diff</a></span></li><li><span class="step-n">05</span><div><strong>Verifier</strong><details><summary>The verification process successfully evaluated the candidate invoice against all seven required…</summary><p>The verification process successfully evaluated the candidate invoice against all seven required controls, comparing them with the original invoices. All controls—including the previously failing checks T02, T03, T04, and T06—now pass successfully. Consequently, the code has determined that the submission is ready for review. The maintainer should now review the patch and provide human approval before merging.</p></details></div><span class="step-link"><a href="cases/T07-s1/verification-a1.json">verification</a></span></li><li><span class="step-n">06</span><div><strong>SonarQube Cloud</strong><details><summary>The quality gate passed for revision bda01981.</summary><p>The quality gate passed for revision bda01981.</p></details></div><span class="step-link"><a href="https://github.com/Aditya060806/deja-queue/pull/19" rel="noopener noreferrer">PR #19</a></span></li></ol>
+    <p class="rechecks"><strong>Rechecks with new seeds:</strong> seed 2 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span> · seed 3 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span> · seed 4 <span class="badge ok"><span aria-hidden="true">✓</span> Held</span></p>
+    <dl class="facts">
+      <div><dt>Analysis</dt><dd><span class="badge ok"><span aria-hidden="true">✓</span> Pass</span> <a href="https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&amp;pullRequest=19" rel="noopener noreferrer">SonarQube Cloud analysis</a> of <code title="bda01981ba263be95b8f39b45e0b1903b1a0e1d8">bda01981</code></dd></div>
+      <div><dt>Tirion session</dt><dd><code>sess_3b504fef231f5fb7</code></dd></div>
+      <div><dt>Diff hash</dt><dd><code class="hash">a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522</code></dd></div>
+      
+      <div class="next-action"><dt>Next action</dt><dd>Review the patch before merging. Human approval is required.</dd></div>
+    </dl>
+    <div class="replay"><code tabindex="0" id="cmd-T07-s1">npm run replay -- --run shift-20261221 --case T07-s1</code><button type="button" data-copy="cmd-T07-s1">Copy</button></div>
+    <p class="evidence">Evidence: <a href="cases/T07-s1/agent-notes.json">agent-notes.json</a> · <a href="cases/T07-s1/analysis-a1.json">analysis-a1.json</a> · <a href="cases/T07-s1/candidate-a1.diff">candidate-a1.diff</a> · <a href="cases/T07-s1/case.json">case.json</a> · <a href="cases/T07-s1/case.sha256">case.sha256</a> · <a href="cases/T07-s1/decision-a1.json">decision-a1.json</a> · <a href="cases/T07-s1/experiment.json">experiment.json</a> · <a href="cases/T07-s1/publish-a1.json">publish-a1.json</a> · <a href="cases/T07-s1/repair-a1.json">repair-a1.json</a> · <a href="cases/T07-s1/repair-task-a1.md">repair-task-a1.md</a> · <a href="cases/T07-s1/verification-a1.json">verification-a1.json</a> · <a href="cases/T07-s1/receipt.json">receipt.json</a></p>
+  </article><article class="receipt" id="case-T05-s1" aria-labelledby="title-T05-s1">
+    <header class="receipt-head">
+      <p class="case-id"><code>T05-s1</code></p>
+      <h3 id="title-T05-s1">T05 crash before write</h3>
+      <span class="badge none"><span aria-hidden="true">–</span> No failure observed</span>
+    </header>
+    <p class="sub">Scenario T05 · seed 1 · original revision <code title="791a650b4fcf0726c48f7e1ad229c6ada571a8c8">791a650b</code></p>
+    <p class="unknown">No repair was requested for this case.</p>
+    
+    <ol class="steps"><li><span class="step-n">01</span><div><strong>Investigator</strong><details><summary>It tests crash-and-retry behavior where the worker stops before writing to the ledger, allowing …</summary><p>It tests crash-and-retry behavior where the worker stops before writing to the ledger, allowing observation of potential duplicate effects upon redelivery.</p></details></div><span class="step-link"><a href="cases/T05-s1/case.json">frozen case</a></span></li><li><span class="step-n">02</span><div><strong>Experiment</strong><details><summary>NO_FAILURE_OBSERVED on the original worker</summary><p>NO_FAILURE_OBSERVED on the original worker</p></details></div><span class="step-link"><a href="cases/T05-s1/experiment.json">ledger and deliveries</a></span></li></ol>
+    
+    <dl class="facts">
+      <div><dt>Analysis</dt><dd><span class="badge wait"><span aria-hidden="true">◷</span> Awaiting analysis</span></dd></div>
+      <div><dt>Tirion session</dt><dd><span class="unknown">Unknown</span></dd></div>
+      <div><dt>Diff hash</dt><dd><span class="unknown">Unknown</span></dd></div>
+      
+      <div class="next-action"><dt>Next action</dt><dd>No action needed. Only this scenario and seed were tested.</dd></div>
+    </dl>
+    <div class="replay"><code tabindex="0" id="cmd-T05-s1">npm run replay -- --run shift-20261221 --case T05-s1</code><button type="button" data-copy="cmd-T05-s1">Copy</button></div>
+    <p class="evidence">Evidence: <a href="cases/T05-s1/agent-notes.json">agent-notes.json</a> · <a href="cases/T05-s1/case.json">case.json</a> · <a href="cases/T05-s1/case.sha256">case.sha256</a> · <a href="cases/T05-s1/experiment.json">experiment.json</a> · <a href="cases/T05-s1/receipt.json">receipt.json</a></p>
+  </article></section>
+
+</main>
+<footer><p>Human approval is required before any merge. This report was generated from saved run files.</p></footer>
+</div>
+<script>
+(function(){
+  var select=document.getElementById('verdict-filter');
+  var rows=[].slice.call(document.querySelectorAll('#experiments tbody tr[data-verdict]'));
+  var showing=document.getElementById('showing');
+  function apply(v){var n=0;rows.forEach(function(r){var on=v==='ALL'||r.getAttribute('data-verdict')===v;r.hidden=!on;if(on)n++;});if(showing)showing.textContent='Showing '+n+' of '+rows.length;}
+  if(select){select.addEventListener('change',function(){apply(select.value);});}
+  [].forEach.call(document.querySelectorAll('[data-filter]'),function(a){a.addEventListener('click',function(){if(select){var v=a.getAttribute('data-filter');var has=[].some.call(select.options,function(o){return o.value===v;});select.value=has?v:'ALL';apply(select.value);}});});
+  [].forEach.call(document.querySelectorAll('button[data-copy]'),function(b){b.addEventListener('click',function(){var el=document.getElementById(b.getAttribute('data-copy'));var t=el?el.textContent:'';function sel(){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);el.focus();b.textContent='Selected';}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';},sel);}else{sel();}});});
+})();
+</script>
+</body>
+</html>

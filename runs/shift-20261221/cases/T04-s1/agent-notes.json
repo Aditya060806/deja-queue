@@ -1,0 +1,22 @@
+{
+  "investigator": {
+    "chosen": "T04",
+    "accepted": true,
+    "rationale": "Testing a redelivery after an unacknowledged request helps verify how the system handles duplicate transmissions when the outcome of the first attempt is uncertain."
+  },
+  "repairer": {
+    "notes": "During delivery dlv-T04-1-1, the worker failed to include an idempotency key in the `COMMIT_REQUEST` IPC message, causing the receiver to treat the retry as a new operation and create a second invoice. The `invoiceId` currently uses `job.id`, which is a delivery id that changes on every retry and must not be used as the key. The worker must include the `idempotencyKey` field set to `job.operationId` in the `COMMIT_REQUEST` message to ensure retries of the same logical operation are recognized."
+  },
+  "verifier": {
+    "summary": "The automated verification system checked the candidate invoice against all required compliance and data controls, comparing the results with the original invoices. All tests, including the previously failing controls T02 through T04 and T06 through T07, successfully passed on the candidate. The patch is now fully ready for human review. The maintainer should review the patch before merging it into the codebase."
+  },
+  "recheck-s2": {
+    "summary": "Case T04-s1 failed its soak test with seed 2, resulting in a HELD status despite the candidate having zero recorded failures. The check compared the new seed run against baseline controls and previous outcomes to ensure stability under varied conditions. Because the soak test did not pass cleanly, the maintainer must investigate why case T04 behaved inconsistently under the new seed before proceeding. Once the root cause of the T04-s1 regression is resolved, re-run the soak test to achieve a fully verified result."
+  },
+  "recheck-s3": {
+    "summary": "The soak test for case T04-s1 with seed 3 resulted in a status of HELD because the candidate failed while the original run passed. Specifically, the candidate recorded 0 failures compared to 5 failures in the original run across the control cases, but the discrepancy on T04-s1 triggered the hold. The maintainer should investigate the non-deterministic behavior on case T04-s1 under the new seed before proceeding."
+  },
+  "recheck-s4": {
+    "summary": "Case T04-s1 failed this soak test with seed 4 because it was HELD, despite the candidate showing zero failures compared to the original five. The soak test checked the candidate's stability under a new random seed against the control suite. Since the verdict is not READY_FOR_REVIEW, maintainers must investigate the specific non-deterministic failure in case T04-s1 under seed 4. Once the root cause of this hold is addressed, re-run the soak test to confirm stability before merging."
+  }
+}

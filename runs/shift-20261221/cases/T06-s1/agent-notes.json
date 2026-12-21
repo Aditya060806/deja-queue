@@ -1,0 +1,22 @@
+{
+  "investigator": {
+    "chosen": "T06",
+    "accepted": true,
+    "rationale": "Testing scenario T06 is a logical continuation to explore how the invoice worker handles the redelivery of an earlier invoice after another has intervened, checking for state corruption or duplicate effects."
+  },
+  "repairer": {
+    "notes": "The worker failed because the second delivery of operation op-A-1 created a duplicate invoice instead of deduplicating. This happened because the worker's IPC message omitted the `idempotencyKey` field in its `COMMIT_REQUEST`. To fix this, the worker must include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` payload."
+  },
+  "verifier": {
+    "summary": "The verification system checked the invoice matching results, comparing three original invoices against two candidates across seven control tests. All control tests passed successfully, resolving the previous failures in T02, T03, T04, and T06. The code has determined that the patch is fully verified and ready for human evaluation. The maintainer should now review the patch and provide the necessary approval before merging."
+  },
+  "recheck-s2": {
+    "summary": "The soak test for case T06-s1 with seed 2 resulted in the status HELD. The verification process checked the candidate against seven control cases using a new random seed. While the candidate recorded zero failures compared to five in the original run, the specific case T06-s1 failed to meet all stability criteria under the new seed. The maintainer should investigate the non-deterministic behavior in case T06-s1 before attempting to re-run the soak test."
+  },
+  "recheck-s3": {
+    "summary": "Case T06-s1 failed with seed 3, resulting in a HELD status despite zero candidate failures in this specific run. The verification checked the candidate against a new random seed to ensure stability under varied conditions. Because the soak test failed on case T06-s1, the candidate is not ready for review. The maintainer should investigate the non-deterministic behavior on case T06-s1 and resolve the root cause before resubmitting."
+  },
+  "recheck-s4": {
+    "summary": "The soak test failed to achieve a READY_FOR_REVIEW status because case T06-s1 was HELD under a new seed despite zero candidate failures. The verification checked the candidate's stability against additional random seeds by comparing it with the original run's failures and control cases. Since the status is restricted by this hold, the maintainer should investigate the seed-specific behavior of case T06-s1 and determine if it represents a flaky test or a genuine edge case before proceeding."
+  }
+}

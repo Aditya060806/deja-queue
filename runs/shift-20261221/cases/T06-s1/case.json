@@ -1,0 +1,41 @@
+{
+  "id": "T06",
+  "title": "T06 distinct orders",
+  "seed": 1,
+  "deliveries": [
+    {
+      "deliveryId": "dlv-T06-1-1",
+      "operationId": "op-A-1",
+      "amount": 12500,
+      "attempt": 1,
+      "fault": "none"
+    },
+    {
+      "deliveryId": "dlv-T06-2-1",
+      "operationId": "op-B-1",
+      "amount": 12500,
+      "attempt": 1,
+      "fault": "none"
+    },
+    {
+      "deliveryId": "dlv-T06-3-1",
+      "operationId": "op-A-1",
+      "amount": 12500,
+      "attempt": 2,
+      "fault": "none"
+    }
+  ],
+  "expected": {
+    "invoices": [
+      {
+        "operationId": "op-A-1",
+        "amount": 12500
+      },
+      {
+        "operationId": "op-B-1",
+        "amount": 12500
+      }
+    ],
+    "finalOutcome": "completed"
+  }
+}

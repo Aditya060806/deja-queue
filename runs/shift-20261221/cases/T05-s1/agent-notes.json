@@ -1,0 +1,7 @@
+{
+  "investigator": {
+    "chosen": "T05",
+    "accepted": true,
+    "rationale": "It tests crash-and-retry behavior where the worker stops before writing to the ledger, allowing observation of potential duplicate effects upon redelivery."
+  }
+}

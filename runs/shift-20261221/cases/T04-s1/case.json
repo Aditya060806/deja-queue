@@ -1,0 +1,30 @@
+{
+  "id": "T04",
+  "title": "T04 lost reply",
+  "seed": 1,
+  "deliveries": [
+    {
+      "deliveryId": "dlv-T04-1-1",
+      "operationId": "op-A-1",
+      "amount": 12500,
+      "attempt": 1,
+      "fault": "lost_reply"
+    },
+    {
+      "deliveryId": "dlv-T04-2-1",
+      "operationId": "op-A-1",
+      "amount": 12500,
+      "attempt": 2,
+      "fault": "none"
+    }
+  ],
+  "expected": {
+    "invoices": [
+      {
+        "operationId": "op-A-1",
+        "amount": 12500
+      }
+    ],
+    "finalOutcome": "completed"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "runId": "shift-20261221",
+  "caseId": "T03-s1",
+  "attempt": 1,
+  "seed": 4,
+  "candidateRevision": "dfd7bf0e3c751c19ec441e7e153ef9637cd2ef71",
+  "status": "HELD",
+  "evidenceProblems": [],
+  "controls": [
+    {
+      "id": "T01",
+      "original": "PASS",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T02",
+      "original": "FAIL",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T03",
+      "original": "FAIL",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T04",
+      "original": "FAIL",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T05",
+      "original": "PASS",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T06",
+      "original": "FAIL",
+      "candidate": "PASS",
+      "candidateReasons": []
+    },
+    {
+      "id": "T07",
+      "original": "FAIL",
+      "candidate": "PASS",
+      "candidateReasons": []
+    }
+  ],
+  "originalFailures": 5,
+  "candidateFailures": 0,
+  "startedAt": "2026-12-21T14:10:16.988Z",
+  "finishedAt": "2026-12-21T14:10:24.269Z"
+}

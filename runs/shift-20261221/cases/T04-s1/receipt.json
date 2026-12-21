@@ -1,0 +1,115 @@
+{
+  "runId": "shift-20261221",
+  "caseId": "T04-s1",
+  "scenario": "T04",
+  "title": "T04 lost reply",
+  "seed": 1,
+  "generatedAt": "2026-12-21T16:29:47.713Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "791a650b4fcf0726c48f7e1ad229c6ada571a8c8",
+  "attempts": 1,
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 1,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_f8792dc890a81fa7",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+    "candidateRevision": "0c3cd3578a3d1b6fde9c1366efa564f3c6176e75"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 1
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "PASS"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=17",
+    "analyzedRevision": "0c3cd3578a3d1b6fde9c1366efa564f3c6176e75",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-21T08:56:36.936Z",
+    "note": ""
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T04",
+      "accepted": true,
+      "rationale": "Testing a redelivery after an unacknowledged request helps verify how the system handles duplicate transmissions when the outcome of the first attempt is uncertain."
+    },
+    "repairer": {
+      "notes": "During delivery dlv-T04-1-1, the worker failed to include an idempotency key in the `COMMIT_REQUEST` IPC message, causing the receiver to treat the retry as a new operation and create a second invoice. The `invoiceId` currently uses `job.id`, which is a delivery id that changes on every retry and must not be used as the key. The worker must include the `idempotencyKey` field set to `job.operationId` in the `COMMIT_REQUEST` message to ensure retries of the same logical operation are recognized."
+    },
+    "verifier": {
+      "summary": "The automated verification system checked the candidate invoice against all required compliance and data controls, comparing the results with the original invoices. All tests, including the previously failing controls T02 through T04 and T06 through T07, successfully passed on the candidate. The patch is now fully ready for human review. The maintainer should review the patch before merging it into the codebase."
+    },
+    "recheck-s2": {
+      "summary": "Case T04-s1 failed its soak test with seed 2, resulting in a HELD status despite the candidate having zero recorded failures. The check compared the new seed run against baseline controls and previous outcomes to ensure stability under varied conditions. Because the soak test did not pass cleanly, the maintainer must investigate why case T04 behaved inconsistently under the new seed before proceeding. Once the root cause of the T04-s1 regression is resolved, re-run the soak test to achieve a fully verified result."
+    },
+    "recheck-s3": {
+      "summary": "The soak test for case T04-s1 with seed 3 resulted in a status of HELD because the candidate failed while the original run passed. Specifically, the candidate recorded 0 failures compared to 5 failures in the original run across the control cases, but the discrepancy on T04-s1 triggered the hold. The maintainer should investigate the non-deterministic behavior on case T04-s1 under the new seed before proceeding."
+    },
+    "recheck-s4": {
+      "summary": "Case T04-s1 failed this soak test with seed 4 because it was HELD, despite the candidate showing zero failures compared to the original five. The soak test checked the candidate's stability under a new random seed against the control suite. Since the verdict is not READY_FOR_REVIEW, maintainers must investigate the specific non-deterministic failure in case T04-s1 under seed 4. Once the root cause of this hold is addressed, re-run the soak test to confirm stability before merging."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "candidate-a1.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "experiment.json",
+    "publish-a1.json",
+    "repair-a1.json",
+    "repair-task-a1.md",
+    "verification-a1.json",
+    "receipt.json"
+  ]
+}

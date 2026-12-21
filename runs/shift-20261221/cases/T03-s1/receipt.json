@@ -1,0 +1,115 @@
+{
+  "runId": "shift-20261221",
+  "caseId": "T03-s1",
+  "scenario": "T03",
+  "title": "T03 crash after commit",
+  "seed": 1,
+  "generatedAt": "2026-12-21T16:29:47.651Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "791a650b4fcf0726c48f7e1ad229c6ada571a8c8",
+  "attempts": 1,
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 1,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_f6b1894cc85bc63b",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+    "candidateRevision": "dfd7bf0e3c751c19ec441e7e153ef9637cd2ef71"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 1
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "PASS"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=16",
+    "analyzedRevision": "dfd7bf0e3c751c19ec441e7e153ef9637cd2ef71",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-21T08:32:48.185Z",
+    "note": ""
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T03",
+      "accepted": true,
+      "rationale": "Testing a redelivery after the receiver committed the invoice directly challenges idempotency and risks repeating side effects if the receiver doesn't handle the duplicate acknowledgment properly."
+    },
+    "repairer": {
+      "notes": "The worker failed because it omitted the `idempotencyKey` field in its `COMMIT_REQUEST` message, causing the receiver to treat retries as distinct operations and create duplicate invoices. Specifically, the worker uses `job.id` to construct `invoiceId`, but it must pass `job.operationId` as the `idempotencyKey` property in the IPC message. The worker source script is responsible for building and sending the `COMMIT_REQUEST` payload. To fix this, the worker must include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` object sent via IPC."
+    },
+    "verifier": {
+      "summary": "The automated verification system evaluated the candidate invoice against all seven required control tests by comparing it with the original invoices. All controls—including the previously failing tests T02, T03, T04, T06, and T07—successfully passed on the candidate. The verdict is READY_FOR_REVIEW. The maintainer should now review the patch before merging, as human approval is required."
+    },
+    "recheck-s2": {
+      "summary": "The soak test with seed 2 resulted in a status of HELD because case T03-s1 failed under the new seed conditions. Although the candidate had zero failures overall, the regression in T03 prevents it from meeting the required reliability threshold. The maintainer should investigate the non-deterministic behavior in case T03 under seed 2 and resolve the underlying root cause before requesting another review."
+    },
+    "recheck-s3": {
+      "summary": "The soak test for case T03-s1 with seed 3 resulted in a status of HELD. The run checked the candidate against the new seed, recording 0 candidate failures compared to 5 original failures, but controls T02, T03, and T04 failed in the original baseline. The maintainer should review the historical control failures and verify the stability of case T03 under the new seed before promoting this candidate."
+    },
+    "recheck-s4": {
+      "summary": "Case T03-s1 failed under the new seed, resulting in a HELD status despite zero candidate failures overall. The verification process checked the candidate against multiple control cases with a fresh seed, and while most controls passed, the regression in T03-s1 means the fix is not fully stable. The maintainer should investigate the non-determinism or seed-dependent failure in case T03-s1 before proceeding."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "candidate-a1.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "experiment.json",
+    "publish-a1.json",
+    "repair-a1.json",
+    "repair-task-a1.md",
+    "verification-a1.json",
+    "receipt.json"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "caseId": "T05-s1",
+  "scenario": "T05",
+  "title": "T05 crash before write",
+  "seed": 1,
+  "status": "NO_FAILURE_OBSERVED",
+  "caseSha256": "ad3c7fb175eeace2d0652711427905b46a8cf08a71766778692bf33dae19dd1f",
+  "originalRevision": "791a650b4fcf0726c48f7e1ad229c6ada571a8c8",
+  "baseline": {
+    "id": "T01",
+    "seed": 1,
+    "workerPath": "<candidates>/shift-20261221-original/src/worker/child-worker.ts",
+    "deliveries": [
+      {
+        "deliveryId": "dlv-T01-1-1",
+        "operationId": "op-A-1",
+        "attempt": 1,
+        "fault": "none",
+        "outcome": "completed",
+        "invoiceCountAfter": 1,
+        "triggerConfirmed": true
+      }
+    ],
+    "triggerEvents": [],
+    "invoices": [
+      {
+        "id": "inv_dlv-T01-1-1",
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "createdAt": "2026-12-21T09:30:23.532Z"
+      }
+    ],
+    "requests": [
+      {
+        "seq": 1,
+        "receivedAt": "2026-12-21T09:30:23.532Z",
+        "idempotencyKey": null,
+        "operationId": "op-A-1",
+        "amount": 12500,
+        "status": "created"
+      }
+    ],
+    "verdict": "PASS",
+    "reasons": []
+  },
+  "observations": [
+    {
+      "id": "T05",
+      "seed": 1,
+      "workerPath": "<candidates>/shift-20261221-original/src/worker/child-worker.ts",
+      "deliveries": [
+        {
+          "deliveryId": "dlv-T05-1-1",
+          "operationId": "op-A-1",
+          "attempt": 1,
+          "fault": "pre_write",
+          "outcome": "crashed_pre_write",
+          "errorMessage": "WORKER_CRASH_PRE_WRITE",
+          "invoiceCountAfter": 0,
+          "triggerConfirmed": true
+        },
+        {
+          "deliveryId": "dlv-T05-2-1",
+          "operationId": "op-A-1",
+          "attempt": 2,
+          "fault": "none",
+          "outcome": "completed",
+          "invoiceCountAfter": 1,
+          "triggerConfirmed": true
+        }
+      ],
+      "triggerEvents": [
+        "trigger_pre_write"
+      ],
+      "invoices": [
+        {
+          "id": "inv_dlv-T05-2-1",
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "createdAt": "2026-12-21T09:30:26.806Z"
+        }
+      ],
+      "requests": [
+        {
+          "seq": 1,
+          "receivedAt": "2026-12-21T09:30:26.806Z",
+          "idempotencyKey": null,
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "status": "created"
+        }
+      ],
+      "verdict": "PASS",
+      "reasons": []
+    }
+  ],
+  "facts": [
+    "Operation op-A-1 had 2 delivery(ies) with amounts 12500, 12500.",
+    "Delivery dlv-T05-1-1 (operation op-A-1, attempt 1, fault pre_write) ended with outcome crashed_pre_write and invoiceCountAfter 0.",
+    "Delivery dlv-T05-2-1 (operation op-A-1, attempt 2, fault none) ended with outcome completed and invoiceCountAfter 1.",
+    "For operation op-A-1, the ledger ended with 1 invoice(s).",
+    "Trigger pre_write for delivery dlv-T05-1-1 was confirmed in 1 of 1 runs."
+  ],
+  "failingChecks": []
+}
