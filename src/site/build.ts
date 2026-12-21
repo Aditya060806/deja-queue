@@ -12,6 +12,7 @@ import { renderDemo } from './pages/demo.js';
 import { renderDocs } from './pages/docs.js';
 import { renderNotFound } from './pages/notfound.js';
 import { renderWorkflow } from './pages/workflows.js';
+import { byCodeUnit } from '../verify/manifest.js';
 
 export interface BuildOptions {
   root: string;
@@ -93,7 +94,7 @@ export function buildSite(options: BuildOptions): { pages: string[]; data: Retur
   fs.mkdirSync(dataDir, { recursive: true });
   fs.writeFileSync(path.join(dataDir, 'site.json'), JSON.stringify(data, null, 2) + '\n', 'utf8');
 
-  return { pages: [...pagesSet].sort(), data };
+  return { pages: [...pagesSet].sort(byCodeUnit), data };
 }
 
 function run() {

@@ -1,6 +1,7 @@
 import type { SiteData, SiteCase } from '../data.js';
 import { page, esc, badge, shortSha, formatUtc, formatInt, githubBlob } from '../html.js';
 import { cmd } from '../parts.js';
+import { byCodeUnit } from '../../verify/manifest.js';
 
 export function diffLines(text: string): Array<{ kind: 'meta' | 'hunk' | 'add' | 'del' | 'ctx'; text: string }> {
   const lines = text.split('\n');
@@ -40,7 +41,7 @@ export function renderIncidentsIndex(data: SiteData): string {
   <div class="field"><label for="incident-scenario">Scenario</label>
     <select id="incident-scenario" data-filter-key="scenario">
       <option value="">All scenarios</option>
-      ${[...new Set(data.cases.map(c => c.scenario).filter(Boolean))].sort().map(s => `<option value="${s}">${s}</option>`).join('')}
+      ${[...new Set(data.cases.map(c => c.scenario).filter(Boolean))].sort((a, b) => byCodeUnit(a!, b!)).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}
     </select>
   </div>
   <p class="result-count" data-filter-count="incident-list" aria-live="polite">Showing ${data.cases.length} of ${data.cases.length}</p>
