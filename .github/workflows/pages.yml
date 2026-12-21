@@ -1,11 +1,10 @@
 name: pages
 
-# Publishes the morning reports in runs/ as a static site, so a reviewer can open them in a browser
-# without cloning. The site is a copy of runs/ plus an index built by scripts/build-pages.mjs.
+# The site is the same build Vercel serves, published here as a fallback.
 on:
   push:
     branches: [main]
-    paths: ['runs/**', 'scripts/build-pages.mjs', '.github/workflows/pages.yml']
+    paths: ['runs/**', 'src/site/**', 'src/report/**', 'scripts/**', 'package.json', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,10 +28,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node scripts/build-pages.mjs _site
+          cache: npm
+      - run: npm ci
+      - run: npm run build:site -- --base /deja-queue/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v5

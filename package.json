@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "engines": { "node": "24.x" },
   "scripts": {
     "test": "node --test --import tsx tests/*.test.ts",
     "test:integration": "node --test --import tsx tests/integration/*.test.ts",
     "test:browser": "node --import tsx tests/browser/report-browser.ts",
+    "test:browser:site": "node --import tsx tests/browser/site-browser.ts",
     "typecheck": "tsc --noEmit",
     "reproduce": "node --import tsx sample/worker/faulty-reproduce.ts",
     "omega:smoke": "node --import tsx src/cli/omega-cli.ts smoke",
@@ -19,7 +21,9 @@
     "shift": "node --import tsx src/cli/shift.ts",
     "report": "node --import tsx src/cli/report.ts",
     "replay": "node --import tsx src/cli/replay.ts",
-    "analyze": "node --import tsx src/cli/analyze.ts"
+    "analyze": "node --import tsx src/cli/analyze.ts",
+    "build:site": "node --import tsx src/site/build.ts --out dist",
+    "preview:site": "node scripts/serve-site.mjs dist"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

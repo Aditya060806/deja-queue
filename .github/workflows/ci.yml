@@ -41,6 +41,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # The website is built from runs/ on every push, and the build refuses evidence it cannot read.
+      - run: npm run build:site
       # The labelled faulty sample must keep failing on main with 2 invoices. A candidate/... branch,
       # opened by the crew for analysis, carries a repair and must pass the same reproduction with 1.
       - name: Labelled reproduction
