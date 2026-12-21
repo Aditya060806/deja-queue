@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T03",
+    "accepted": true,
+    "rationale": "This scenario tests the exact condition where a retry repeats an effect that already happened, specifically after the receiver committed the invoice but before acknowledging the job."
+  },
+  "repairer": {
+    "notes": "The worker failed because a retry of operation op-A-1 created a second invoice instead of being recognized as a repeat. This happened because the worker sent `COMMIT_REQUEST` without an idempotency key. The IPC sending part of the worker causes this defect by omitting the `idempotencyKey` field. The worker must change to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` message."
+  },
+  "verifier": {
+    "summary": "All automated verification checks for this patch have passed successfully, including the invoice controls and candidate comparisons. The system has determined that the submission is fully ready for human evaluation. The maintainer should now review the patch and provide final approval before merging."
+  }
+}

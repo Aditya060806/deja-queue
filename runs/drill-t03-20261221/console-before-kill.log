@@ -1,0 +1,15 @@
+
+> deja-queue@0.1.0 investigate
+> node --import tsx src/cli/campaign.ts investigate --run drill-t03-20261221 --seed 1 --scenarios T03
+
+08:21:44 b01 input started
+08:21:44 b01 input finished
+08:21:44 b01 investigate started
+08:21:46 b01 investigate finished
+08:21:46 b01 experiment started
+08:21:48 b01 experiment finished
+08:21:48 b01 plan_repair started
+08:21:53 b01 plan_repair finished
+08:21:53 b01 repair started
+08:22:15 b01 repair finished
+08:22:15 b01 verify started

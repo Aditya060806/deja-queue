@@ -1,0 +1,106 @@
+{
+  "runId": "drill-t03-20261221",
+  "caseId": "T03-s1",
+  "scenario": "T03",
+  "title": "T03 crash after commit",
+  "seed": 1,
+  "generatedAt": "2026-12-21T08:27:34.538Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "791a650b4fcf0726c48f7e1ad229c6ada571a8c8",
+  "attempts": 1,
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 1,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_2e66be3b25b0c744",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+    "candidateRevision": "99fd044a7a2723b0768212036801fa1c3de3c778"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 1
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "PASS"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=15",
+    "analyzedRevision": "99fd044a7a2723b0768212036801fa1c3de3c778",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-21T08:25:25.915Z",
+    "note": ""
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T03",
+      "accepted": true,
+      "rationale": "This scenario tests the exact condition where a retry repeats an effect that already happened, specifically after the receiver committed the invoice but before acknowledging the job."
+    },
+    "repairer": {
+      "notes": "The worker failed because a retry of operation op-A-1 created a second invoice instead of being recognized as a repeat. This happened because the worker sent `COMMIT_REQUEST` without an idempotency key. The IPC sending part of the worker causes this defect by omitting the `idempotencyKey` field. The worker must change to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` message."
+    },
+    "verifier": {
+      "summary": "All automated verification checks for this patch have passed successfully, including the invoice controls and candidate comparisons. The system has determined that the submission is fully ready for human evaluation. The maintainer should now review the patch and provide final approval before merging."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "candidate-a1.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "experiment.json",
+    "publish-a1.json",
+    "repair-a1.json",
+    "repair-task-a1.md",
+    "verification-a1.json",
+    "receipt.json"
+  ]
+}

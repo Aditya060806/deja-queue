@@ -1,0 +1,26 @@
+{
+  "caseId": "T03-s1",
+  "attempt": 1,
+  "requestId": "drill-t03-20261221-T03-s1-a1",
+  "status": "PROPOSED",
+  "tirion": {
+    "status": "succeeded",
+    "finalText": "I changed `src/worker/child-worker.ts` to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` IPC message. This ensures retried operations are recognized as repeats and do not create duplicate invoices.",
+    "tirionSessionId": "sess_2e66be3b25b0c744",
+    "subagentSessionId": "subagent_session_59010377-a147-4750-b903-0f6de18d093d",
+    "exitCode": 0,
+    "startedAt": "2026-12-21T08:21:54.028Z",
+    "finishedAt": "2026-12-21T08:22:14.942Z"
+  },
+  "changedPaths": [
+    "src/worker/child-worker.ts"
+  ],
+  "pathCheck": {
+    "ok": true,
+    "noChanges": false,
+    "rejected": []
+  },
+  "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+  "candidateRevision": "99fd044a7a2723b0768212036801fa1c3de3c778",
+  "baseRevision": "791a650b4fcf0726c48f7e1ad229c6ada571a8c8"
+}

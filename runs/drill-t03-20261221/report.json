@@ -1,0 +1,211 @@
+{
+  "runId": "drill-t03-20261221",
+  "generatedAt": "2026-12-21T08:27:34.557Z",
+  "shift": null,
+  "timeline": {
+    "firstEventAt": "2026-12-21T08:21:44.726Z",
+    "lastEventAt": "2026-12-21T08:25:30.117Z",
+    "elapsedMinutes": 3,
+    "events": 45,
+    "workflowSteps": 12,
+    "waits": 0,
+    "waitMinutes": 0,
+    "resumes": 2,
+    "ownerReclaims": 1,
+    "failures": 0
+  },
+  "repeatedAfterRestart": [],
+  "repeatedCount": 0,
+  "trace": [
+    {
+      "ts": "2026-12-21T08:21:44.726Z",
+      "seq": 1,
+      "pid": 37008,
+      "kind": "campaign.started",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "base 791a650b4fcf0726c48f7e1ad229c6ada571a8c8"
+    },
+    {
+      "ts": "2026-12-21T08:21:44.859Z",
+      "seq": 2,
+      "pid": 37008,
+      "kind": "batch.started",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "tool journal explicit"
+    },
+    {
+      "ts": "2026-12-21T08:22:27.273Z",
+      "seq": 19,
+      "pid": 37132,
+      "kind": "owner.reclaimed",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": "previous controller pid 37008 had stopped"
+    },
+    {
+      "ts": "2026-12-21T08:22:27.283Z",
+      "seq": 20,
+      "pid": 37132,
+      "kind": "campaign.resumed",
+      "batchId": null,
+      "caseId": null,
+      "status": null,
+      "note": null
+    },
+    {
+      "ts": "2026-12-21T08:22:27.319Z",
+      "seq": 21,
+      "pid": 37132,
+      "kind": "batch.resumed",
+      "batchId": "b01",
+      "caseId": null,
+      "status": null,
+      "note": "next verify"
+    },
+    {
+      "ts": "2026-12-21T08:25:30.117Z",
+      "seq": 45,
+      "pid": 37132,
+      "kind": "batch.finished",
+      "batchId": "b01",
+      "caseId": "T03-s1",
+      "status": "READY_FOR_REVIEW",
+      "note": null
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "T03-s1",
+      "scenario": "T03",
+      "title": "T03 crash after commit",
+      "seed": 1,
+      "experimentStatus": "BUG_CONFIRMED",
+      "verdict": "READY_FOR_REVIEW",
+      "reasons": [],
+      "nextAction": "Review the patch before merging. Human approval is required.",
+      "attempts": 1,
+      "repairStatus": "PROPOSED",
+      "tirionStatus": "succeeded",
+      "tirionSessionId": "sess_2e66be3b25b0c744",
+      "candidateRevision": "99fd044a7a2723b0768212036801fa1c3de3c778",
+      "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+      "originalRevision": "791a650b4fcf0726c48f7e1ad229c6ada571a8c8",
+      "invoices": {
+        "original": 2,
+        "candidate": 1
+      },
+      "controls": [
+        {
+          "id": "T01",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T02",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T03",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T04",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T05",
+          "original": "PASS",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T06",
+          "original": "FAIL",
+          "candidate": "PASS"
+        },
+        {
+          "id": "T07",
+          "original": "FAIL",
+          "candidate": "PASS"
+        }
+      ],
+      "analysis": {
+        "status": "passed",
+        "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=15",
+        "analyzedRevision": "99fd044a7a2723b0768212036801fa1c3de3c778",
+        "gate": "OK",
+        "failedConditions": [],
+        "issues": [],
+        "checkedAt": "2026-12-21T08:25:25.915Z",
+        "note": ""
+      },
+      "notes": {
+        "investigator": "This scenario tests the exact condition where a retry repeats an effect that already happened, specifically after the receiver committed the invoice but before acknowledging the job.",
+        "repairer": "The worker failed because a retry of operation op-A-1 created a second invoice instead of being recognized as a repeat. This happened because the worker sent `COMMIT_REQUEST` without an idempotency key. The IPC sending part of the worker causes this defect by omitting the `idempotencyKey` field. The worker must change to include `idempotencyKey: job.operationId` in the `COMMIT_REQUEST` message.",
+        "verifier": "All automated verification checks for this patch have passed successfully, including the invoice controls and candidate comparisons. The system has determined that the submission is fully ready for human evaluation. The maintainer should now review the patch and provide final approval before merging."
+      },
+      "rechecks": [],
+      "evidence": [
+        "agent-notes.json",
+        "analysis-a1.json",
+        "candidate-a1.diff",
+        "case.json",
+        "case.sha256",
+        "decision-a1.json",
+        "experiment.json",
+        "publish-a1.json",
+        "repair-a1.json",
+        "repair-task-a1.md",
+        "verification-a1.json",
+        "receipt.json"
+      ],
+      "history": [
+        {
+          "attempt": 1,
+          "verdict": "READY_FOR_REVIEW",
+          "reasons": [],
+          "repairStatus": "PROPOSED",
+          "tirionSessionId": "sess_2e66be3b25b0c744",
+          "candidateRevision": "99fd044a7a2723b0768212036801fa1c3de3c778",
+          "diff": "candidate-a1.diff"
+        }
+      ],
+      "pullRequest": {
+        "number": 15,
+        "url": "https://github.com/Aditya060806/deja-queue/pull/15"
+      }
+    }
+  ],
+  "measures": {
+    "scenariosPlanned": 6,
+    "scenariosRun": 1,
+    "confirmedFailures": 1,
+    "repairsAttempted": 1,
+    "repairsVerified": 1,
+    "readyForReview": 1,
+    "awaitingAnalysis": 0,
+    "blocked": 0,
+    "inconclusive": 0,
+    "noFailureObserved": 0,
+    "rechecks": 0,
+    "rechecksHeld": 0,
+    "rechecksRegressed": 0
+  },
+  "headline": "Good morning. One order had a twin. 1 of 6 scenarios ran. 1 produced a duplicate or a stuck job on the original worker. 1 of 1 Tirion repairs passed independent verification.",
+  "needsYou": [
+    {
+      "caseId": "T03-s1",
+      "title": "T03 crash after commit",
+      "verdict": "READY_FOR_REVIEW",
+      "nextAction": "Review the patch before merging. Human approval is required."
+    }
+  ],
+  "problems": []
+}
