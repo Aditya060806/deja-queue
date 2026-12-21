@@ -11,7 +11,8 @@ process.on('message', async (msg: any) => {
       type: 'COMMIT_REQUEST',
       invoiceId,
       operationId: job.operationId,
-      amount: job.amount
+      amount: job.amount,
+      idempotencyKey: job.operationId
     });
   }
 });
