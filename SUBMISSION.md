@@ -172,7 +172,7 @@ Tirion's new key works. The Omega agents still read the refused one from the Win
 | 0:14–0:36 | Tab 1, Tirion's session record: scroll through Task, then press Ctrl+F, search for `Edit(tests` and scroll a little further. Then tab 2, the commit history | Tirion's task, the preflight key check; in the conversation, `patch tests/preflight.test.ts · failed` with "matched Shared deny rule `Edit(tests/**)`", then its patch to `src/cli/preflight.ts` and both test files passing; commits that name Tirion sessions | "Tirion, Sonar's coding agent, built this crew in sixty-five headless sessions, with the tests written first. In Tirion's own record of one session, it writes a key check and tries to edit a test. A deny rule stops it, so it fixes the code instead. And the commit history says what Tirion wrote." |
 | 0:36–1:06 | Tab 3, T04's receipt: the steps from Investigator to Tirion, then "Every repair attempt": attempt 1 blocked with its reasons, attempt 2 ready for review; then the comparison table | 2 invoices on the original, 1 on the candidate; seven controls; the rejected first attempt | "At night, three Omega agents take over. The investigator picks a crash experiment. The harness reproduces the duplicate twice and freezes the evidence. The repairer briefs Tirion, which fixes only the worker, in an isolated checkout. Then trusted code, not a model, decides: it replays the frozen case and seven controls. Here, Tirion's first fix sent the key only on retries. The verifier rejected it, Tirion revised it, and the revision passed." |
 | 1:06–1:24 | Tab 4, PR #6 with "Quality Gate passed"; tab 5, SonarQube Cloud: gate passed, 0 issues; tab 6, the record of 39 → 0 | A draft pull request with SonarQube Cloud's passed gate; the project's passed gate | "A verified fix becomes a draft pull request, and it's ready for review only when SonarQube Cloud passes that exact commit. All fourteen did. Tirion also fixed the thirty-nine findings from SonarQube's first scan of main. Nothing is merged until a person approves." |
-| 1:24–2:10 | Terminal, live. With a key: `npm run investigate -- --run plug-live --scenarios T03`. Without one: `npm run investigate -- --run plug --scenarios T06 --rehearsal`, with an on-screen label "Rehearsal: scripted agents, real workflow". When it prints `b01 verify started`, close the window. Open a new terminal and run `npm run resume -- --run plug-live` (or `--run plug`). Cut once the resumed `verify` has started, label "about 3 minutes later", and show the end. Then tab 7, the real drill | The step lines; after the restart, `owner reclaimed: previous controller pid … had stopped` and `b01 resumed: next verify`; the final verdict; the drill's "No completed step ran again after a restart" | "Now, the pull-the-plug test. I start a batch, and the moment it prints 'verify started', I close the window. The controller dies mid-verification. In a new terminal, resume takes over the dead controller's lock and carries on at verify. Nothing that finished runs again, and Tirion isn't asked twice." *(Rehearsal only: "This is the no-key rehearsal: scripted agents, but the real workflow, checkpoints and verification.")* "About three minutes later, the verdict. And here's the same drill on the release code." |
+| 1:24–2:10 | Terminal, live. With a key: `npm run investigate -- --run plug-live --scenarios T03`. Without one: `npm run investigate -- --run plug --scenarios T06 --rehearsal`, with an on-screen label "Rehearsal: scripted agents, real workflow". When it prints `b01 verify started`, close the window. Open a new terminal and run `npm run resume -- --run plug-live` (or `--run plug`). Cut once the resumed `verify` has started, label "a few minutes later", and show the end. Then tab 7, the real drill | The step lines; after the restart, `owner reclaimed: previous controller pid … had stopped` and `b01 resumed: next verify`; the final verdict; the drill's "No completed step ran again after a restart" | "Now, the pull-the-plug test. I start a batch, and the moment it prints 'verify started', I close the window. The controller dies mid-verification. In a new terminal, resume takes over the dead controller's lock and carries on at verify. Nothing that finished runs again, and Tirion isn't asked twice." *(Rehearsal only: "This is the no-key rehearsal: scripted agents, but the real workflow, checkpoints and verification.")* "A few minutes later, the verdict. And here's the same drill on the release code." |
 | 2:10–2:42 | Tab 8, the index, for two seconds; tab 9, the night report: the numbers, "Needs you", the slot list; tab 10, the second shift's report: "Slots succeeded 12 of 21" and its failed slots | 6 of 6 run, 5 failures reproduced, 4 of 5 verified, 4 attempts rejected, 21 of 21 slots, 15 of 15 rechecks held, 7 h 0 min unattended, 0 restarts | "And this is the morning report from the qualifying run: seven hours unattended, one controller, no restart. Six scenarios, five duplicates found, four repairs verified, four bad attempts rejected, and all fifteen rechecks held. It leads with what needs me: T07 stayed blocked that night, and was fixed the next day. The second seven-hour shift ran SonarQube inside the workflow. When Google stopped accepting our model key, it logged every failed slot and kept going." |
 | 2:42–2:52 | Tab 11, the README's "Start here" | The links a judge needs | "Déjà Queue. Omega keeps the work going, Tirion writes the fix, and nothing is ready until the evidence and SonarQube agree. A person still decides." |
 
@@ -180,28 +180,28 @@ The narration is 366 words, about 2 minutes 26 seconds at 150 words a minute; pa
 
 ### What the terminal shows
 
-From a dry run of the rehearsal in a fresh clone of 35ca1c5, on 20 December. Times are UTC, and the pid differs on each run:
+From a dry run of the rehearsal in a fresh clone of faf1ec0, on 21 December. Times are UTC, and the pid differs on each run:
 
 ```text
 PS> npm run investigate -- --run plug --scenarios T06 --rehearsal
 Rehearsal: scripted agents and a scripted Tirion from tests/fixtures. No model is called and the repair is canned; ...
-19:08:19 b01 input started
+00:14:39 b01 input started
 ...
-19:08:24 b01 repair finished
-19:08:24 b01 verify started            <- close the window here
+00:14:44 b01 repair finished
+00:14:44 b01 verify started            <- close the window here
 
 PS> npm run resume -- --run plug
 Rehearsal: scripted agents and a scripted Tirion from tests/fixtures. ...
-19:08:43 owner reclaimed: previous controller pid 14252 had stopped
-19:08:43 b01 resumed: next verify
-19:08:43 b01 verify started
-19:11:44 b01 verify finished           <- about 3 minutes later: cut here
+00:15:05 owner reclaimed: previous controller pid 5732 had stopped
+00:15:05 b01 resumed: next verify
+00:15:05 b01 verify started
+00:18:38 b01 verify finished           <- a few minutes later: cut here
 ...
-19:11:45 b01 finished: T06-s1 AWAITING_ANALYSIS
+00:18:38 b01 finished: T06-s1 AWAITING_ANALYSIS
 run plug batch b01 succeeded case T06-s1 verdict AWAITING_ANALYSIS
 ```
 
-- `verify started` appears about 20 seconds after the command starts; the first 14 seconds are npm and TypeScript starting up. Verification takes about 3 minutes, before and after the restart.
+- `verify started` appears about 20 seconds after the command starts; most of that is npm and TypeScript starting up. Verification takes 3 to 4 minutes, before and after the restart (3 min 33 s in this dry run).
 - The rehearsal ends at `AWAITING_ANALYSIS`, because a rehearsal never opens a pull request.
 - A live batch prints the same lines, with Tirion's repair taking about 30 seconds before `verify started`. Without the SonarQube settings it also ends at `AWAITING_ANALYSIS`.
 - `npm run reproduce` prints `Reproduction invoice count: 2`, then the labelled failing check, and exits with code 1.
@@ -268,8 +268,9 @@ run plug batch b01 succeeded case T06-s1 verdict AWAITING_ANALYSIS
 - [x] Tirion as the primary builder, with every AI tool disclosed in the README: Tirion, Omega's agents, Gemini, Claude through Kiro as supervisor, ChatGPT and OpenAI Codex, and Kiro Crew.
 - [x] SonarQube Cloud project imported (19 Dec, `Aditya060806_deja-queue`) with the default Sonar way gate, unchanged. The project link and badge are in the README.
 - [x] The 39 issues from the first analysis fixed with Tirion, and SonarQube Cloud shows all of them closed as fixed: 0 open issues from fb274a1 on ([record](runs/sonarqube-main-20261220/NOTE.md)).
-- [x] The main gate checked again after the final code push: OK at c34c741, with 0 open issues and 0 security hotspots (21 Dec). Later commits change only documents and evidence; check the badge once more before submitting.
+- [x] The main gate checked again after the final code push: OK at faf1ec0, with 0 open issues and 0 security hotspots (21 Dec). Later commits change only documents and evidence; check the badge once more before submitting.
 - [x] The three hardening fixes of 21 December, by Tirion: a failed explanation keeps its verdict and slot, preflight asks Google whether the key works, and a run remembers its candidate folder. Unit tests 164 of 164 and integration tests 19 of 19 pass, and CI passed on Windows and Ubuntu.
+- [x] A fresh clone of faf1ec0 passes typecheck, 164 unit tests and 19 integration tests, reproduces the labelled duplicate (2 invoices, exit 1), and replays three saved repairs with no model (21 Dec). Its preflight fails only `agent-key-works`, because the agents' key is still refused. A dry run of the video's rehearsal in that clone resumed at `verify` after the kill and ended at `AWAITING_ANALYSIS`.
 - [x] A direct link to a real log spanning six or more consecutive unattended hours: [night-20261219/events.jsonl](runs/night-20261219/events.jsonl). It covers 7.000 hours, with 596 events from one controller and no restart ([note](runs/night-20261219/NOTE.md)).
 - [x] A pull-the-plug drill recorded on the release code ([drill-t03-20261220](runs/drill-t03-20261220/NOTE.md)), and a dry run of the video's rehearsal in a fresh clone (20 Dec).
 - [ ] Video at most three minutes, showing Tirion building the project, the agents at work and the pull-the-plug test, with clear audio and no credentials or private paths. (Participant)
