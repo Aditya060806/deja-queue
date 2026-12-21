@@ -17,6 +17,9 @@ deny = [
   "Bash(*git clean*)",
   "Bash(git stash*)",
   "Bash(*git stash*)",
+  # Staging is the supervisor's step too: on 21 December a session staged a file it had written.
+  "Bash(git add*)",
+  "Bash(*git add*)",
   "Read(.env)",
   "Read(.env.*)",
   # The supervisor writes every acceptance test; a Tirion session must not change one to pass it.
