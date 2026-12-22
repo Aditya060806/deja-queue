@@ -73,7 +73,7 @@ export function setupSection(): string {
     <div class="setup-intro"><h2 id="setup-title">From first run to overnight recovery.</h2><p>Follow a guided setup on your machine, or jump straight into the public lab.</p><a href="lab/">Try the lab without installing anything</a></div>
     <div class="setup-workspace" data-setup>
       <aside class="setup-sidebar" aria-label="Setup steps"><progress max="${stages.length}" value="1" data-setup-progress aria-label="Setup progress"></progress><p class="setup-progress-text" data-setup-progress-text>1 of ${stages.length} steps</p><ol class="setup-list">${stages.map((stage, i) => `<li><button type="button" data-setup-select="${i}"${i === 0 ? ' aria-current="step"' : ''}><span class="setup-index">${String(i + 1).padStart(2, '0')}</span><span>${esc(stage.label)}</span></button></li>`).join('')}</ol></aside>
-      <div class="setup-content">${stages.map(panel).join('')}
+      <div class="setup-content">${stages.map((stage, index) => panel(stage, index)).join('')}
         <div class="setup-controls"><button class="btn btn-ghost" type="button" data-setup-back disabled>Back</button><button class="btn btn-primary" type="button" data-setup-next>Continue</button><a href="docs/" class="setup-docs">Read full documentation</a><p class="visually-hidden" data-setup-announcement aria-live="polite"></p></div>
       </div>
     </div>
