@@ -1720,14 +1720,15 @@ tbody tr:hover { background: var(--night-2); }
 
 .lab-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); gap: 24px; }
 .lab-controls, .lab-results-area { min-width: 0; }
-.lab-scenarios { padding: 8px; background: var(--night-1); }
-.scenario-list { gap: 3px; }
-.scenario-option { padding: 9px 10px; border: 1px solid transparent; border-radius: 7px; transition: background-color 180ms ease, border-color 180ms ease; }
+.lab-page .page-head { margin-bottom: 18px; padding-bottom: 12px; }
+.lab-scenarios { padding: 6px; margin-bottom: 14px; background: var(--night-1); }
+.scenario-list { gap: 0; }
+.scenario-option { padding: 6px 8px; border: 1px solid transparent; border-radius: 7px; transition: background-color 180ms ease, border-color 180ms ease; }
 .scenario-option:hover { background: var(--night-2); }
 .scenario-option:has(input:checked) { background: var(--night-2); border-color: var(--line-strong); }
 .scenario-option input { accent-color: var(--lamp); }
-.scenario-option label { line-height: 1.45; }
-.scenario-option label strong { display: block; font-weight: 600; }
+.scenario-option label { line-height: 1.4; font-size: 13px; }
+.scenario-option label strong { display: inline; font-weight: 600; margin-right: 3px; }
 .scenario-option label .muted { font-size: 12px; }
 .lab-results { margin-top: 0; }
 .lab-candidate { margin-top: 22px; }

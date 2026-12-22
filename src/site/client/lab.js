@@ -64,7 +64,7 @@ function table(headers, rows, attrs = {}) {
 /** Renders a badge. */
 function drawBadge(status) {
   const s = String(status || '').toUpperCase();
-  const tones = { PASS: 'ok', FAIL: 'bad', SUCCEEDED: 'ok', FAILED: 'bad', INCONCLUSIVE: 'wait', VERIFIED: 'ok', REJECTED: 'bad' };
+  const tones = { PASS: 'ok', PASSED: 'ok', FAIL: 'bad', SUCCEEDED: 'ok', FAILED: 'bad', INCONCLUSIVE: 'wait', VERIFIED: 'ok', REJECTED: 'bad', READY_FOR_REVIEW: 'ok', BLOCKED: 'bad', AWAITING_ANALYSIS: 'wait', HELD: 'ok', REGRESSED: 'bad', NO_FAILURE_OBSERVED: 'none' };
   const tone = tones[s] || 'wait';
   return h('span', { className: `badge ${tone}` }, status);
 }
