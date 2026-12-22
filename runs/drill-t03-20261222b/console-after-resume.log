@@ -1,0 +1,22 @@
+
+> deja-queue@0.1.0 resume
+> node --import tsx src/cli/campaign.ts resume --run drill-t03-20261222b
+
+09:50:00 owner reclaimed: previous controller pid 44516 had stopped
+09:50:00 b01 resumed: next verify
+09:50:00 b01 verify started
+09:55:56 b01 verify finished
+09:55:56 b01 analyze started
+10:11:31 b01 analyze finished
+10:11:31 b01 latest started
+10:11:31 b01 latest finished
+10:11:31 b01 explain started
+10:11:33 b01 explain finished
+10:11:33 b01 record_explanation started
+10:11:33 b01 record_explanation finished
+10:11:33 b01 report started
+10:11:33 b01 report finished
+10:11:33 b01 final started
+10:11:33 b01 final finished
+10:11:33 b01 finished: T03-s1 AWAITING_ANALYSIS
+run drill-t03-20261222b batch b01 succeeded case T03-s1 verdict AWAITING_ANALYSIS

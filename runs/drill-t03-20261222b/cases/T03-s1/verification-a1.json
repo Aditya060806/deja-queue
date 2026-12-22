@@ -1,0 +1,298 @@
+{
+  "runId": "drill-t03-20261222b",
+  "caseId": "T03-s1",
+  "attempt": 1,
+  "requestId": "drill-t03-20261222b-T03-s1-a1",
+  "scenario": "T03",
+  "seed": 1,
+  "controlSeed": 2,
+  "verdict": "AWAITING_ANALYSIS",
+  "reasons": [
+    "analysis is pending or missing"
+  ],
+  "nextAction": "Wait for SonarQube analysis of revision 3f7bc805986a4538b28c7c1a89068b1d68dc6003.",
+  "retry": false,
+  "feedback": [
+    "analysis is pending or missing"
+  ],
+  "facts": {
+    "pathCheck": {
+      "ok": true,
+      "noChanges": false,
+      "rejected": []
+    },
+    "verificationFilesIntact": true,
+    "regressionOnOriginal": "FAIL",
+    "regressionOnCandidate": "PASS",
+    "controls": [
+      {
+        "id": "T01",
+        "verdict": "PASS",
+        "reasons": []
+      },
+      {
+        "id": "T02",
+        "verdict": "PASS",
+        "reasons": []
+      },
+      {
+        "id": "T03",
+        "verdict": "PASS",
+        "reasons": []
+      },
+      {
+        "id": "T04",
+        "verdict": "PASS",
+        "reasons": []
+      },
+      {
+        "id": "T05",
+        "verdict": "PASS",
+        "reasons": []
+      },
+      {
+        "id": "T06",
+        "verdict": "PASS",
+        "reasons": []
+      },
+      {
+        "id": "T07",
+        "verdict": "PASS",
+        "reasons": []
+      }
+    ],
+    "suiteExitCode": 0,
+    "candidateRevision": "3f7bc805986a4538b28c7c1a89068b1d68dc6003",
+    "analysis": {
+      "status": "missing"
+    },
+    "repairStatus": "PROPOSED",
+    "evidenceProblems": []
+  },
+  "regression": {
+    "original": {
+      "id": "T03",
+      "seed": 1,
+      "workerPath": "<candidates>/drill-t03-20261222b-original/src/worker/child-worker.ts",
+      "deliveries": [
+        {
+          "deliveryId": "dlv-T03-1-1",
+          "operationId": "op-A-1",
+          "attempt": 1,
+          "fault": "post_commit",
+          "outcome": "crashed_post_commit",
+          "errorMessage": "WORKER_CRASH_POST_COMMIT",
+          "invoiceCountAfter": 1,
+          "triggerConfirmed": true
+        },
+        {
+          "deliveryId": "dlv-T03-2-1",
+          "operationId": "op-A-1",
+          "attempt": 2,
+          "fault": "none",
+          "outcome": "completed",
+          "invoiceCountAfter": 2,
+          "triggerConfirmed": true
+        }
+      ],
+      "triggerEvents": [
+        "trigger_post_commit"
+      ],
+      "invoices": [
+        {
+          "id": "inv_dlv-T03-1-1",
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "createdAt": "2026-12-22T09:50:02.312Z"
+        },
+        {
+          "id": "inv_dlv-T03-2-1",
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "createdAt": "2026-12-22T09:50:02.529Z"
+        }
+      ],
+      "requests": [
+        {
+          "seq": 1,
+          "receivedAt": "2026-12-22T09:50:02.312Z",
+          "idempotencyKey": null,
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "status": "created"
+        },
+        {
+          "seq": 2,
+          "receivedAt": "2026-12-22T09:50:02.529Z",
+          "idempotencyKey": null,
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "status": "created"
+        }
+      ],
+      "verdict": "FAIL",
+      "reasons": [
+        "op-A-1: expected 1 invoice(s) at amount 12500, observed 2"
+      ]
+    },
+    "candidate": {
+      "id": "T03",
+      "seed": 1,
+      "workerPath": "<candidates>/drill-t03-20261222b-T03-s1-a1/src/worker/child-worker.ts",
+      "deliveries": [
+        {
+          "deliveryId": "dlv-T03-1-1",
+          "operationId": "op-A-1",
+          "attempt": 1,
+          "fault": "post_commit",
+          "outcome": "crashed_post_commit",
+          "errorMessage": "WORKER_CRASH_POST_COMMIT",
+          "invoiceCountAfter": 1,
+          "triggerConfirmed": true
+        },
+        {
+          "deliveryId": "dlv-T03-2-1",
+          "operationId": "op-A-1",
+          "attempt": 2,
+          "fault": "none",
+          "outcome": "completed",
+          "invoiceCountAfter": 1,
+          "triggerConfirmed": true
+        }
+      ],
+      "triggerEvents": [
+        "trigger_post_commit"
+      ],
+      "invoices": [
+        {
+          "id": "inv_dlv-T03-1-1",
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "createdAt": "2026-12-22T09:50:03.019Z"
+        }
+      ],
+      "requests": [
+        {
+          "seq": 1,
+          "receivedAt": "2026-12-22T09:50:03.019Z",
+          "idempotencyKey": "op-A-1",
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "status": "created"
+        },
+        {
+          "seq": 2,
+          "receivedAt": "2026-12-22T09:50:03.260Z",
+          "idempotencyKey": "op-A-1",
+          "operationId": "op-A-1",
+          "amount": 12500,
+          "status": "replayed"
+        }
+      ],
+      "verdict": "PASS",
+      "reasons": []
+    }
+  },
+  "controls": [
+    {
+      "id": "T01",
+      "verdict": "PASS",
+      "reasons": []
+    },
+    {
+      "id": "T02",
+      "verdict": "PASS",
+      "reasons": []
+    },
+    {
+      "id": "T03",
+      "verdict": "PASS",
+      "reasons": []
+    },
+    {
+      "id": "T04",
+      "verdict": "PASS",
+      "reasons": []
+    },
+    {
+      "id": "T05",
+      "verdict": "PASS",
+      "reasons": []
+    },
+    {
+      "id": "T06",
+      "verdict": "PASS",
+      "reasons": []
+    },
+    {
+      "id": "T07",
+      "verdict": "PASS",
+      "reasons": []
+    }
+  ],
+  "originalControls": [
+    {
+      "id": "T01",
+      "verdict": "PASS",
+      "reasons": []
+    },
+    {
+      "id": "T02",
+      "verdict": "FAIL",
+      "reasons": [
+        "op-A-2: expected 1 invoice(s) at amount 12500, observed 2"
+      ]
+    },
+    {
+      "id": "T03",
+      "verdict": "FAIL",
+      "reasons": [
+        "op-A-2: expected 1 invoice(s) at amount 12500, observed 2"
+      ]
+    },
+    {
+      "id": "T04",
+      "verdict": "FAIL",
+      "reasons": [
+        "op-A-2: expected 1 invoice(s) at amount 12500, observed 2"
+      ]
+    },
+    {
+      "id": "T05",
+      "verdict": "PASS",
+      "reasons": []
+    },
+    {
+      "id": "T06",
+      "verdict": "FAIL",
+      "reasons": [
+        "op-A-2: expected 1 invoice(s) at amount 12500, observed 2"
+      ]
+    },
+    {
+      "id": "T07",
+      "verdict": "FAIL",
+      "reasons": [
+        "Delivery dlv-T07-2-2: expected conflict outcome, observed completed",
+        "op-A-2: unexpected invoice observed at amount 99999 (count 1)"
+      ]
+    }
+  ],
+  "suite": {
+    "typecheck": {
+      "exitCode": 0,
+      "tail": ""
+    },
+    "tests": {
+      "exitCode": 0,
+      "tail": "✔ the demo is labelled as a playback of a named recorded run, with working controls (254.6815ms)\n✔ each step shows the recorded values and names its source file (1.4699ms)\n✔ the demo ends with the commands that reproduce the case locally (0.4773ms)\n✔ with no recorded case, the demo says so (1.4309ms)\n✔ the player script exists, is valid, and builds no HTML from strings (1.7802ms)\n✔ sonarConfigFromEnv reads the key, host and token (2.8274ms)\n✔ a pull request missing from the list is not_found after one request (1.6054ms)\n✔ an analysis of another revision is not_analyzed and maps to pending (2.1309ms)\n✔ a pull request without an analysis date is not_analyzed (0.5622ms)\n✔ a passing gate at the candidate revision maps to passed with the revision and url (0.9577ms)\n✔ a failing gate lists the failed condition and the open issue (0.764ms)\n✔ a branch reading uses the branch list and the branch scope (0.829ms)\n✔ an HTTP error names the path and status (0.5162ms)\n✔ a token is sent only as a Bearer header and never returned or thrown (1.2158ms)\n✔ the repair brief reads plainly and ranks the contract and rules above the repairer notes (2.1902ms)\n✔ the repair brief lists the fields of the job the worker receives (0.9269ms)\n✔ buildTirionArgs includes required flags (0.6931ms)\n✔ composeRepairTask includes allowed path, facts and feedback items (0.28ms)\n✔ runTirionRepair with fake-tirion: success, reuse, indeterminate, env isolation (274.4621ms)\n✔ checkChangedPaths normalizes backslashes, strips leading ./, checks allowlist and protected paths (2.9278ms)\n✔ decideVerdict: passing case with matching analysis is READY_FOR_REVIEW (0.9134ms)\n✔ decideVerdict: edit to tests/invoice.test.ts is BLOCKED (T09) (0.4117ms)\n✔ decideVerdict: no change is BLOCKED (0.2036ms)\n✔ decideVerdict: T10 analysis variants (stale revision, failed, missing, timeout) (0.3687ms)\n✔ decideVerdict: T05 control FAIL is BLOCKED (0.2483ms)\n✔ decideVerdict: original that did not fail is INCONCLUSIVE (0.1988ms)\n✔ decideVerdict: controls without T05 give INCONCLUSIVE (0.3004ms)\n✔ decideVerdict: candidateRevision empty gives INCONCLUSIVE (0.2722ms)\n✔ decideVerdict: repairStatus REPAIR_FAILED gives BLOCKED (0.2501ms)\n✔ decideVerdict: evidenceProblems gives BLOCKED (0.1452ms)\n✔ decideVerdict: original PASS + failing control = BLOCKED + nextAction control T05 failed (0.1486ms)\nℹ tests 278\nℹ suites 1\nℹ pass 278\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 338720.5886\n"
+    },
+    "reproduce": {
+      "exitCode": 0,
+      "tail": "Reproduction invoice count: 1\n✔ REGRESSION REPRODUCTION: prints count and fails with assertion count != 1 on faulty behavior (590.5253ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 596.4343\n"
+    },
+    "suiteExitCode": 0
+  },
+  "startedAt": "2026-12-22T09:50:00.781Z",
+  "finishedAt": "2026-12-22T09:55:56.468Z"
+}

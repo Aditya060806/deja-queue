@@ -1,0 +1,13 @@
+{
+  "investigator": {
+    "chosen": "T03",
+    "accepted": true,
+    "rationale": "This scenario tests the exact failure mode where duplicate delivery occurs after the receiver committed the invoice, allowing us to observe the effects of repeating the operation."
+  },
+  "repairer": {
+    "notes": "The worker crashed post-commit during the first delivery and retried, but the worker source failed to include an idempotency key in the `COMMIT_REQUEST` message. Because no key was sent, the receiver treated the retry as a new operation and created a second invoice instead of recognizing the repeat. The worker part that constructs the `COMMIT_REQUEST` message causes this issue. The worker must change to include the `idempotencyKey` field populated with `job.operationId`."
+  },
+  "verifier": {
+    "summary": "Analysis is still pending or missing for revision 3f7bc805986a4538b28c7c1a89068b1d68dc6003, resulting in an AWAITING_ANALYSIS verdict. The system checked the invoice comparison and control tests, where several candidate controls passed while the analysis itself remains incomplete. The maintainer should wait for the SonarQube analysis to finish before proceeding further."
+  }
+}

@@ -19,7 +19,7 @@ test('the live runs are the published runs made with the real agents, newest fir
   for (let i = 1; i < runs.length; i++) {
     assert.ok((runs[i - 1].model?.timeline.firstEventAt ?? '') >= (runs[i].model?.timeline.firstEventAt ?? ''), `${runs[i - 1].id} is not older than ${runs[i].id}`);
   }
-  assert.strictEqual(runs[0].id, 'shift-20261221', 'the third shift is the newest');
+  assert.strictEqual(runs[0].id, 'drill-t03-20261222b', 'the live validation of 22 December is the newest');
 });
 
 test('the page is the live section, says where the crew runs, and offers no button that starts it', () => {

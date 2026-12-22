@@ -1,0 +1,106 @@
+{
+  "runId": "drill-t03-20261222b",
+  "caseId": "T03-s1",
+  "scenario": "T03",
+  "title": "T03 crash after commit",
+  "seed": 1,
+  "generatedAt": "2026-12-22T10:26:40.667Z",
+  "experimentStatus": "BUG_CONFIRMED",
+  "originalRevision": "60070ba0a2aa2314150cca2636eba6982e010c9e",
+  "attempts": 1,
+  "verdict": "READY_FOR_REVIEW",
+  "reasons": [],
+  "nextAction": "Review the patch before merging. Human approval is required.",
+  "humanApprovalRequired": true,
+  "latest": {
+    "attempt": 1,
+    "repairStatus": "PROPOSED",
+    "tirionStatus": "succeeded",
+    "tirionSessionId": "sess_ea4e29b7657c875d",
+    "changedPaths": [
+      "src/worker/child-worker.ts"
+    ],
+    "diffSha256": "a03b9ae0d5877f23c0d1da77e12781bf30e2669367311e70c7c6d824b0178522",
+    "candidateRevision": "3f7bc805986a4538b28c7c1a89068b1d68dc6003"
+  },
+  "comparison": {
+    "caseInvoiceCount": {
+      "original": 2,
+      "candidate": 1
+    },
+    "controls": [
+      {
+        "id": "T01",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T02",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T03",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T04",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T05",
+        "original": "PASS",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T06",
+        "original": "FAIL",
+        "candidate": "PASS"
+      },
+      {
+        "id": "T07",
+        "original": "FAIL",
+        "candidate": "PASS"
+      }
+    ]
+  },
+  "analysis": {
+    "status": "passed",
+    "url": "https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue&pullRequest=21",
+    "analyzedRevision": "3f7bc805986a4538b28c7c1a89068b1d68dc6003",
+    "gate": "OK",
+    "failedConditions": [],
+    "issues": [],
+    "checkedAt": "2026-12-22T10:26:22.194Z",
+    "note": ""
+  },
+  "agentNotes": {
+    "investigator": {
+      "chosen": "T03",
+      "accepted": true,
+      "rationale": "This scenario tests the exact failure mode where duplicate delivery occurs after the receiver committed the invoice, allowing us to observe the effects of repeating the operation."
+    },
+    "repairer": {
+      "notes": "The worker crashed post-commit during the first delivery and retried, but the worker source failed to include an idempotency key in the `COMMIT_REQUEST` message. Because no key was sent, the receiver treated the retry as a new operation and created a second invoice instead of recognizing the repeat. The worker part that constructs the `COMMIT_REQUEST` message causes this issue. The worker must change to include the `idempotencyKey` field populated with `job.operationId`."
+    },
+    "verifier": {
+      "summary": "Analysis is still pending or missing for revision 3f7bc805986a4538b28c7c1a89068b1d68dc6003, resulting in an AWAITING_ANALYSIS verdict. The system checked the invoice comparison and control tests, where several candidate controls passed while the analysis itself remains incomplete. The maintainer should wait for the SonarQube analysis to finish before proceeding further."
+    }
+  },
+  "evidence": [
+    "agent-notes.json",
+    "analysis-a1.json",
+    "candidate-a1.diff",
+    "case.json",
+    "case.sha256",
+    "decision-a1.json",
+    "experiment.json",
+    "publish-a1.json",
+    "repair-a1.json",
+    "repair-task-a1.md",
+    "verification-a1.json",
+    "receipt.json"
+  ]
+}
