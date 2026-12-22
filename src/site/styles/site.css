@@ -1498,10 +1498,11 @@ ul.files {
    .grid-2, .hero.grid-2, .docs, .compare, .hero-compare, .player-steps > li {
       grid-template-columns: 1fr;
    }
+   /* The header row is also the .wrap: keep its 16px sides, which a plain "10px 0" would remove. */
    .header-row {
       flex-wrap: wrap;
       height: auto;
-      padding: 10px 0;
+      padding: 10px 16px;
       gap: 6px 16px;
    }
    .nav {
