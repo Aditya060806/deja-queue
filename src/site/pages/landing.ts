@@ -17,16 +17,19 @@ export function heroSection(data: SiteData): string {
     const oInvs = reg.original.invoices;
     const cInvs = reg.candidate.invoices;
     const renderTable = (invs: LedgerInvoice[]) => `<table class="ledger"><thead><tr><th>Invoice</th><th>Operation</th><th>Amount</th></tr></thead><tbody>${invs.map(i => `<tr><td><code>${esc(i.id)}</code></td><td><code>${esc(i.operationId)}</code></td><td class="num">${esc(formatInt(i.amount))}</td></tr>`).join('')}</tbody></table>`;
+    const renderStack = (invs: LedgerInvoice[]) => `<div class="invoice-stack" aria-hidden="true">${invs.map(() => '<span></span>').join('')}</div>`;
 
     body += `<figure class="ledger-card hero-compare">
   <section class="ledger-side bad">
     <h2>Original worker</h2>
     <p><span data-count="original">${oInvs.length}</span> ${oInvs.length === 1 ? 'invoice' : 'invoices'}</p>
+    ${renderStack(oInvs)}
     ${renderTable(oInvs)}
   </section>
   <section class="ledger-side ok">
     <h2>Tirion&#39;s repair</h2>
     <p><span data-count="candidate">${cInvs.length}</span> ${cInvs.length === 1 ? 'invoice' : 'invoices'}</p>
+    ${renderStack(cInvs)}
     ${renderTable(cInvs)}
   </section>
   <figcaption>Recorded in <a href="runs/${esc(K.runId)}/">${esc(K.runId)}</a>, case ${esc(K.caseId)}. <a href="incidents/${esc(K.runId)}/${esc(K.caseId)}/">Open the receipt</a> · <a href="lab/">Run it yourself</a></figcaption>

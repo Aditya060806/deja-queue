@@ -115,7 +115,7 @@ Each answer below can be pasted into the form as it stands. Every number in them
 > - It never merges. The morning report starts with what needs a person and admits what failed.
 > - It costs nothing to run on free-tier models.
 
-**Technology stack:** TypeScript on Node.js 24 (strict, ESM, run through `tsx`), `node:sqlite` and `node:test`. Omega 1.5.0 (`@future-agi/omega-core`: agents, workflows, checkpoints, tool journal, file lock and the Tirion subagent supervisor; `omega-sdk` and `omega-memory` are installed, as the event setup asks, but not used). Tirion 0.5.0. SonarQube Cloud. Gemini 3.5 Flash Lite and 3.1 Flash Lite on the free tier. Git worktrees for isolated checkouts, the GitHub CLI for draft pull requests, GitHub Actions on Windows and Ubuntu. Vercel (Build Output API, one Node 24 function) and GitHub Pages for the website, with no framework and no new dependency.
+**Technology stack:** TypeScript on Node.js 24 (strict, ESM, run through `tsx`), `node:sqlite` and `node:test`. Omega 1.5.0 (`@future-agi/omega-core`: agents, workflows, checkpoints, tool journal, file lock and the Tirion subagent supervisor; `omega-sdk` and `omega-memory` are installed, as the event setup asks, but not used). Tirion 0.5.0. SonarQube Cloud. Gemini 3.5 Flash Lite and 3.1 Flash Lite on the free tier. Git worktrees for isolated checkouts, the GitHub CLI for draft pull requests, GitHub Actions on Windows and Ubuntu. Vercel (Build Output API, one Node 24 function) and GitHub Pages for the framework-free website, with Apache ECharts for interactive campaign charts and a locally served Geist font.
 
 **Limitations:**
 
@@ -127,7 +127,7 @@ Each answer below can be pasted into the form as it stands. Every number in them
 
 **AI tool disclosure:**
 
-> Tirion (Sonar) is the primary builder: 107 headless sessions wrote the application code, the website and the public lab, and Tirion is the crew's repair agent at runtime. Omega (Future AGI) runs the three agents. Gemini models on the free tier power both. Claude, through Kiro, supervised Tirion: it wrote the task prompts, the acceptance tests and browser checks, reviewed every change, wrote the evidence notes and documents, rewrote parts of some Tirion drafts, and wrote the Vercel build script when no free model was available; the commit messages say which. ChatGPT and OpenAI Codex were used for ideation, competitive evaluation, planning, documentation and supervisory guidance, and Codex helped with dependency setup. Kiro Crew helped with the initial Git and tool setup. The full list is in the README.
+> Tirion (Sonar) is the primary builder: 107 headless sessions wrote the application code, the website and the public lab, and Tirion is the crew's repair agent at runtime. Omega (Future AGI) runs the three agents. Gemini models on the free tier power both. Claude, through Kiro, supervised Tirion: it wrote the task prompts, the acceptance tests and browser checks, reviewed every change, wrote the evidence notes and documents, rewrote parts of some Tirion drafts, and wrote the Vercel build script when no free model was available; the commit messages say which. ChatGPT and OpenAI Codex were used for ideation, competitive evaluation, planning, documentation and supervisory guidance, and Codex helped with dependency setup and the final frontend visual refinement, including campaign charts and typography. Kiro Crew helped with the initial Git and tool setup. The full list is in the README.
 
 **Demo video description (for the upload):**
 

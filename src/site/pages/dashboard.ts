@@ -1,4 +1,4 @@
-import type { SiteData, SiteRun } from '../data.js';
+import type { SiteData } from '../data.js';
 import { page, esc, formatDuration, formatUtc, formatInt, shortSha, githubBlob, badge } from '../html.js';
 import { metric, cmd, WORKFLOW_NODES } from '../parts.js';
 
@@ -92,7 +92,9 @@ export function renderDashboard(data: SiteData): string {
       }
 
       let needsYouHtml = '';
-      if (!M || M.needsYou.length === 0) {
+      if (!M) {
+        needsYouHtml = '<div class="empty"><p>Review queue unavailable.</p></div>';
+      } else if (M.needsYou.length === 0) {
         needsYouHtml = `<div class="filters" data-filter="queue-${esc(shift.id)}"><div class="field"><label for="search-queue-${esc(shift.id)}">Search queue</label><input type="search" id="search-queue-${esc(shift.id)}" data-filter-key="search" placeholder="Search cases…"></div><p class="result-count" data-filter-count="queue-${esc(shift.id)}">Showing 0 of 0</p></div><div class="empty" data-filter-empty="queue-${esc(shift.id)}"><p>Nothing needs a person.</p></div><div class="table-wrap"><table hidden><thead><tr><th>Case</th><th>Scenario</th><th>Verdict</th><th>Pull request</th><th>SonarQube Cloud</th><th>Next action</th></tr></thead><tbody id="queue-${esc(shift.id)}"></tbody></table></div>`;
       } else {
         let rows = '';
@@ -146,7 +148,8 @@ export function renderDashboard(data: SiteData): string {
         }
 
         const ariaLabelStr = `Verdicts: ${totalCases} cases, ` + ariaLabels.join(', ');
-        verdictsHtml = `<svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="${esc(ariaLabelStr)}">${svgRects}</svg><ul class="legend">${legendItems}</ul>`;
+        const verdictData = activeVerdicts.map(v => ({ name: verdictLabel(v), value: counts[v], tone: toneForStatus(v) }));
+        verdictsHtml = `<div class="verdict-visual"><div class="chart-mount chart-donut" data-chart="verdicts" data-series="${esc(JSON.stringify(verdictData))}" aria-hidden="true"></div><div class="verdict-legend"><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="${esc(ariaLabelStr)}">${svgRects}</svg><ul class="legend">${legendItems}</ul></div></div>`;
       }
 
       let slotsHtml = '';
@@ -165,17 +168,13 @@ export function renderDashboard(data: SiteData): string {
         }
         const firstEvtTime = M.timeline.firstEventAt ? `<time datetime="${esc(M.timeline.firstEventAt)}">${esc(formatUtc(M.timeline.firstEventAt, true))}</time>` : '';
         const lastEvtTime = M.timeline.lastEventAt ? `<time datetime="${esc(M.timeline.lastEventAt)}">${esc(formatUtc(M.timeline.lastEventAt, true))}</time>` : '';
-        slotsHtml = `<ol class="slots" aria-label="${slotList.length} slots in order">${liItems}</ol><p class="slots-axis">${firstEvtTime}<span>${slotList.length} slots</span>${lastEvtTime}</p><ul class="legend"><li><i class="ok"></i>succeeded</li><li><i class="bad"></i>failed</li><li><i class="wait"></i>other</li></ul><details><summary>Every slot</summary><div class="table-wrap"><table><thead><tr><th>Slot</th><th>Kind</th><th>Case</th><th>Status</th><th>Note</th><th>Started</th></tr></thead><tbody>${tableRows}</tbody></table></div></details>`;
+        const slotData = slotList.map((s, i) => ({ label: `Slot ${i + 1}`, status: s.status }));
+        slotsHtml = `<div class="chart-mount chart-timeline" data-chart="slots" data-series="${esc(JSON.stringify(slotData))}" aria-hidden="true"></div><ol class="slots" aria-label="${slotList.length} slots in order">${liItems}</ol><p class="slots-axis">${firstEvtTime}<span>${slotList.length} slots</span>${lastEvtTime}</p><ul class="legend"><li><i class="ok"></i>succeeded</li><li><i class="bad"></i>failed</li><li><i class="wait"></i>other</li></ul><details><summary>Every slot</summary><div class="table-wrap"><table><thead><tr><th>Slot</th><th>Kind</th><th>Case</th><th>Status</th><th>Note</th><th>Started</th></tr></thead><tbody>${tableRows}</tbody></table></div></details>`;
       }
 
       let activityHtml = '';
       if (M && M.trace) {
         const seenNodeIds: string[] = [];
-        for (const ev of M.trace as any[]) {
-          if (ev.kind === 'workflow.step.finished' && ev.nodeId && !seenNodeIds.includes(ev.nodeId)) {
-            seenNodeIds.push(ev.nodeId);
-          }
-        }
         for (const b of shift.batches) {
           for (const s of b.steps) {
             if (!seenNodeIds.includes(s.nodeId)) {
@@ -228,7 +227,7 @@ export function renderDashboard(data: SiteData): string {
       if (M && M.trace) {
         const last8 = [...M.trace].slice(-8).reverse();
         let liItems = '';
-        for (const ev of last8 as any[]) {
+        for (const ev of last8) {
           const tone = toneForStatus(ev.status);
           const batchStr = ev.batchId ? ` ${ev.batchId}` : '';
           const caseStr = ev.caseId ? ` ${ev.caseId}` : '';
@@ -258,11 +257,9 @@ export function renderDashboard(data: SiteData): string {
         problemsHtml +
         metricsHtml +
         factsHtml +
-        `<h3>Needs you</h3>` + needsYouHtml +
-        `<h3>Verdicts</h3>` + verdictsHtml +
-        `<h3>Slots</h3>` + slotsHtml +
-        `<h3>Agent and tool activity</h3>` + activityHtml +
-        `<h3>Recent activity</h3>` + recentHtml +
+        `<div class="dashboard-charts"><section class="visual-panel slot-panel"><header><h3>Slots</h3><p>Completed and failed slots over the shift</p></header>${slotsHtml || '<p class="muted">Slot evidence unavailable.</p>'}</section><section class="visual-panel verdict-panel"><header><h3>Verdicts</h3><p>Independent case outcomes</p></header>${verdictsHtml || '<p class="muted">Verdict evidence unavailable.</p>'}</section></div>` +
+        `<section class="dashboard-section"><h3>Needs you</h3>${needsYouHtml}</section>` +
+        `<div class="dashboard-detail"><section class="dashboard-section"><h3>Agent and tool activity</h3>${activityHtml}</section><section class="dashboard-section"><h3>Recent activity</h3>${recentHtml}</section></div>` +
         actionsHtml +
         `</section>`;
     }
@@ -274,6 +271,7 @@ export function renderDashboard(data: SiteData): string {
     depth: 1,
     section: 'dashboard',
     body,
-    data
+    data,
+    scripts: ['charts.js']
   });
 }

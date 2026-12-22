@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { buildSiteData } from './data.js';
 import { renderLab } from './pages/lab.js';
 import { loadCatalog } from '../lab/catalog.js';
@@ -51,13 +52,27 @@ export function buildSite(options: BuildOptions): { pages: string[]; data: Retur
   
   const assetFiles = [
     path.join(thisDir, 'styles', 'site.css'),
+    path.join(thisDir, 'styles', 'fonts.css'),
     path.join(thisDir, 'client', 'site.js'),
+    path.join(thisDir, 'client', 'charts.js'),
     path.join(thisDir, 'client', 'player.js'),
     path.join(thisDir, 'client', 'lab.js')
   ];
   for (const f of assetFiles) {
     if (fs.existsSync(f)) {
       fs.copyFileSync(f, path.join(assetsDir, path.basename(f)));
+    }
+  }
+
+  const require = createRequire(import.meta.url);
+  const chartPackage = path.dirname(require.resolve('echarts/package.json'));
+  const fontPackage = path.dirname(require.resolve('@fontsource-variable/geist/package.json'));
+  fs.copyFileSync(path.join(chartPackage, 'dist', 'echarts.common.min.js'), path.join(assetsDir, 'echarts.min.js'));
+  fs.copyFileSync(path.join(fontPackage, 'files', 'geist-latin-wght-normal.woff2'), path.join(assetsDir, 'geist-latin-wght-normal.woff2'));
+  for (const [source, name] of [[chartPackage, 'echarts'], [fontPackage, 'geist']]) {
+    for (const file of ['LICENSE', 'NOTICE', 'OFL.txt']) {
+      const license = path.join(source, file);
+      if (fs.existsSync(license)) fs.copyFileSync(license, path.join(assetsDir, `${name}-${file}.txt`));
     }
   }
 

@@ -65,6 +65,7 @@ export function page(o: PageOptions): string {
 <title>${esc(o.title)} · Déjà Queue</title>
 <meta name="description" content="${esc(o.description)}">
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="${P}assets/fonts.css">
 <link rel="stylesheet" href="${P}assets/site.css">
 <script type="module" src="${P}assets/site.js"></script>
 ${scripts}

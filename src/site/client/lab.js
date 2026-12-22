@@ -239,6 +239,18 @@ function renderResult(res) {
     p.appendChild(v);
     sumDiv.appendChild(p);
   } else if (sum.kind === 'repair') {
+    const comparison = h('div', { className: 'lab-visual-comparison' });
+    for (const [label, result] of [['Original worker', sum.original], ['Repair candidate', sum.candidate]]) {
+      const side = h('div', { className: `lab-visual-side ${result.verdict === 'PASS' ? 'ok' : result.verdict === 'FAIL' ? 'bad' : 'wait'}` });
+      side.appendChild(h('span', { className: 'lab-visual-label' }, label));
+      side.appendChild(h('strong', { className: 'lab-visual-number' }, String(result.invoices)));
+      const marks = h('div', { className: 'invoice-stack', 'aria-hidden': 'true' });
+      for (let index = 0; index < Math.min(result.invoices, 12); index++) marks.appendChild(h('span'));
+      side.appendChild(marks);
+      side.appendChild(h('span', { className: 'muted' }, result.invoices === 1 ? 'invoice in fresh ledger' : 'invoices in fresh ledger'));
+      comparison.appendChild(side);
+    }
+    sumDiv.appendChild(comparison);
     sumDiv.appendChild(table(['Worker', 'Invoices', 'Verdict'], [
       ['Original', h('span', { 'data-lab-invoices': 'original' }, String(sum.original.invoices)), h('span', { 'data-lab-verdict': 'original' }, [drawBadge(sum.original.verdict)])],
       ['Candidate', h('span', { 'data-lab-invoices': 'candidate' }, String(sum.candidate.invoices)), h('span', { 'data-lab-verdict': 'candidate' }, [drawBadge(sum.candidate.verdict)])]
