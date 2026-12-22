@@ -4,12 +4,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { gitBlobId, applyPatch, loadCatalog, writeWorkers, LabCatalog, LabCandidate } from '../src/lab/catalog.js';
+import { applyPatch, loadCatalog, writeWorkers, LabCatalog, LabCandidate } from '../src/lab/catalog.js';
 
 // Supervisor-written acceptance tests for the public lab's candidate catalog. The lab never runs a
 // copy of a worker: it rebuilds each one from Tirion's published patch, checks the patch against the
-// hash the repair recorded and the result against the git blob id the patch names, and offers it
-// only when that exact file was reviewed (runs/*/approved-workers.json).
+// hash the repair recorded, and offers it only when the SHA-256 of the rebuilt file is one the
+// supervisor reviewed (runs/*/approved-workers.json), and the patch's index line names that file's git
+// blob id. The lab computes no SHA-1 itself: git's blob ids come from the review record, and only
+// this test recomputes them, to show the record matches git.
+
+// git's blob id: the SHA-1 of "blob <bytes>\0" and the content. Test code only.
+const gitBlobId = (content: string) => crypto.createHash('sha1').update(Buffer.concat([Buffer.from(`blob ${Buffer.byteLength(content)}\0`), Buffer.from(content, 'utf8')])).digest('hex');
 
 const ROOT = process.cwd();
 const ORIGINAL_BLOB = 'afcac5793934449cb48ca1fb34f3f3cd4d7dac11';
@@ -35,7 +40,10 @@ function find(id: string, from: LabCatalog = catalog()): LabCandidate {
   return c;
 }
 const sha256 = (data: string | Buffer) => crypto.createHash('sha256').update(data).digest('hex');
-const originalSource = () => fs.readFileSync(path.join(ROOT, 'src/worker/child-worker.ts'), 'utf8').replaceAll('\r\n', '\n');
+// The original every candidate was made from, as the review recorded it. In a candidate checkout
+// src/worker/child-worker.ts is the repaired file, so the lab never reads the working tree's worker.
+const ORIGINAL_FILE = 'runs/lab-review-20261221/child-worker.original.ts';
+const originalSource = () => fs.readFileSync(path.join(ROOT, ORIGINAL_FILE), 'utf8');
 const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
 // Every proposed repair attempt in the published evidence.
@@ -56,11 +64,21 @@ function publishedAttempts(root: string): string[] {
   return ids.sort();
 }
 
-test('a git blob id is the SHA-1 of "blob <bytes>\\0" followed by the content', () => {
+test('the review record names each file by its git blob id and its SHA-256, and both match the file', () => {
   assert.strictEqual(gitBlobId(''), 'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391');
   assert.strictEqual(gitBlobId('hello\n'), 'ce013625030ba8dba906f756967f9e9ca394464a');
   assert.strictEqual(gitBlobId('é\n'), 'c6003325155f475bd7c87731607525dce73be9cf', 'the length counts bytes, not characters');
   assert.strictEqual(gitBlobId(originalSource()), ORIGINAL_BLOB, 'the labelled faulty sample is the file every candidate was made from');
+  const approvals = readJson('runs/lab-review-20261221/approved-workers.json');
+  assert.strictEqual(approvals.original.blob, ORIGINAL_BLOB);
+  assert.strictEqual(approvals.original.sha256, sha256(originalSource()));
+  assert.strictEqual(catalog().original.sha256, approvals.original.sha256);
+  for (const c of catalog().candidates) {
+    assert.strictEqual(gitBlobId(c.worker.source), c.worker.blob, `: the recorded blob id is git's id of the rebuilt file`);
+    assert.strictEqual(approvals.workers[c.worker.blob].sha256, c.worker.sha256, `: the reviewed SHA-256`);
+  }
+  const source = fs.readFileSync(path.join(ROOT, 'src/lab/catalog.ts'), 'utf8');
+  assert.doesNotMatch(source, /createHash\(\s*['"]sha1['"]/, 'the catalog itself uses no SHA-1');
 });
 
 test('each published patch, applied to the original, rebuilds the exact file of the candidate commit', () => {
@@ -89,7 +107,7 @@ test('the catalog accounts for every proposed repair attempt in runs/, with its 
   assert.ok(catalog().candidates.length >= 25, `${catalog().candidates.length} candidates`);
   assert.deepStrictEqual(catalog().problems, []);
   assert.strictEqual(catalog().original.blob, ORIGINAL_BLOB);
-  assert.strictEqual(catalog().original.path, 'src/worker/child-worker.ts');
+  assert.strictEqual(catalog().original.path, ORIGINAL_FILE);
   assert.strictEqual(catalog().original.source, originalSource());
   const approvals = readJson('runs/lab-review-20261221/approved-workers.json');
   for (const c of catalog().candidates) {
@@ -195,15 +213,18 @@ test('a tampered patch, a patch that names another result, or an unreviewed work
     fs.writeFileSync(repairFile, JSON.stringify(repair));
     c = loadCatalog(tmp);
     assert.deepStrictEqual(c.candidates.map(x => x.id), ['drill-t03-20261221/T03-s1/a1']);
+    const unreviewedSha = '3a333fba165aed0454730c3868d471ae9d6f61bca0e26a566818f16ea29c4984';
     assert.deepStrictEqual(c.unreviewed, [
-      { id: 't07-live-20261220/T07-s1/a1', blob: 'ab61ecb0991b693ff41f0b949cbd723ba8503614' },
-      { id: 't07-live-20261220/T07-s1/a2', blob: 'ab61ecb0991b693ff41f0b949cbd723ba8503614' }
+      { id: 't07-live-20261220/T07-s1/a1', sha256: unreviewedSha },
+      { id: 't07-live-20261220/T07-s1/a2', sha256: unreviewedSha }
     ]);
 
-    fs.appendFileSync(path.join(tmp, 'src/worker/child-worker.ts'), '\n// changed\n');
+    fs.appendFileSync(path.join(tmp, 'src/worker/child-worker.ts'), '\n// a repaired worker, as in a candidate checkout\n');
+    assert.strictEqual(loadCatalog(tmp).candidates.length, 1, 'the worker in the working tree does not matter');
+    fs.appendFileSync(path.join(tmp, ORIGINAL_FILE), '\n// changed\n');
     c = loadCatalog(tmp);
-    assert.deepStrictEqual(c.candidates, [], 'no patch applies to a changed original');
-    assert.ok(c.problems.some(p => p.includes('src/worker/child-worker.ts')), c.problems.join('; '));
+    assert.deepStrictEqual(c.candidates, [], 'a changed original is not the reviewed one');
+    assert.ok(c.problems.some(p => p.includes(ORIGINAL_FILE)), c.problems.join('; '));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

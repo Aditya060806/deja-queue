@@ -3,12 +3,6 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import type { ScenarioDefinition, ScenarioId } from '../experiments/scenarios.js';
 
-/** Computes git blob id (SHA-1 of "blob <length>\0" + content). */
-export function gitBlobId(content: string): string {
-  const bytes = Buffer.from(content, 'utf8');
-  return crypto.createHash('sha1').update(Buffer.from(`blob ${bytes.length}\0`)).update(bytes).digest('hex');
-}
-
 interface Hunk {
   oldStart: number;
   oldCount: number;
@@ -39,10 +33,10 @@ function parseDiff(diff: string): ParsedDiff {
       if (!m) throw new Error(`Invalid hunk header: ${line}`);
       if (currentHunk) hunks.push(currentHunk);
       currentHunk = {
-        oldStart: parseInt(m[1], 10),
-        oldCount: m[2] !== undefined ? parseInt(m[2], 10) : 1,
-        newStart: parseInt(m[3], 10),
-        newCount: m[4] !== undefined ? parseInt(m[4], 10) : 1,
+        oldStart: Number.parseInt(m[1], 10),
+        oldCount: m[2] !== undefined ? Number.parseInt(m[2], 10) : 1,
+        newStart: Number.parseInt(m[3], 10),
+        newCount: m[4] !== undefined ? Number.parseInt(m[4], 10) : 1,
         lines: [],
         noNewline: false
       };
@@ -157,7 +151,7 @@ export interface LabCandidate {
 
 export interface LabUnreviewedWorker {
   id: string;
-  blob: string;
+  sha256: string;
 }
 
 export interface LabCatalog {
@@ -190,15 +184,21 @@ function readJsonFile(filePath: string): unknown {
   }
 }
 
-function loadApprovals(root: string): { workers: Record<string, { outcome: 'verified' | 'rejected'; note: string }>; originalBlob?: string } {
-  const workers: Record<string, { outcome: 'verified' | 'rejected'; note: string }> = {};
+function loadApprovals(root: string): { workers: Record<string, { outcome: 'verified' | 'rejected'; note: string; sha256: string }>; originalBlob?: string; originalFile?: string; originalSha256?: string; originalNote?: string } {
+  const workers: Record<string, { outcome: 'verified' | 'rejected'; note: string; sha256: string }> = {};
   let originalBlob: string | undefined;
+  let originalFile: string | undefined;
+  let originalSha256: string | undefined;
+  let originalNote: string | undefined;
   const runsDir = path.join(root, 'runs');
   if (!fs.existsSync(runsDir)) return { workers };
 
   for (const runName of fs.readdirSync(runsDir)) {
     const appFile = path.join(runsDir, runName, 'approved-workers.json');
-    const appData = readJsonFile(appFile) as { workers?: Record<string, { outcome: 'verified' | 'rejected'; note: string }>; original?: { blob?: string } } | null;
+    const appData = readJsonFile(appFile) as {
+      workers?: Record<string, { outcome: 'verified' | 'rejected'; note: string; sha256: string }>;
+      original?: { blob?: string; file?: string; sha256?: string; note?: string }
+    } | null;
     if (appData) {
       if (appData.workers) {
         Object.assign(workers, appData.workers);
@@ -206,25 +206,51 @@ function loadApprovals(root: string): { workers: Record<string, { outcome: 'veri
       if (appData.original?.blob) {
         originalBlob = appData.original.blob;
       }
+      if (appData.original?.file) {
+        originalFile = appData.original.file;
+      }
+      if (appData.original?.sha256) {
+        originalSha256 = appData.original.sha256;
+      }
+      if (appData.original?.note) {
+        originalNote = appData.original.note;
+      }
     }
   }
-  return { workers, originalBlob };
+  return { workers, originalBlob, originalFile, originalSha256, originalNote };
 }
 
-function checkOriginal(root: string, origPath: string, origBlob: string): { original: LabOriginalInfo; mismatch: boolean } {
-  const origAbs = path.join(root, origPath);
+function checkOriginal(root: string): { original: LabOriginalInfo; mismatch: boolean; problems: string[] } {
+  const problems: string[] = [];
+  const { originalBlob: approvedOrigBlob, originalFile, originalSha256 } = loadApprovals(root);
+  const origFile = originalFile ?? 'child-worker.original.ts';
+  const runsDir = path.join(root, 'runs');
+  let runNameForOriginal = '';
+  for (const r of fs.existsSync(runsDir) ? fs.readdirSync(runsDir) : []) {
+    if (fs.existsSync(path.join(runsDir, r, origFile))) {
+      runNameForOriginal = r;
+      break;
+    }
+  }
+  const origAbs = runNameForOriginal ? path.join(runsDir, runNameForOriginal, origFile) : path.join(root, 'runs', 'lab-review-20261221', origFile);
+  const origRel = path.relative(root, origAbs).replaceAll('\\', '/');
   const origRaw = fs.existsSync(origAbs) ? fs.readFileSync(origAbs, 'utf8') : '';
   const origSource = origRaw.replaceAll('\r\n', '\n');
+  const computedSha256 = sha256String(origSource);
+
+  if (originalSha256 && computedSha256 !== originalSha256) {
+    problems.push(`Original worker ${origRel} SHA-256 mismatch with review record`);
+  }
+
   const original: LabOriginalInfo = {
-    path: origPath,
-    blob: origBlob,
-    sha256: sha256String(origSource),
+    path: origRel,
+    blob: approvedOrigBlob ?? sha256String(origSource),
+    sha256: computedSha256,
     source: origSource
   };
 
-  const { originalBlob: approvedOrigBlob } = loadApprovals(root);
-  const mismatch = approvedOrigBlob !== undefined && approvedOrigBlob !== origBlob;
-  return { original, mismatch };
+  const mismatch = (originalSha256 !== undefined && computedSha256 !== originalSha256) || (approvedOrigBlob === undefined);
+  return { original, mismatch, problems };
 }
 
 interface AttemptRecord {
@@ -247,7 +273,7 @@ function findAttempts(root: string): AttemptRecord[] {
       for (const file of fs.readdirSync(caseDirPath)) {
         const m = /^repair-a(\d+)\.json$/.exec(file);
         if (m) {
-          attempts.push({ runId, caseId, attempt: parseInt(m[1], 10) });
+          attempts.push({ runId, caseId, attempt: Number.parseInt(m[1], 10) });
         }
       }
     }
@@ -313,7 +339,12 @@ function readAnalysis(analysisPath: string): { status: string | null; gate: stri
   };
 }
 
-function processAttempt(root: string, att: AttemptRecord, origBlob: string, origSource: string, workersMap: Record<string, { outcome: 'verified' | 'rejected'; note: string }>): ProcessedAttempt {
+function processAttempt(
+  root: string,
+  att: AttemptRecord,
+  original: LabOriginalInfo,
+  workersMap: Record<string, { outcome: 'verified' | 'rejected'; note: string; sha256: string }>
+): ProcessedAttempt {
   const { runId, caseId, attempt } = att;
   const caseDirPath = path.join(root, 'runs', runId, 'cases', caseId);
   const diffFileName = `candidate-a${attempt}.diff`;
@@ -347,13 +378,32 @@ function processAttempt(root: string, att: AttemptRecord, origBlob: string, orig
 
   let rebuiltSource = '';
   try {
-    rebuiltSource = applyPatch(origSource, diffContent);
+    rebuiltSource = applyPatch(original.source, diffContent);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'diff application failed';
     return { problem: `${relDiffPath}: ${msg}` };
   }
 
-  const rebuiltBlob = gitBlobId(rebuiltSource);
+  const rebuiltSha256 = sha256String(rebuiltSource);
+
+  let matchedApprovalKey: string | undefined;
+  for (const [blobKey, entry] of Object.entries(workersMap)) {
+    if (entry.sha256 === rebuiltSha256) {
+      matchedApprovalKey = blobKey;
+      break;
+    }
+  }
+
+  if (!matchedApprovalKey) {
+    return {
+      unreviewed: {
+        id: `${runId}/${caseId}/a${attempt}`,
+        sha256: rebuiltSha256
+      }
+    };
+  }
+
+  const rebuiltBlob = matchedApprovalKey;
 
   let indexMatchValid = false;
   for (const line of diffLines) {
@@ -362,7 +412,7 @@ function processAttempt(root: string, att: AttemptRecord, origBlob: string, orig
       if (parts.length === 2) {
         const oldPrefix = parts[0].trim();
         const newPrefix = parts[1].trim().slice(0, oldPrefix.length);
-        if (origBlob.startsWith(oldPrefix) && rebuiltBlob.startsWith(newPrefix)) {
+        if (original.blob.startsWith(oldPrefix) && rebuiltBlob.startsWith(newPrefix)) {
           indexMatchValid = true;
         }
       }
@@ -394,7 +444,7 @@ function processAttempt(root: string, att: AttemptRecord, origBlob: string, orig
     return {
       unreviewed: {
         id: `${runId}/${caseId}/a${attempt}`,
-        blob: rebuiltBlob
+        sha256: rebuiltSha256
       }
     };
   }
@@ -455,14 +505,8 @@ function sortCandidates(candidates: LabCandidate[]): void {
 
 /** Loads the experiment lab catalog from disk. */
 export function loadCatalog(root: string): LabCatalog {
-  const problems: string[] = [];
-  const origPath = 'src/worker/child-worker.ts';
-  const dummyOriginal = checkOriginal(root, origPath, '');
-  const origBlob = gitBlobId(dummyOriginal.original.source);
-
-  const { original, mismatch } = checkOriginal(root, origPath, origBlob);
+  const { original, mismatch, problems } = checkOriginal(root);
   if (mismatch) {
-    problems.push(`Original worker ${origPath} blob mismatch with approved workers`);
     return {
       original,
       candidates: [],
@@ -479,7 +523,7 @@ export function loadCatalog(root: string): LabCatalog {
   const unreviewed: LabUnreviewedWorker[] = [];
 
   for (const att of attempts) {
-    const res = processAttempt(root, att, original.blob, original.source, workersMap);
+    const res = processAttempt(root, att, original, workersMap);
     if (res.problem) problems.push(res.problem);
     if (res.candidate) candidates.push(res.candidate);
     if (res.unreviewed) unreviewed.push(res.unreviewed);

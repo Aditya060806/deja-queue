@@ -8,7 +8,7 @@ import http from 'node:http';
 import { AddressInfo } from 'node:net';
 import { spawnSync } from 'node:child_process';
 import { buildVercelOutput } from '../src/deploy/vercel.js';
-import { loadCatalog, gitBlobId } from '../src/lab/catalog.js';
+import { loadCatalog } from '../src/lab/catalog.js';
 import { publicScenarios, publicCatalog } from '../src/lab/http.js';
 import { createVercelServer } from '../scripts/serve-vercel.mjs';
 
@@ -55,6 +55,8 @@ const staticPath = (file: string) => '/' + path.relative(path.join(out, 'static'
 const isEvidence = (file: string) => staticPath(file).startsWith('/runs/') && fs.existsSync(path.join(ROOT, staticPath(file).slice(1)));
 const hash = (text: string) => `'sha256-${crypto.createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 const inline = (html: string, tag: 'script' | 'style') => [...html.matchAll(tag === 'script' ? /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g : /<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]);
+// git's blob id, to show each worker file is the reviewed one. Test code only.
+const gitBlobId = (content: string) => crypto.createHash('sha1').update(Buffer.concat([Buffer.from(`blob ${Buffer.byteLength(content)}\0`), Buffer.from(content, 'utf8')])).digest('hex');
 const directive = (csp: string, name: string) => csp.split(';').map(s => s.trim()).find(s => s.startsWith(name + ' ')) ?? '';
 
 test('the output follows the Build Output API, version 3', () => {

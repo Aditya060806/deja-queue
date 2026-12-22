@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { buildSite } from '../site/build.js';
 import { loadCatalog, writeWorkers, LabCatalog } from '../lab/catalog.js';
 import { publicScenarios, publicCatalog } from '../lab/http.js';
+import { byCodeUnit } from '../verify/manifest.js';
 
 export interface VercelOutputOptions { root: string; out: string; generatedAt?: string; revision?: string | null; allowProblems?: boolean }
 interface Route { src?: string; dest?: string; headers?: Record<string, string>; status?: number; continue?: boolean; check?: boolean; handle?: string }
@@ -51,7 +52,7 @@ function evidencePages(root: string, staticDir: string): string[] {
     .filter(f => f.endsWith('.html'))
     .map(f => '/' + path.relative(staticDir, f).split(path.sep).join('/'))
     .filter(p => fs.existsSync(path.join(root, p.slice(1))))
-    .sort();
+    .sort(byCodeUnit);
 }
 
 /** The routes: headers first, then the API rewrites and trailing-slash redirects, then the files and the 404 page. */
@@ -109,18 +110,30 @@ export function favicon(): Buffer {
   return Buffer.concat([head, png]);
 }
 
-// tsx and every package it needs at run time, as installed for this platform.
-function packageClosure(root: string, name: string, seen: Set<string> = new Set()): Set<string> {
-  const manifest = path.join(root, 'node_modules', name, 'package.json');
-  if (seen.has(name) || !fs.existsSync(manifest)) return seen;
-  seen.add(name);
-  const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8')) as { dependencies?: Record<string, string>; optionalDependencies?: Record<string, string> };
-  for (const dep of [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.optionalDependencies ?? {})]) packageClosure(root, dep, seen);
-  return seen;
+// Where Node would find a package from `from`: the nearest node_modules folder up the tree. A candidate
+// checkout has none of its own; its packages are linked beside it.
+function findPackage(from: string, name: string): string | null {
+  for (let dir = path.resolve(from); ; dir = path.dirname(dir)) {
+    const candidate = path.join(dir, 'node_modules', name);
+    if (fs.existsSync(path.join(candidate, 'package.json'))) return candidate;
+    if (path.dirname(dir) === dir) return null;
+  }
+}
+
+// tsx and every package it needs at run time, as installed for this platform, by folder.
+function packageClosure(from: string, name: string, found: Map<string, string> = new Map()): Map<string, string> {
+  const dir = found.has(name) ? null : findPackage(from, name);
+  if (!dir) return found;
+  found.set(name, dir);
+  const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')) as { dependencies?: Record<string, string>; optionalDependencies?: Record<string, string> };
+  for (const dep of [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.optionalDependencies ?? {})]) packageClosure(dir, dep, found);
+  return found;
 }
 
 function compileLab(root: string, appDir: string): void {
-  const tsc = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc');
+  const typescript = findPackage(root, 'typescript');
+  if (!typescript) throw new Error('compiling the lab failed: typescript is not installed; run npm ci');
+  const tsc = path.join(typescript, 'bin', 'tsc');
   const res = spawnSync(process.execPath, [tsc, '-p', path.join(root, 'tsconfig.lab.json'), '--outDir', appDir], { cwd: root, encoding: 'utf8', windowsHide: true });
   if (res.status !== 0) throw new Error(`compiling the lab failed:\n${res.stdout ?? ''}${res.stderr ?? ''}`);
 }
@@ -167,8 +180,10 @@ function writeFunction(root: string, funcDir: string, catalog: LabCatalog): void
   fs.writeFileSync(path.join(funcDir, 'package.json'), '{ "type": "module" }\n');
   writeWorkers(catalog, path.join(funcDir, 'workers'));
   fs.writeFileSync(path.join(funcDir, 'catalog.json'), JSON.stringify(catalog));
-  for (const name of packageClosure(root, 'tsx')) {
-    fs.cpSync(path.join(root, 'node_modules', name), path.join(funcDir, 'node_modules', name), { recursive: true, dereference: true });
+  const packages = packageClosure(root, 'tsx');
+  if (!packages.has('tsx')) throw new Error('the lab function needs tsx; run npm ci');
+  for (const [name, dir] of packages) {
+    fs.cpSync(dir, path.join(funcDir, 'node_modules', name), { recursive: true, dereference: true });
   }
   const config = { runtime: 'nodejs24.x', handler: 'index.cjs', launcherType: 'Nodejs', maxDuration: 30, environment: { DQ_WORKER_TIMEOUT_MS: '8000' } };
   fs.writeFileSync(path.join(funcDir, '.vc-config.json'), `${JSON.stringify(config, null, 2)}\n`);

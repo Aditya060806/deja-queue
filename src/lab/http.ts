@@ -151,7 +151,7 @@ export function createLabHandler(options: LabHandlerOptions) {
   }
 
   async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const pathname = new URL(req.url ?? '/', 'http://lab.local').pathname.replace(/(.)\/$/, '$1');
+    const pathname = new URL(req.url ?? '/', 'https://lab.invalid').pathname.replace(/(.)\/$/, '$1');
     const method = ROUTES[pathname];
     if (!method) throw new Answer(404, 'not_found', 'There is no such lab endpoint.');
     if (req.method !== method) throw new Answer(405, 'method_not_allowed', `This endpoint answers ${method} only.`, { Allow: method });

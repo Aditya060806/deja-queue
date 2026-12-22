@@ -1,45 +1,56 @@
 {
   "reviewedBy": "the supervisor (Claude, through Kiro)",
   "reviewedAt": "2026-12-21",
-  "rule": "The public experiment lab runs a worker only when its exact content, identified by its git blob id, is listed here. Each file was read in full: it only answers the harness's IPC messages (RUN_JOB, COMMIT_RESPONSE, ACK_PERMISSION) and only sends COMMIT_REQUEST, BARRIER_REACHED and COMPLETED. None imports a module or touches files, the network, child processes, the environment or eval; the only timer is the 50 ms exit delay of the original.",
+  "rule": "The public experiment lab runs a worker only when its exact content is listed here: by its git blob id, for cross-checking with git, and by the SHA-256 of its bytes, which the lab compares with the file it rebuilds from the patch. Each file was read in full: it only answers the harness's IPC messages (RUN_JOB, COMMIT_RESPONSE, ACK_PERMISSION) and only sends COMMIT_REQUEST, BARRIER_REACHED and COMPLETED. None imports a module or touches files, the network, child processes, the environment or eval; the only timer is the 50 ms exit delay of the original.",
   "original": {
+    "file": "child-worker.original.ts",
     "blob": "afcac5793934449cb48ca1fb34f3f3cd4d7dac11",
-    "note": "The labelled faulty sample, src/worker/child-worker.ts, unchanged since 18 December. It sends no idempotency key."
+    "sha256": "2877a818ace791f357741aecf900b3fbe34cc8c8da8348191bc8a367a7ace13f",
+    "note": "The labelled faulty sample, src/worker/child-worker.ts on main, unchanged since 18 December. It sends no idempotency key. child-worker.original.ts beside this file is that exact file: the lab rebuilds every candidate from it, so the lab does not depend on the worker in the working tree, which is the repaired file in a candidate checkout."
   },
   "workers": {
     "5277ff2b0ae7d0aa2d5a5eecd8cd002fc9b622a8": {
+      "sha256": "1f6737768d4b37f8d7d9b22d6910270645afd8c8ceba6ed3278884e8df4dd706",
       "outcome": "verified",
       "note": "Adds idempotencyKey: job.operationId to the commit request, so every retry of an operation carries the same key."
     },
     "6fb2d01220d8f10eaf0fb6fcf3225a1b97618730": {
+      "sha256": "f4c9741aac13856344015a2fa3bbb68e03ba8c5da0299408cd08f6b28c8fd958",
       "outcome": "verified",
       "note": "Sends the operation id as the idempotency key and also derives the invoice id from it."
     },
     "1e1754c3f1bbb7559b8baa9ac8bd3886a4bf9202": {
+      "sha256": "73e8dd88248289a45060ecf161c712da89f52e40f13dd36c350c11848f7d7d16",
       "outcome": "verified",
       "note": "Sends the operation id as the idempotency key through a local constant."
     },
     "ca90459250bb0b63ff3ae6d57394ebd1b4eab15f": {
+      "sha256": "99df0b38488568a27808c2738472d1675740dffdad4e8b4c5b5d4fc77e5dbadc",
       "outcome": "rejected",
       "note": "Sends a key only when attempt > 1, so the first delivery's invoice has no key and the retry still creates a second one."
     },
     "f24c536f32f4769c9a7add7fc5948fca1761dc3c": {
+      "sha256": "0aeaf6779238cfd339fbd61add19602ed02be49f97881b25698d821e4b26b54d",
       "outcome": "rejected",
       "note": "Keeps a committed flag in memory. Every delivery runs in a new process, so the flag never carries over to the retry."
     },
     "ef1ac68b8c22f1993c2aa5630473cdc23e239e15": {
+      "sha256": "8525e441483f255a2b237141691da71d1fb9f5ae132205c44c0c0e0a1e33d355",
       "outcome": "rejected",
       "note": "Sends job.idempotencyKey, a field the job does not have, so no key reaches the receiver."
     },
     "ab61ecb0991b693ff41f0b949cbd723ba8503614": {
+      "sha256": "3a333fba165aed0454730c3868d471ae9d6f61bca0e26a566818f16ea29c4984",
       "outcome": "rejected",
       "note": "Sends the delivery id as the key. Each redelivery has its own id, so the receiver sees a new operation every time."
     },
     "028c2906cbf3fe6a64ee345a950b35ba9a0069be": {
+      "sha256": "201e125dd077f9cda2a89e60efdf7fd2ba0f41df5bdb9572febafb8cd3fe24d5",
       "outcome": "rejected",
       "note": "Makes the invoice id depend on the attempt number and sends no key, so a retry creates a second invoice."
     },
     "f04788e96d072d655b46dc1dcdf14cb1bdddfac0": {
+      "sha256": "eaf0bd233ccad0daa5d16cc66ebbd1b51e2702cfc0400627826b7cbd09f16b97",
       "outcome": "rejected",
       "note": "The same change as 028c2906 without the fallback for a missing attempt number."
     }
