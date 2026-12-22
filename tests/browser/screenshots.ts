@@ -5,7 +5,7 @@
 //
 //   node --import tsx tests/browser/screenshots.ts --origin https://deja-queue.vercel.app/ --out docs/images
 //
-// It writes PNG files only, prints what each one shows, and stops at the first page that fails to
+// It writes PNG files, and a JPEG for the page with a photograph, prints what each one shows, and stops at the first page that fails to
 // render what the caption promises. It is not part of npm test, because it needs a browser and the
 // network.
 import fs from 'node:fs';
@@ -20,6 +20,8 @@ interface Shot {
   file: string;
   route: string;
   view: View;
+  // PNG keeps text sharp; a page with a photograph is smaller as a JPEG at the same size.
+  format?: 'png' | 'jpeg';
   // Runs in the page before the capture: interacts, scrolls, and returns a short description of
   // what is on screen, or throws when the page does not show what the image is for.
   prepare?: (cdp: Cdp) => Promise<string>;
@@ -66,10 +68,16 @@ async function labRun(cdp: Cdp, selector: string): Promise<Json> {
 }
 
 const SHOTS: Shot[] = [
-  { file: 'landing.png', route: '', view: DESKTOP, prepare: async cdp => {
+  { file: 'landing.jpg', route: '', view: DESKTOP, format: 'jpeg', prepare: async cdp => {
     const counts = await evaluate<string>(cdp, "[...document.querySelectorAll('[data-count]')].map(e => e.dataset.count + '=' + e.textContent).join(', ')");
     if (counts !== 'original=2, candidate=1') throw new Error(`the hero shows ${counts}`);
+    if (await text(cdp, '[data-open-setup]') !== 'Begin setup') throw new Error('the welcome page is missing its setup action');
     return `the landing page: ${counts}`;
+  } },
+  { file: 'setup-guide.png', route: '#setup', view: DESKTOP, prepare: async cdp => {
+    const state = await evaluate<Json>(cdp, "({ open: document.querySelector('#setup')?.open, progress: document.querySelector('[data-setup-progress]')?.value, total: document.querySelector('[data-setup-progress]')?.max, next: document.querySelector('[data-setup-next]')?.textContent })");
+    if (!state.open || state.progress !== 1 || state.total !== 6 || state.next !== 'Continue') throw new Error(`the setup opens with ${JSON.stringify(state)}`);
+    return 'the full-screen setup guide at step 1 of 6, with local tool-check commands';
   } },
   { file: 'dashboard.png', route: 'dashboard/#shift-20261221', view: DESKTOP, prepare: async cdp => {
     const chosen = await evaluate<string>(cdp, "document.getElementById('campaign')?.value ?? ''");
@@ -109,6 +117,11 @@ const SHOTS: Shot[] = [
     if (!/Good morning/.test(headline)) throw new Error(`the report opens with ${headline}`);
     return `the morning report of night-20261219: ${headline}`;
   } },
+  { file: 'tirion-session.png', route: 'runs/tirion-sessions/sess_bbfbd3085cfbf0ca.html', view: DESKTOP, prepare: async cdp => {
+    const title = await evaluate<string>(cdp, 'document.title');
+    if (!/sess_bbfbd3085cfbf0ca/.test(title)) throw new Error(`the session record is titled ${title}`);
+    return `Tirion's own record of the session that wrote the lab page: ${title}`;
+  } },
   { file: 'dashboard-mobile.png', route: 'dashboard/', view: PHONE, prepare: async cdp => {
     const width = await evaluate<number>(cdp, 'document.documentElement.scrollWidth');
     if (width > PHONE.width + 1) throw new Error(`the page is ${width}px wide on a ${PHONE.width}px phone`);
@@ -136,7 +149,8 @@ async function main(argv: string[]): Promise<number> {
     for (const shot of SHOTS) {
       await open(cdp, base + shot.route, shot.view);
       const what = shot.prepare ? await shot.prepare(cdp) : shot.route;
-      const image = await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+      const format = shot.format ?? 'png';
+      const image = await cdp.send('Page.captureScreenshot', { format, ...(format === 'jpeg' ? { quality: 88 } : {}), captureBeyondViewport: false });
       const file = path.resolve(out, shot.file);
       fs.writeFileSync(file, Buffer.from(image.data, 'base64'));
       console.log(`${shot.file} (${shot.view.width}x${shot.view.height} at ${shot.view.scale}x, ${Math.round(fs.statSync(file).size / 1024)} KB): ${what}`);

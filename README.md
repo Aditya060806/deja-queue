@@ -2,53 +2,59 @@
 
 [![ci](https://github.com/Aditya060806/deja-queue/actions/workflows/ci.yml/badge.svg)](https://github.com/Aditya060806/deja-queue/actions/workflows/ci.yml) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Aditya060806_deja-queue&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue)
 
-**One order. Two invoices. What happened between them?**
+**One order. Two invoices.** Déjà Queue is a night-shift crew of AI agents for one boring, dangerous chore: finding background jobs that repeat a side effect after a crash and a retry. Omega agents reproduce the failure, Tirion repairs the worker in an isolated checkout, and a repair counts only after independent tests and SonarQube Cloud pass its exact revision. Nothing is merged. A person reads the morning report and decides.
 
-Déjà Queue is a night-shift crew for one boring, dangerous chore: finding background jobs that repeat a side effect after a crash and a retry. Omega agents run controlled crash experiments against a worker, hand each reproduced failure to Tirion for a narrow repair in an isolated checkout, and accept the repair only after an independent verifier replays the frozen evidence. Nothing is merged. A person reads the morning receipt and decides.
+**[Website](https://deja-queue.vercel.app/)** · **[Experiment lab](https://deja-queue.vercel.app/lab/)** (no account or key) · [Guided setup](https://deja-queue.vercel.app/#setup) · [Command center](https://deja-queue.vercel.app/dashboard/) · [SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue) · [Seven-hour run log](runs/night-20261219/events.jsonl) · [Draft repair pull requests](https://github.com/Aditya060806/deja-queue/pulls)
+
+![The Déjà Queue command center on the third unattended shift. Four numbers: 5 failures reproduced of 6 experiments, 5 repairs verified of 5 attempted, 5 cases that need a person, 15 of 15 rechecks held. Below them, a chart of 21 of 21 slots succeeding over seven hours and a verdict chart of 5 cases ready for review and 1 with no failure observed.](docs/images/dashboard.png)
+
+The command center on the third seven-hour unattended shift, 21 December 2026. Its numbers and charts are read from that run's published log.
 
 Built for the [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift) with Tirion (Sonar) and Omega (Future AGI).
 
-## Why a successful retry can be dangerous
+## Try it in one minute
 
-A worker creates an invoice through a payment service, then crashes before it acknowledges the job. The queue sees an unfinished job and delivers it again. The second delivery succeeds too, so every dashboard is green, and the customer now has two invoices. The same window opens when the service commits but its reply is lost.
+No account, key or model is needed.
 
-A retry is safe only when the receiver can recognise a repeat of the same logical operation. The sample worker in this repository (`src/worker/child-worker.ts`, deliberately faulty and labelled as such) sends no idempotency key, so every redelivery creates a new invoice.
+1. Open the [experiment lab](https://deja-queue.vercel.app/lab/). Scenario T03, "crash after commit", is already selected.
+2. Press **Run experiment**. The server starts the faulty worker as a child process, stops that process right after the receiver commits the invoice, and delivers the job again. Result: **2 invoices for one order**.
+3. Press **Test repair**. The same experiment runs on the original worker and on Tirion's verified patch, each against a fresh ledger. Result: **2 invoices, then 1**.
+4. Press **Run verification** to replay the frozen case and the seven control scenarios on both workers. Choose a rejected candidate in the list to watch it fail again.
 
-## Start here
+![The experiment lab after a repair test on scenario T03. The original worker left 2 invoices and failed; Tirion's repair candidate left 1 invoice and passed. Above the result are its execution id, the Node 24 runtime and the four worker processes that ran.](docs/images/lab-repair-result.png)
 
-- **Run it in your browser, with no account or key:** [deja-queue.vercel.app/lab](https://deja-queue.vercel.app/lab/). Choose T03, press "Run experiment" and the server runs the crash experiment now: the original worker leaves 2 invoices for one order. "Test repair" runs Tirion's verified candidate on a fresh ledger and leaves 1; "Run verification" replays the frozen case and the seven controls on both workers. Rejected candidates can be run too, to see why the verifier refused them ([how the lab works](#the-experiment-lab)).
-- **The website:** [deja-queue.vercel.app](https://deja-queue.vercel.app/) is built only from the files in `runs/`: the [command center](https://deja-queue.vercel.app/dashboard/), the [workflow explorer](https://deja-queue.vercel.app/workflows/), every [incident](https://deja-queue.vercel.app/incidents/), the [recovery drills](https://deja-queue.vercel.app/recovery/) and every morning report. [GitHub Pages](https://aditya060806.github.io/deja-queue/) serves the same pages as a fallback, without the lab's server.
-- **The qualifying unattended run:** the first seven-hour shift. Read [its log](runs/night-20261219/events.jsonl): 596 events from one controller, with no restart. Then [what happened](runs/night-20261219/NOTE.md) and [its morning report](https://deja-queue.vercel.app/runs/night-20261219/report.html). Two more seven-hour shifts followed: [the second](runs/shift-20261220/NOTE.md) ran SonarQube Cloud inside the workflow and records the nine slots that failed after Google refused the key, and [the third](runs/shift-20261221/NOTE.md), on the hardened release, ran 21 of 21 slots with every repair verified at the first attempt.
-- **How it works:** [the architecture](#how-it-works): the agents, the verifier and what it rejects, and how the work survives a restart.
-- **A repair receipt:** [T04 in the night report](https://deja-queue.vercel.app/runs/night-20261219/report.html#case-T04-s1). The verifier rejected Tirion's first attempt, and the revision passed. Every receipt's files are under `runs/<run>/cases/<case>/`.
-- **Tirion at work:** from commit 1b4c1fa on the evening of 18 December, every code commit in the [history](https://github.com/Aditya060806/deja-queue/commits/main) says what Tirion wrote, or that the supervisor wrote the change, and most name the Tirion session. The five code commits before it do not say who wrote them. [Seven of Tirion's own session records](runs/tirion-sessions/NOTE.md) show it fixing SonarQube findings, changing the crew, hardening it on 21 December, building the public lab, and repairing T07 at the crew's request.
-- **SonarQube Cloud:** [the project](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue). Tirion fixed the 39 findings of the first analysis of main, and SonarQube Cloud shows each one closed ([record](runs/sonarqube-main-20261220/NOTE.md)). Draft pull requests [#1](https://github.com/Aditya060806/deja-queue/pull/1) to [#21](https://github.com/Aditya060806/deja-queue/pull/21) are the verified repairs. SonarQube Cloud passed each one at its exact revision, and none is merged.
-- **Recovery:** [the live validation of 22 December](runs/drill-t03-20261222b/NOTE.md), a pull-the-plug drill with the real agents and Tirion on the release with the lab (60070ba), and the [recovery trace](https://deja-queue.vercel.app/recovery/). To pull the plug yourself, with no key, run `npm ci`, then `npm run investigate -- --run plug --scenarios T06 --rehearsal`. Close the window when it prints `b01 verify started`, then run `npm run resume -- --run plug` ([details](#the-pull-the-plug-test)).
-- **Reproduce it locally, with no key:** `npm run reproduce` shows the duplicate (2 invoices, exit 1 as labelled), `npm run lab -- --action repair --scenario T03` runs the lab's repair test, and `npm run replay -- --run night-20261219 --case T03-s1` rebuilds a repair from its saved files ([all commands](#run-it-yourself)).
+The lab on the production site, seconds after a repair test. Every button press is a new execution on the server with its own id, and the page draws the server's answer. `npm ci` and then `npm run lab -- --action repair --scenario T03` run the same test on your machine.
 
-## What the crew found and fixed (real runs)
+## The problem
 
-| Run | What happened | Evidence |
-|---|---|---|
-| First live attempt, 19 Dec | The investigator chose T03 and reproduced 2 invoices for one order. Tirion could not read the candidate checkout, because the project path contains non-ASCII characters, so the repair failed. The verifier blocked the case and ran nothing. | [t03-live-20261219](runs/t03-live-20261219/NOTE.md) |
-| First verified repair, 19 Dec | Tirion changed only the worker, to send the logical operation id as the receiver's idempotency key. On the frozen case the original worker makes 2 invoices and the candidate 1. The candidate passes all seven controls; the original fails five. The candidate's own typecheck, tests and reproduction exit 0. | [t03-live-20261219b](runs/t03-live-20261219b/NOTE.md) |
-| Pull-the-plug drill, 19 Dec | The controller's process tree was killed as verification started. `npm run resume` took over the dead controller's lock and finished the batch. No completed step ran again, and Tirion was not asked twice. | [drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
-| Rehearsal shift, 19 Dec | A 30-minute shift. T02 was reproduced and repaired, T05 showed no failure, and three rechecks of the T02 repair with new seeds held. 5 of 5 slots succeeded. | [preflight-shift-20261219](runs/preflight-shift-20261219/NOTE.md) |
-| **Seven-hour unattended shift, 19 Dec** | 21 of 21 slots over 7.000 hours, with one controller and no restart. Five of six scenarios reproduced a duplicate. Tirion's repairs of T02, T03, T04 and T06 passed verification; for T02 and T04 that came on the one revision, after the verifier blocked a first attempt. T07 stayed blocked: the repairer misread it, and both of Tirion's attempts failed five controls. All 15 rechecks with new seeds held. | [night-20261219](runs/night-20261219/NOTE.md), [log](runs/night-20261219/events.jsonl) |
-| T07 again, 20 Dec | With the clearer brief, the repairer named the missing key but suggested the delivery id. Tirion used it twice, and the verifier blocked both candidates. | [t07-live-20261220](runs/t07-live-20261220/NOTE.md) |
-| T07 repaired, 20 Dec | The brief now states the receiver's request log, and the repairer reads the rules. Tirion keyed by the operation id, and the receiver refused the changed amount as a conflict: 1 invoice, and all seven controls passed. The workflow itself opened draft PR #8 and waited for SonarQube Cloud's gate before calling it ready for review. | [t07-live-20261220b](runs/t07-live-20261220b/NOTE.md) |
-| Pull-the-plug drill on the release code, 20 Dec | Killed as verification started, then resumed by a new process. No finished step ran again, and Tirion was not asked twice. The resumed workflow opened draft PR #9, and SonarQube Cloud passed it before the verdict became ready for review. | [drill-t03-20261220](runs/drill-t03-20261220/NOTE.md) |
-| **Second seven-hour unattended shift, 20 Dec** | 7.000 hours with one controller and no restart, now with SonarQube Cloud inside the workflow. T02, T06 and T07 were verified at the first attempt, and each passed SonarQube Cloud as a draft PR (#10–#12) during the night. T03 and T04 were blocked twice each: the repairer named `job.idempotencyKey`, a field the job does not have. All 15 rechecks held. From 13:23 UTC Google refused the project's Gemini key. The last nine slots failed at their final agent step, eight on that refusal and one on a network error, and the shift logged each and carried on. | [shift-20261220](runs/shift-20261220/NOTE.md), [report](runs/shift-20261220/report.html) |
-| T03 and T04 after the job-fields fix, 20 Dec | The second shift had blocked both, because the repairer named a job field that does not exist. With the job's fields in the brief, Tirion's first attempt passed for each: 2 invoices become 1, and all seven controls pass. The workflow opened draft PRs #13 and #14, and SonarQube Cloud passed both. | [t03-t04-live-20261220](runs/t03-t04-live-20261220/NOTE.md) |
-| Pull-the-plug drill on the hardened release, 21 Dec | On 791a650, the controller was killed two seconds into `verify`; a new controller took over its lock and resumed at `verify`. None of the five finished steps ran again, Tirion was not asked twice, and SonarQube Cloud passed draft PR #15 before the verdict became ready for review. | [drill-t03-20261221](runs/drill-t03-20261221/NOTE.md) |
-| **Third seven-hour unattended shift, 21 Dec** | 7.000 hours on the hardened release, 616 events from one controller and no restart, 21 of 21 slots. Five of six scenarios reproduced the failure, and Tirion's first attempt was verified for all five, including T04 and T07, which earlier shifts had blocked. SonarQube Cloud passed each as draft PRs #16–#20 during the shift, and all 15 rechecks held. | [shift-20261221](runs/shift-20261221/NOTE.md), [report](runs/shift-20261221/report.html) |
-| Blocked by our own test, 22 Dec | A drill on 6c52392 was killed and resumed with no finished step repeated, but the verifier blocked both of Tirion's correct T03 repairs: a supervisor-written test failed inside the candidate checkout, which has no `node_modules` of its own. The CI integration tests had failed the same way. The test was fixed in b09f053; the run is kept privately because its failing test output holds local paths. | [drill-t03-20261222b's note](runs/drill-t03-20261222b/NOTE.md) |
-| **Live validation and pull-the-plug drill, 22 Dec** | On 60070ba, the release with the public lab, preflight passed and the real agents and Tirion reproduced and repaired T03. The controller was killed three seconds into `verify`; a new one took over its lock and resumed at `verify`, with none of the five finished steps repeated and no second Tirion call. Verification passed, including the candidate's own test suite, and the workflow opened draft PR #21. SonarQube Cloud analysed it only after the supervisor reopened it; the gate passed at the exact revision, and `npm run analyze` made the verdict ready for review. | [drill-t03-20261222b](runs/drill-t03-20261222b/NOTE.md) |
+A worker creates an invoice through a payment service, then crashes before it acknowledges the job. The queue delivers the job again, the retry succeeds, and the customer has two invoices while every dashboard stays green. The same window opens when the service commits but its reply is lost. Payment APIs accept idempotency keys for exactly this case, but the worker has to send one, and crash-after-commit paths are rarely tested.
 
-A candidate is never called ready for review without a passing SonarQube Cloud analysis of its exact revision. SonarQube Cloud was connected on 19 December, after the first runs and the first night shift. `npm run analyze` then published their seven verified candidates as draft pull requests #1 to #7. From 20 December the workflow publishes each verified candidate itself and waits for the gate before it decides, as it did for #8 to #21. None is merged.
+The sample worker in this repository, [`src/worker/child-worker.ts`](src/worker/child-worker.ts), is deliberately faulty and labelled as such: it sends no key. `npm run reproduce` prints `Reproduction invoice count: 2` and exits 1, on purpose. Repairs live only in candidate checkouts and draft pull requests, so main keeps showing the bug.
 
-SonarQube Cloud's first analysis of main found 39 issues: 5 bugs, 27 vulnerabilities and 7 code smells. Tirion fixed all of them, and the findings later analyses reported in new code: one on 20 December, one in the 21 December hardening code, two in the website code on 21 December, and eleven in the experiment lab on 22 December, each in a following commit. The twelfth lab finding was in the supervisor's own Vercel build script, and the supervisor fixed it. The gate failed once, on 2622f9a, because of the lab's findings, and passed again on 60070ba once they were fixed; SonarQube Cloud records no other change of the gate. [The before-and-after record](runs/sonarqube-main-20261220/NOTE.md) is read from SonarQube Cloud's API. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
-## How it works
+### Before and after
+
+The crew's verifier ran each scenario on both workers from the same frozen input. These are the results it recorded for Tirion's T03 repair during the third shift ([verification file](runs/shift-20261221/cases/T03-s1/verification-a1.json), [receipt](https://deja-queue.vercel.app/incidents/shift-20261221/T03-s1/)):
+
+| Scenario | What the harness does | Original worker | Tirion's repair |
+|---|---|---|---|
+| T01 | delivers order A once | Pass | Pass |
+| T02 | delivers the same job twice | Fail: 2 invoices where 1 is expected | Pass |
+| T03 | stops the worker after the receiver commits, then delivers again | Fail: 2 invoices where 1 is expected | Pass |
+| T04 | the receiver commits but its reply is lost, then the job is delivered again | Fail: 2 invoices where 1 is expected | Pass |
+| T05 | stops the worker before it writes, then delivers again (the retry must still happen) | Pass | Pass |
+| T06 | delivers A, a different order B, then A again | Fail: 2 invoices for A where 1 is expected | Pass |
+| T07 | retries with a different amount | Fail: no conflict, and a second invoice | Pass: refused as a conflict |
+
+The candidate's own typecheck, tests and reproduction exited 0, and SonarQube Cloud passed [draft pull request #16](https://github.com/Aditya060806/deja-queue/pull/16) at the candidate's revision. Tirion's whole change ([patch](runs/shift-20261221/cases/T03-s1/candidate-a1.diff)):
+
+```diff
+       operationId: job.operationId,
+-      amount: job.amount
++      amount: job.amount,
++      idempotencyKey: job.operationId
+```
+
+## How the crew works
 
 ```mermaid
 flowchart TD
@@ -80,6 +86,10 @@ flowchart TD
 | Verifier (Omega agent) | A plain explanation of the verdict | Change or soften it |
 | Shift scheduler | The next unit of work, from saved files | Repeat a finished step after a restart |
 
+![The workflow explorer for case T03-s1 of the third shift. Nine steps are shown as tabs: Omega scheduler, investigator, reproduce failure, freeze evidence, repairer, Tirion, independent verifier, SonarQube Cloud and repair receipt, each marked done. The Tirion tab is open and shows its session id, the candidate revision and the Omega step that ran it.](docs/images/workflow-explorer.png)
+
+The [workflow explorer](https://deja-queue.vercel.app/workflows/) shows each step of a recorded case with what it read, what it wrote, and the controller process and times from the run log.
+
 ### What the verifier rejects
 
 Every candidate is checked against the original worker, on the same frozen input, by trusted code outside the candidate:
@@ -94,7 +104,28 @@ Every candidate is checked against the original worker, on the same frozen input
 
 Verdicts: `READY_FOR_REVIEW` (everything passed, including the quality gate; a human must still approve), `AWAITING_ANALYSIS`, `BLOCKED` (a known failure, a prohibited edit or a failed repair) and `INCONCLUSIVE` (the experiment or analysis could not be verified). A first attempt that fails with actionable feedback gets exactly one Tirion revision.
 
-### Durable execution
+![The incident receipt of T03-s1 in the third shift. The independent controls table lists T01 to T07: the original worker fails T02, T03, T04, T06 and T07, and Tirion's candidate passes all seven. Below it, SonarQube Cloud: quality gate OK on revision dfd7bf0, which matches the candidate, with links to the analysis and to draft pull request 16.](docs/images/incident-receipt.png)
+
+Every [incident receipt](https://deja-queue.vercel.app/incidents/) shows the original and repaired ledgers, the frozen evidence and its hash, every repair attempt with its patch, the seven controls, the SonarQube Cloud result and a replay command.
+
+## It survives a pulled plug
+
+Kill the controller in the middle of a batch, and a new one takes over its lock and resumes at the step after the last checkpoint. Finished steps do not run again, and Tirion is not asked twice. Four drills with the real agents and Tirion did exactly that, the last one on 22 December as the live validation of the release with the lab ([drill-t03-20261222b](runs/drill-t03-20261222b/NOTE.md)).
+
+![The recovery explorer. Three numbers: 4 drills with the real agents, 0 finished steps repeated after a restart, 0 Tirion calls repeated after a restart. Below, the timeline of the 22 December drill: the last finished step before the stop, controller pid 44516 stopped during verify, the lock taken over by pid 40276, verify resumed and finished under the new controller, and the receipt written.](docs/images/recovery-explorer.png)
+
+The [recovery explorer](https://deja-queue.vercel.app/recovery/) draws each drill from its run log: which process stopped, which one took over, and what ran after the restart.
+
+Try it without a key. The rehearsal uses scripted agents and a scripted Tirion; the Omega workflow, checkpoints, crash experiment and verification are the same code:
+
+```powershell
+npm ci
+npm run investigate -- --run plug --scenarios T06 --rehearsal   # close the window when it prints "b01 verify started"
+npm run resume -- --run plug                                    # prints "owner reclaimed" and "b01 resumed: next verify"
+```
+
+<details>
+<summary>How the work survives a restart</summary>
 
 - Each batch is an Omega `AgentWorkflowRunner` run. Every checkpoint is written to disk atomically before the next superstep starts, as in Omega's crash-safe recipe.
 - Tool steps go through Omega's file tool journal, and every stage function returns what it saved, so a resumed step cannot repeat a finished effect. A Tirion call interrupted mid-flight is reconciled from its saved session and result files, or marked indeterminate and blocked rather than repeated.
@@ -102,6 +133,80 @@ Verdicts: `READY_FOR_REVIEW` (everything passed, including the quality gate; a h
 - An agent call that fails is sorted into a refused key, a rate limit, a network failure or a provider error, and Omega's `retryOn` never retries a refused key. When the closing explanation of a batch or a recheck still fails, an `onError` handler and an `"error"` edge route it to a step that records that the explanation is unavailable, and why. The verdict, the receipt and the slot's result stand; a recheck's slot note reads, for example, "recheck HELD; explanation unavailable (authentication)". The second shift ran before this change: nine of its slots failed at that step after Google refused the key.
 - A shift resumes an interrupted batch in its next slot. A batch that fails on two resumes (a damaged checkpoint, for example) is abandoned with its last error, logged as `batch.abandoned`, and the shift moves on.
 - Every step, wait, failure and resume is appended to `runs/<run>/events.jsonl` with ids, kinds, statuses and short notes. A note that names a local path, such as an error message, is published with the path replaced.
+
+</details>
+
+## The morning report
+
+![The morning report of the first unattended shift. It opens with "Good morning. One order had a twin." and a summary: 6 of 6 scenarios ran, 5 produced a duplicate or a stuck job, 4 of 5 Tirion repairs passed independent verification, 1 blocked. Below are the night in numbers and the list of what needs a person, with T07 blocked first and four cases ready for review.](docs/images/morning-report.png)
+
+Each run ends with a report generated only from its exported files. It opens with what needs a person, lists every repair attempt, rejected ones included, with the checks they failed, and works offline, by keyboard and on a 360 px screen. Read [the first night's report](https://deja-queue.vercel.app/runs/night-20261219/report.html) or [the third shift's](https://deja-queue.vercel.app/runs/shift-20261221/report.html).
+
+## Results from the unattended runs
+
+| Shift | When (UTC) | Slots succeeded | Repairs verified | Rechecks held | Evidence |
+|---|---|---|---|---|---|
+| [night-20261219](runs/night-20261219/NOTE.md) | 19 Dec, 11:46 to 18:46 | 21 of 21 | 4 of 5; T07 blocked | 15 of 15 | [log](runs/night-20261219/events.jsonl), [report](https://deja-queue.vercel.app/runs/night-20261219/report.html) |
+| [shift-20261220](runs/shift-20261220/NOTE.md) | 20 Dec, 09:23 to 16:23 | 12 of 21; nine failed at their last agent step after Google refused the key | 3 of 5; T03 and T04 blocked | 15 of 15 | [log](runs/shift-20261220/events.jsonl), [report](https://deja-queue.vercel.app/runs/shift-20261220/report.html) |
+| [shift-20261221](runs/shift-20261221/NOTE.md) | 21 Dec, 08:30 to 15:30 | 21 of 21 | 5 of 5 | 15 of 15 | [log](runs/shift-20261221/events.jsonl), [report](https://deja-queue.vercel.app/runs/shift-20261221/report.html) |
+
+Each shift ran for 7.000 hours with one controller process and no restart. Across every published run:
+
+- 30 crash experiments; 26 reproduced a duplicate or a stuck job on the original worker.
+- 21 Tirion repairs passed independent verification, and the verifier rejected 10 wrong ones.
+- 48 of 48 rechecks with new seeds held.
+- 21 draft pull requests, each passed by SonarQube Cloud at its exact revision. None is merged.
+- 4 pull-the-plug drills with the real agents: 0 finished steps and 0 Tirion calls repeated after a restart.
+
+<details>
+<summary>Every run, in order, with what went wrong</summary>
+
+| Run | What happened | Evidence |
+|---|---|---|
+| First live attempt, 19 Dec | The investigator chose T03 and reproduced 2 invoices for one order. Tirion could not read the candidate checkout, because the project path contains non-ASCII characters, so the repair failed. The verifier blocked the case and ran nothing. | [t03-live-20261219](runs/t03-live-20261219/NOTE.md) |
+| First verified repair, 19 Dec | Tirion changed only the worker, to send the logical operation id as the receiver's idempotency key. On the frozen case the original worker makes 2 invoices and the candidate 1. The candidate passes all seven controls; the original fails five. The candidate's own typecheck, tests and reproduction exit 0. | [t03-live-20261219b](runs/t03-live-20261219b/NOTE.md) |
+| Pull-the-plug drill, 19 Dec | The controller's process tree was killed as verification started. `npm run resume` took over the dead controller's lock and finished the batch. No completed step ran again, and Tirion was not asked twice. | [drill-t04-20261219](runs/drill-t04-20261219/NOTE.md) |
+| Rehearsal shift, 19 Dec | A 30-minute shift. T02 was reproduced and repaired, T05 showed no failure, and three rechecks of the T02 repair with new seeds held. 5 of 5 slots succeeded. | [preflight-shift-20261219](runs/preflight-shift-20261219/NOTE.md) |
+| **Seven-hour unattended shift, 19 Dec** | 21 of 21 slots over 7.000 hours, with one controller and no restart. Five of six scenarios reproduced a duplicate. Tirion's repairs of T02, T03, T04 and T06 passed verification; for T02 and T04 that came on the one revision, after the verifier blocked a first attempt. T07 stayed blocked: the repairer misread it, and both of Tirion's attempts failed five controls. All 15 rechecks with new seeds held. | [night-20261219](runs/night-20261219/NOTE.md), [log](runs/night-20261219/events.jsonl) |
+| T07 again, 20 Dec | With the clearer brief, the repairer named the missing key but suggested the delivery id. Tirion used it twice, and the verifier blocked both candidates. | [t07-live-20261220](runs/t07-live-20261220/NOTE.md) |
+| T07 repaired, 20 Dec | The brief now states the receiver's request log, and the repairer reads the rules. Tirion keyed by the operation id, and the receiver refused the changed amount as a conflict: 1 invoice, and all seven controls passed. The workflow itself opened draft PR #8 and waited for SonarQube Cloud's gate before calling it ready for review. | [t07-live-20261220b](runs/t07-live-20261220b/NOTE.md) |
+| Pull-the-plug drill on the release code, 20 Dec | Killed as verification started, then resumed by a new process. No finished step ran again, and Tirion was not asked twice. The resumed workflow opened draft PR #9, and SonarQube Cloud passed it before the verdict became ready for review. | [drill-t03-20261220](runs/drill-t03-20261220/NOTE.md) |
+| **Second seven-hour unattended shift, 20 Dec** | 7.000 hours with one controller and no restart, now with SonarQube Cloud inside the workflow. T02, T06 and T07 were verified at the first attempt, and each passed SonarQube Cloud as a draft PR (#10–#12) during the night. T03 and T04 were blocked twice each: the repairer named `job.idempotencyKey`, a field the job does not have. All 15 rechecks held. From 13:23 UTC Google refused the project's Gemini key. The last nine slots failed at their final agent step, eight on that refusal and one on a network error, and the shift logged each and carried on. | [shift-20261220](runs/shift-20261220/NOTE.md), [report](runs/shift-20261220/report.html) |
+| T03 and T04 after the job-fields fix, 20 Dec | The second shift had blocked both, because the repairer named a job field that does not exist. With the job's fields in the brief, Tirion's first attempt passed for each: 2 invoices become 1, and all seven controls pass. The workflow opened draft PRs #13 and #14, and SonarQube Cloud passed both. | [t03-t04-live-20261220](runs/t03-t04-live-20261220/NOTE.md) |
+| Pull-the-plug drill on the hardened release, 21 Dec | On 791a650, the controller was killed two seconds into `verify`; a new controller took over its lock and resumed at `verify`. None of the five finished steps ran again, Tirion was not asked twice, and SonarQube Cloud passed draft PR #15 before the verdict became ready for review. | [drill-t03-20261221](runs/drill-t03-20261221/NOTE.md) |
+| **Third seven-hour unattended shift, 21 Dec** | 7.000 hours on the hardened release, 616 events from one controller and no restart, 21 of 21 slots. Five of six scenarios reproduced the failure, and Tirion's first attempt was verified for all five, including T04 and T07, which earlier shifts had blocked. SonarQube Cloud passed each as draft PRs #16–#20 during the shift, and all 15 rechecks held. | [shift-20261221](runs/shift-20261221/NOTE.md), [report](runs/shift-20261221/report.html) |
+| Blocked by our own test, 22 Dec | A drill on 6c52392 was killed and resumed with no finished step repeated, but the verifier blocked both of Tirion's correct T03 repairs: a supervisor-written test failed inside the candidate checkout, which has no `node_modules` of its own. The CI integration tests had failed the same way. The test was fixed in b09f053; the run is kept privately because its failing test output holds local paths. | [drill-t03-20261222b's note](runs/drill-t03-20261222b/NOTE.md) |
+| **Live validation and pull-the-plug drill, 22 Dec** | On 60070ba, the release with the public lab, preflight passed and the real agents and Tirion reproduced and repaired T03. The controller was killed three seconds into `verify`; a new one took over its lock and resumed at `verify`, with none of the five finished steps repeated and no second Tirion call. Verification passed, including the candidate's own test suite, and the workflow opened draft PR #21. SonarQube Cloud analysed it only after the supervisor reopened it; the gate passed at the exact revision, and `npm run analyze` made the verdict ready for review. | [drill-t03-20261222b](runs/drill-t03-20261222b/NOTE.md) |
+
+A candidate is never called ready for review without a passing SonarQube Cloud analysis of its exact revision. SonarQube Cloud was connected on 19 December, after the first runs and the first night shift. `npm run analyze` then published their seven verified candidates as draft pull requests #1 to #7. From 20 December the workflow publishes each verified candidate itself and waits for the gate before it decides, as it did for #8 to #21. None is merged.
+
+SonarQube Cloud's first analysis of main found 39 issues: 5 bugs, 27 vulnerabilities and 7 code smells. Tirion fixed all of them, and the findings later analyses reported in new code: one on 20 December, one in the 21 December hardening code, two in the website code on 21 December, and eleven in the experiment lab on 22 December, each in a following commit. The twelfth lab finding was in the supervisor's own Vercel build script, and the supervisor fixed it. The gate failed once, on 2622f9a, because of the lab's findings, and passed again on 60070ba once they were fixed; SonarQube Cloud records no other change of the gate. [The before-and-after record](runs/sonarqube-main-20261220/NOTE.md) is read from SonarQube Cloud's API. [runs/README.md](runs/README.md) lists every exported run and where to start reading.
+
+</details>
+
+## How Tirion, Omega and SonarQube Cloud are used
+
+**Tirion (Sonar)**
+
+- **The builder.** 107 headless Tirion sessions (134 runs, counting resumed ones) from 18 to 22 December wrote the crew, the website and the public lab, one supervised task at a time, against acceptance tests written first. From commit 1b4c1fa, every code commit says what Tirion wrote and what the supervisor changed. [Seven of Tirion's own session records](runs/tirion-sessions/NOTE.md) are published.
+- **Guardrails for the builder.** Deny rules in [`tirion-settings.toml`](tirion-settings.toml) refuse git writes, reading `.env` and any edit under `tests/`. The session records show refused attempts, after which Tirion fixed the code instead.
+- **The runtime repair agent.** For each reproduced failure, the crew starts Tirion as a supervised Omega subagent in an isolated git worktree, with a request budget, a timeout and no shell, and only the worker file may change. When verification or SonarQube Cloud fails with actionable reasons, Tirion gets exactly one revision with that feedback.
+
+![Tirion's own record of session sess_bbfbd3085cfbf0ca, exported with tirion sessions export: Tirion 0.5.0 in build mode on gemini-3-flash-preview, 2 turns over 12 minutes 50 seconds, the task file l5-lab-page.md, and Tirion's answer listing the files it changed, src/site/pages/lab.ts, src/site/client/lab.js and src/site/styles/site.css, with its typecheck and test results.](docs/images/tirion-session.png)
+
+[Tirion's own record](https://deja-queue.vercel.app/runs/tirion-sessions/sess_bbfbd3085cfbf0ca.html) of the session that wrote the lab page, exported with `tirion sessions export --html`: its task, every tool call, the files it changed and its checks.
+
+**Omega (Future AGI)**
+
+- Three agents with separate roles, the investigator, the repairer and the verifier, in one `AgentWorkflowRunner` workflow per case, with branch and fallback edges for "bug confirmed, then repair" and for the one revision.
+- Checkpoints written to disk atomically through `onEvent` before the next superstep, a file tool journal, `runner.resume`, and `withFileLock` as the controller lock, with takeover of a lock left by a dead controller.
+- `retryOn` never retries a refused key, and an `onError` handler with an `"error"` edge records a failed explanation without losing the verdict.
+- `scriptedModel` and `functionModel` drive the model-free tests and the keyless rehearsal.
+
+**SonarQube Cloud**
+
+- Main is analysed on every push with the default Sonar way quality gate, unchanged. The first analysis found 39 issues: 5 bugs, 27 vulnerabilities and 7 code smells, all since fixed ([record](runs/sonarqube-main-20261220/NOTE.md)). In all, SonarQube Cloud has closed 55 findings on main as fixed: Tirion fixed 54, and the supervisor 1 in its own build script. The gate passes with 0 open issues.
+- Each verified candidate becomes a draft pull request. The workflow waits for SonarQube Cloud's analysis of that pull request and accepts the candidate only when the analysed commit is the candidate's revision and the gate passed. A failed gate goes back to Tirion as feedback. All 21 draft pull requests passed at their exact revisions.
 
 ## The experiment lab
 
@@ -152,7 +257,7 @@ A live campaign:
 
 ```powershell
 $env:GEMINI_API_KEY = '<your key>'            # read by the Omega agents; never stored or logged
-$env:DQ_CANDIDATE_ROOT = 'D:\dq-work\candidates'  # only if your checkout path has non-ASCII characters
+$env:DQ_CANDIDATE_ROOT = 'D:\candidates'          # an ASCII folder for candidate checkouts; needed if your checkout path has non-ASCII characters
 npm run preflight                                # checks everything, and asks Google once whether the key works, before any agent runs
 npm run investigate -- --run my-run --scenarios T03
 npm run shift -- --run my-night --hours 7        # the overnight schedule
@@ -160,7 +265,9 @@ npm run report -- --run my-run                    # runs/my-run/report.html, the
 npm run analyze -- --run my-run                   # SonarQube analysis of verified candidates, once connected
 ```
 
-### The pull-the-plug test
+Choose **Begin setup** on the [website](https://deja-queue.vercel.app/) or open the [guided setup](https://deja-queue.vercel.app/#setup) directly. The full-screen guide covers prerequisites, installation, the offline experiment, live credentials, investigation and recovery. Each step provides copyable commands, and the last step opens the command center. The guide also links directly to the no-key experiment lab.
+
+### The pull-the-plug test with the real agents
 
 1. Start a batch: `npm run investigate -- --run plug-test --scenarios T04`.
 2. The console prints one line per step, such as `11:55:37 b01 verify started`. When it prints that line (or at any moment), close the terminal, press Ctrl+C, or run `taskkill /PID <pid> /T /F`.
@@ -177,7 +284,8 @@ npm run resume -- --run plug-rehearsal
 
 `tests/integration/rehearsal-cli.test.ts` does exactly this, killing the controller once verification starts. The runs under `runs/` used real models; rehearsal runs are for trying the recovery yourself.
 
-### Configuration
+<details>
+<summary>Configuration</summary>
 
 | Variable | Purpose |
 |---|---|
@@ -191,7 +299,59 @@ npm run resume -- --run plug-rehearsal
 | `DQ_PUBLISH_CANDIDATES=1` | Push each verified candidate to a `candidate/...` branch and open a draft pull request for analysis. Never force-pushed, never merged. |
 | `SONAR_TOKEN` | Optional. Public SonarQube Cloud projects can be read without it. |
 
-## Repository layout
+</details>
+
+## Evidence
+
+| What | Where |
+|---|---|
+| The first seven-hour unattended run | [events.jsonl](runs/night-20261219/events.jsonl) (596 events, one controller), [what happened](runs/night-20261219/NOTE.md), [morning report](https://deja-queue.vercel.app/runs/night-20261219/report.html) |
+| The third shift, on the hardened release | [events.jsonl](runs/shift-20261221/events.jsonl) (616 events), [what happened](runs/shift-20261221/NOTE.md), [morning report](https://deja-queue.vercel.app/runs/shift-20261221/report.html) |
+| The live validation and pull-the-plug drill of 22 December | [what happened](runs/drill-t03-20261222b/NOTE.md), [drill transcript](runs/drill-t03-20261222b/drill.log), [consoles before the kill](runs/drill-t03-20261222b/console-before-kill.log) and [after the resume](runs/drill-t03-20261222b/console-after-resume.log) |
+| Draft repair pull requests, none merged | [#1 to #21](https://github.com/Aditya060806/deja-queue/pulls) |
+| SonarQube Cloud | [the project](https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue), [the remediation record](runs/sonarqube-main-20261220/NOTE.md) |
+| Tirion at work | [the commit history](https://github.com/Aditya060806/deja-queue/commits/main), [Tirion's own session records](runs/tirion-sessions/NOTE.md) |
+| The worker files the lab may run | [runs/lab-review-20261221](runs/lab-review-20261221/NOTE.md) |
+| Every exported run and where to start reading | [runs/README.md](runs/README.md) |
+| Continuous integration | [GitHub Actions](https://github.com/Aditya060806/deja-queue/actions/workflows/ci.yml) |
+
+## Technology stack
+
+- TypeScript on Node.js 24 (strict, ESM, run through `tsx`), with `node:sqlite` for the receiver ledger and `node:test` for the tests.
+- Omega 1.5.0 (`@future-agi/omega-core`) for the agents, workflows, checkpoints, tool journal, file lock and Tirion subagent supervisor. `omega-sdk` and `omega-memory` are installed, as the event setup asks, but not used.
+- Tirion 0.5.0, as the builder and as the runtime repair agent.
+- Gemini 3.5 Flash Lite and 3.1 Flash Lite on the Google AI free tier for the Omega agents and Tirion.
+- SonarQube Cloud with automatic analysis, read through its web API.
+- Git worktrees for isolated candidate checkouts, and the GitHub CLI for draft pull requests.
+- GitHub Actions on Windows and Ubuntu.
+- A website generated from `runs/` with no framework, with Apache ECharts 6.1 for the campaign charts and the Geist typeface, both served from the site itself.
+- Vercel (Build Output API, one Node 24 function for the lab) and GitHub Pages as a static fallback.
+
+## More screens
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/images/landing.jpg"><img src="docs/images/landing.jpg" alt="The landing page with the headline One order. Two invoices., the buttons Begin setup and Explore dashboard, the link Run an experiment without setup, and the recorded ledgers: 2 invoices from the original worker and 1 from Tirion's repair."></a></td>
+    <td width="50%"><a href="docs/images/lab-before.png"><img src="docs/images/lab-before.png" alt="The experiment lab before a run: the seven scenarios with T03 selected, seed 1, the selected candidate with its revisions, Tirion session, patch SHA-256 and SonarQube Cloud result, and the run buttons."></a></td>
+  </tr>
+  <tr>
+    <td>The landing page, with the recorded ledgers of the original worker and of Tirion's repair.</td>
+    <td>The lab before a run: the scenarios, the seed and the selected candidate's provenance.</td>
+  </tr>
+</table>
+
+![The full-screen guided setup on step one of six, showing progress, step navigation, tool-check terminal commands, the copy control and Continue.](docs/images/setup-guide.png)
+
+[Open the guided setup](https://deja-queue.vercel.app/#setup) and continue through the six steps, or skip directly to the lab or dashboard.
+
+<img src="docs/images/dashboard-mobile.png" alt="The command center on a phone: the campaign switch on the third unattended shift, its title and window, and the four numbers in a two-by-two grid." width="280">
+
+The command center on a 390 px phone. Every page is checked by keyboard at 360, 720 and 1440 px.
+
+Screenshots were captured from production on 23 December, including the welcome page and full-screen setup at commit `099c812`, in fresh browser profiles. The lab image follows a fresh experiment and repair test. Reproduce the captures with [`tests/browser/screenshots.ts`](tests/browser/screenshots.ts).
+
+<details>
+<summary>Repository layout</summary>
 
 | Path | What it holds |
 |---|---|
@@ -209,7 +369,10 @@ npm run resume -- --run plug-rehearsal
 | `runs/` | Sanitized public evidence of real runs |
 | `.private/` | Ignored: databases, checkouts, raw logs, private run state |
 
-## Scenarios
+</details>
+
+<details>
+<summary>Scenarios, and a second job</summary>
 
 Every experiment starts from a fresh ledger. Order A is 12,500 minor units; the operation id stays the same across retries and each delivery gets its own id.
 
@@ -231,6 +394,8 @@ The same harness, receiver and crash points run a second job. A warehouse holds 
 
 Adding the job took four pieces, none of them in the crew: the effect and its key contract in the receiver (`src/receiver/ledger.ts`), a worker that speaks the harness protocol, one message handler in the harness with the same crash points (`src/worker/invoice-worker.ts`), and the scenario matrix with its expected effects and final state (`src/experiments/reservations.ts`). The crew does not investigate reservations yet. That needs the investigator's scenario list, the verifier's controls and the repair's allowed path to take the job into account; today they are written for invoices.
 
+</details>
+
 ## Limitations
 
 - The target is a local sample with deliberately faulty workers and an in-process receiver that supports idempotency keys. It shows the method; it is not a claim that any real queue is safe.
@@ -244,7 +409,7 @@ Adding the job took four pieces, none of them in the crew: the effect and its ke
 
 ## Cost
 
-All model use so far ran on the Google AI free tier: $0. The website and the lab's function run on Vercel's free Hobby plan, and GitHub Pages and GitHub Actions on GitHub's free tier. The first verified repair took 21 Tirion model requests and three Omega agent calls.
+All model use ran on the Google AI free tier: $0. The website and the lab's function run on Vercel's free Hobby plan, and GitHub Pages and GitHub Actions on GitHub's free tier. The first verified repair took 21 Tirion model requests and three Omega agent calls.
 
 ## How it was built (AI disclosure)
 
@@ -255,14 +420,15 @@ All model use so far ran on the Google AI free tier: $0. The website and the lab
   - the reservation job, the shift's resume cap, and the fixes for all 40 SonarQube Cloud findings on main;
   - the brief's request log and job fields, the console progress lines, the report's attempt history, pull requests and slots, and a first draft of the report's new sections;
   - on 21 December, the three hardening fixes: the model-failure classifier and the error routes for a failed explanation, the preflight key check, and the run's saved candidate folder with the export check, plus a SonarQube finding in that code;
-  - on 21 December, the website: the data manifest read from `runs/`, the page shell, the stylesheet, every page, the three browser scripts, the static build and the preview server, and the two SonarQube findings in it;
+  - on 21 December, the website: the data manifest read from `runs/`, the page shell, the stylesheet, every page, the three browser scripts, the static build and the preview server, and the two SonarQube findings in it (its final visual refinement on 22 December was by OpenAI Codex, below);
   - on 21 and 22 December, the public experiment lab: the catalog that rebuilds and checks each candidate, the engine around the harness, the HTTP API, the command line, the lab page and its browser script.
 
-  Most sessions ran on Gemini 3.1 Flash Lite or 3.5 Flash Lite; some on Gemini 2.5 Flash, which Google served as 3.5 Flash Lite, and two on Gemini 3 Flash. At runtime, Tirion is also the repair agent the crew calls, on Gemini 3.5 Flash Lite.
+  Most sessions ran on Gemini 3.1 Flash Lite or 3.5 Flash Lite. A few turns ran on models that Google served as 3.5 Flash Lite (Gemini 2.5 Flash and `gemini-flash-lite-latest`), on Gemini 3 Flash, and on `gemini-flash-latest`, served as Gemini 3.8 Flash. At runtime, Tirion is also the repair agent the crew calls, on Gemini 3.5 Flash Lite.
 - **Omega** (Future AGI) is the runtime framework: the three agents, the workflows, the durable checkpoints, the tool journal and the controller lock. Omega's agents run on Gemini 3.5 Flash Lite.
 - **Gemini** (Google), on the free tier, is the model behind every Tirion session and every Omega agent.
-- **Claude, through Kiro**, supervised the Tirion sessions. It wrote each task prompt, reviewed every change, and wrote the acceptance tests, test fixtures, CI workflow, browser checks, evidence notes and documentation. Where review found defects, it made integration corrections and, for some modules, rewrote Tirion's draft. The commit messages say which, notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock, the shift loop, the rehearsal mode and the report's new sections (the night in numbers, the attempt list, the SonarQube column and the slot list). After Google stopped accepting the key on 20 December, it also made the one-line key pattern in the publisher that Tirion could not. On 21 December it stopped two Tirion sessions that edited files outside their task, one of them an acceptance test after a refused `git checkout` of it, reverted those edits, and added the `Edit(tests/**)` deny rule; later that day it added a deny rule for `git add` after a website session staged a file. For the website and the lab it wrote the acceptance tests and browser checks, made the layout and wording fixes the commits list, and rewrote the lab API's request handler and the request parser after two Tirion sessions left them broken. It wrote the Vercel build (`src/deploy/vercel.ts`) and its local server itself, when Google's free quota for every available model had run out or the model did not answer.
-- **ChatGPT and OpenAI Codex** (OpenAI) were used for ideation, competitive evaluation, planning, documentation and supervisory guidance. Codex also helped with dependency setup, the early documentation and the final visual refinement of the website, including the data-driven Apache ECharts graphs and the self-hosted Geist typeface.
+- **Claude, through Kiro**, supervised the Tirion sessions. It wrote each task prompt, reviewed every change, and wrote the acceptance tests, test fixtures, CI workflow, browser checks, evidence notes and documentation. Where review found defects, it made integration corrections and, for some modules, rewrote Tirion's draft. The commit messages say which, notably `runVerify`, the receipt sanitizer, the analysis polling, the controller lock, the shift loop, the rehearsal mode and the report's new sections (the night in numbers, the attempt list, the SonarQube column and the slot list). After Google stopped accepting the key on 20 December, it also made the one-line key pattern in the publisher that Tirion could not. On 21 December it stopped two Tirion sessions that edited files outside their task, one of them an acceptance test after a refused `git checkout` of it, reverted those edits, and added the `Edit(tests/**)` deny rule; later that day it added a deny rule for `git add` after a website session staged a file. For the website and the lab it wrote the acceptance tests and browser checks, made the layout and wording fixes the commits list, and rewrote the lab API's request handler and the request parser after two Tirion sessions left them broken. It wrote the Vercel build (`src/deploy/vercel.ts`) and its local server itself, when Google's free quota for every available model had run out or the model did not answer. On 22 and 23 December it ran the live validation drill, fixed one of its own tests that blocked correct repairs inside candidate checkouts (b09f053), restored narrow-screen styles, fixed the phone header padding (0170b77), and took the screenshots in this README from the production site with `tests/browser/screenshots.ts`.
+- **ChatGPT and OpenAI Codex** (OpenAI) were used for ideation, competitive evaluation, planning, documentation and supervisory guidance. Codex also helped with dependency setup and the early documentation. On 22 and 23 December, OpenAI Codex, running GPT-6, made the final visual refinement of the website (commits 6620ce4, 31326dd, dae6d04, d359fd2 and 1ccd37c): the typography, palette and art direction, the Apache ECharts campaign charts, the self-hosted Geist typeface, the lab's visual comparison of invoice counts, the step-by-step setup guide on the landing page, and the landing page's hero image, an archival-architecture picture the participant selected, made with an image-generation tool. It did not change the crew, the lab's engine or the evidence.
+- OpenAI Codex also implemented the full-screen six-step onboarding and dashboard handoff in `099c812`, verified it on the deployed site, and updated the README gallery and screenshot capture script.
 - **Kiro Crew** helped with the initial Git and tool setup.
 
 Do not put keys in the repository; `.env.example` lists the variable names only. Public evidence under `runs/` is sanitized: no keys, worktree paths or personal folders.
