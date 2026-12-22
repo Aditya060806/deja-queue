@@ -32,7 +32,12 @@ test.before(() => {
   buildVercelOutput({ root: ROOT, out, generatedAt: AT, revision: 'f'.repeat(40) });
   config = JSON.parse(fs.readFileSync(path.join(out, 'config.json'), 'utf8'));
 });
-test.after(() => { if (out) fs.rmSync(out, { recursive: true, force: true }); });
+// The function moves to its own folder when tsx is out of reach, so come back before removing it.
+// On Windows a worker process the harness just stopped can hold its files for a moment, so retry.
+test.after(() => {
+  process.chdir(ROOT);
+  if (out) fs.rmSync(out, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+});
 
 const fn = () => path.join(out, 'functions', 'api', 'lab', 'execute.func');
 const routesBefore = (handle: string) => { const i = config.routes.findIndex(r => r.handle === handle); return i === -1 ? config.routes : config.routes.slice(0, i); };
@@ -58,6 +63,15 @@ const inline = (html: string, tag: 'script' | 'style') => [...html.matchAll(tag 
 // git's blob id, to show each worker file is the reviewed one. Test code only.
 const gitBlobId = (content: string) => crypto.createHash('sha1').update(Buffer.concat([Buffer.from(`blob ${Buffer.byteLength(content)}\0`), Buffer.from(content, 'utf8')])).digest('hex');
 const directive = (csp: string, name: string) => csp.split(';').map(s => s.trim()).find(s => s.startsWith(name + ' ')) ?? '';
+// An installed package's manifest, found as Node finds it: in the nearest node_modules up the tree.
+// A candidate checkout has no node_modules of its own; its packages are linked beside it.
+function installedManifest(name: string): string {
+  for (let dir = ROOT; ; dir = path.dirname(dir)) {
+    const file = path.join(dir, 'node_modules', name, 'package.json');
+    if (fs.existsSync(file)) return file;
+    if (path.dirname(dir) === dir) throw new Error(`${name} is not installed; run npm ci`);
+  }
+}
 
 test('the output follows the Build Output API, version 3', () => {
   assert.strictEqual(config.version, 3);
@@ -147,7 +161,7 @@ test('the lab function holds the harness, the reviewed workers and the loader, a
   const blobs = [catalog.original.blob, ...new Set(catalog.candidates.map(c => c.worker.blob))].sort();
   assert.deepStrictEqual(fs.readdirSync(path.join(fn(), 'workers')).sort(), [...new Set(blobs)].map(b => `${b}.ts`).sort());
   for (const name of fs.readdirSync(path.join(fn(), 'workers'))) assert.strictEqual(gitBlobId(fs.readFileSync(path.join(fn(), 'workers', name), 'utf8')), name.replace(/\.ts$/, ''));
-  const tsx = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules', 'tsx', 'package.json'), 'utf8')).version;
+  const tsx = JSON.parse(fs.readFileSync(installedManifest('tsx'), 'utf8')).version;
   assert.strictEqual(JSON.parse(fs.readFileSync(path.join(fn(), 'node_modules', 'tsx', 'package.json'), 'utf8')).version, tsx);
   const own = walk(fn()).filter(f => !f.includes(`${path.sep}node_modules${path.sep}`));
   assert.ok(own.some(f => f.endsWith(`${path.sep}scenarios.js`)), 'the harness, compiled');

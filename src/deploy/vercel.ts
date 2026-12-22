@@ -145,8 +145,15 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 // The harness starts each worker with \`node --import tsx\`, which resolves tsx from the working
-// directory. On Vercel that is this folder already; anywhere else without tsx, move here.
-if (!fs.existsSync(path.join(process.cwd(), 'node_modules', 'tsx'))) process.chdir(__dirname);
+// directory and the folders above it, as Node does. On Vercel that is this folder already;
+// anywhere tsx cannot be found that way, move here.
+function tsxReachable(dir) {
+  for (let d = dir; ; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, 'node_modules', 'tsx'))) return true;
+    if (path.dirname(d) === d) return false;
+  }
+}
+if (!tsxReachable(process.cwd())) process.chdir(__dirname);
 let ready = null;
 function load() {
   ready = ready || (async () => {
