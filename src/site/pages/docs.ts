@@ -6,9 +6,46 @@ export function renderDocs(data: SiteData): string {
   const body = `<div class="page-head"><h1>Documentation</h1><p class="lede">How the crew works, how to run it and check its work, and what every evidence file holds.</p></div>
 <div class="docs grid-2">
   <nav class="toc" aria-label="On this page"><ul>
-    ${['architecture', 'stack', 'setup', 'commands', 'replay', 'recovery', 'evidence', 'limitations', 'disclosure', 'deployment'].map(id => `<li><a href="#${id}">${esc(id.charAt(0).toUpperCase() + id.slice(1))}</a></li>`).join('\n')}
+    ${[['modes', 'Two ways to use it'], ['lab', 'Experiment lab'], ['api', 'Lab API'], ...['architecture', 'stack', 'setup', 'commands', 'replay', 'recovery', 'evidence', 'limitations', 'disclosure', 'deployment'].map(id => [id, id.charAt(0).toUpperCase() + id.slice(1)])].map(([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`).join('\n')}
   </ul></nav>
   <div class="stack">
+    <section id="modes"><h2>Two ways to use it</h2><ul>
+      <li><strong><a href="../lab/">Public lab</a></strong>: runs the same crash experiments, the same harness and the published Tirion candidates on this site's server, for anyone, with no account and no key. No model is called.</li>
+      <li><strong><a href="../live/">Live workflow</a></strong>: the crew itself, three Omega agents on Gemini, Tirion writing the repair, the independent verifier and SonarQube Cloud, runs on the operator's machine with the operator's keys; this site publishes what it did.</li>
+    </ul></section>
+    <section id="lab"><h2>Experiment lab</h2><p>The lab calls <code>runScenario</code> from <code>src/experiments/scenarios.ts</code>, the same function the verifier uses. Each delivery starts the worker in a new child process and each run opens a new SQLite receiver ledger in a temporary folder that is removed afterwards.</p>
+    <p>It runs only worker files the supervisor reviewed, listed in <a href="${esc(githubBlob('runs/lab-review-20261221/approved-workers.json'))}">approved-workers.json</a> (<a href="${esc(githubBlob('runs/lab-review-20261221/NOTE.md'))}">how they were reviewed</a>): each candidate is rebuilt from its saved patch, the patch must match the SHA-256 its repair recorded, and the rebuilt file must match a reviewed SHA-256. It never runs code a visitor sends.</p>
+    ${cmd('npm run lab -- --action repair --scenario T03')}${cmd('npm run build:vercel')}${cmd('npm run preview:vercel')}</section>
+    <section id="api"><h2>Lab API</h2><div class="table-wrap"><table><thead><tr><th>Endpoint</th><th>Description</th></tr></thead><tbody>
+      <tr><td><code>GET /api/lab/scenarios</code></td><td>The seven scenarios as the harness defines them.</td></tr>
+      <tr><td><code>GET /api/lab/candidates</code></td><td>The reviewed candidates and their provenance.</td></tr>
+      <tr><td><code>POST /api/lab/execute</code></td><td>Runs one experiment, repair or verification.</td></tr>
+    </tbody></table></div><p>Request example:</p>
+<pre><code>{"action": "repair", "scenario": "T03", "seed": 1}</code></pre>
+    <dl>
+      <dt><code>action</code></dt><dd><code>experiment</code> (the original worker), <code>repair</code> (the original and a candidate) or <code>verify</code> (a candidate's frozen case and the seven controls, on both workers).</dd>
+      <dt><code>scenario</code></dt><dd>T01 to T07; T03 when left out. A verification uses the candidate's own case.</dd>
+      <dt><code>seed</code></dt><dd>A whole number from 1 to 999; 1 when left out.</dd>
+      <dt><code>candidate</code></dt><dd>A candidate id from <code>/api/lab/candidates</code>, for <code>repair</code> and <code>verify</code>; the newest verified T03 candidate when left out.</dd>
+    </dl>
+    <p>The answer is a <code>deja-queue/lab-result@1</code> document with an <code>executionId</code>, the <code>runs</code> with every delivery, request and invoice, and a <code>summary</code>.</p>
+    <p>Limits: at most 20 executions a minute from one address, 2 at a time with up to 4 waiting, a body of at most 2048 bytes, each execution stops after 20 seconds. A refused request gets HTTP 429 with a <code>Retry-After</code> header.</p>
+    <div class="table-wrap"><table><thead><tr><th>Error</th><th>Status</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td><code>invalid_json</code></td><td>400</td><td>The body is not valid JSON.</td></tr>
+      <tr><td><code>invalid_body</code></td><td>400</td><td>The body is not valid.</td></tr>
+      <tr><td><code>unknown_field</code></td><td>400</td><td>Unknown field in input.</td></tr>
+      <tr><td><code>invalid_action</code></td><td>400</td><td>Action must be experiment, repair or verify.</td></tr>
+      <tr><td><code>invalid_scenario</code></td><td>400</td><td>Scenario must be T01 to T07.</td></tr>
+      <tr><td><code>invalid_seed</code></td><td>400</td><td>Seed must be 1 to 999.</td></tr>
+      <tr><td><code>unknown_candidate</code></td><td>404</td><td>No reviewed candidate has that id.</td></tr>
+      <tr><td><code>candidate_not_used</code></td><td>400</td><td>Cannot use candidate for experiment.</td></tr>
+      <tr><td><code>unsupported_media_type</code></td><td>415</td><td>Send request as application/json.</td></tr>
+      <tr><td><code>body_too_large</code></td><td>413</td><td>Body is too large.</td></tr>
+      <tr><td><code>rate_limited</code></td><td>429</td><td>Too many runs.</td></tr>
+      <tr><td><code>busy</code></td><td>429</td><td>Lab is busy.</td></tr>
+      <tr><td><code>timeout</code></td><td>504</td><td>Execution timed out.</td></tr>
+      <tr><td><code>internal_error</code></td><td>500</td><td>The lab could not finish this run.</td></tr>
+    </tbody></table></div></section>
     <section id="architecture"><h2>Architecture</h2><p>A shift scheduler starts one Omega workflow per batch. Each workflow is a chain of steps, checkpointed to disk after every step:</p>
       <ol>${WORKFLOW_NODES.map(n => `<li><strong>${esc(n.label)}</strong>: ${esc(n.role)}</li>`).join('')}</ol>
       <p>Durability comes from Omega: write-through checkpoints, a tool journal so a finished step never repeats its effect, and a controller lock that a new controller takes over when the old one has died. <a href="../recovery/">See the recovery drills</a>.</p></section>
@@ -42,7 +79,7 @@ export function renderDocs(data: SiteData): string {
       <li><strong>ChatGPT and OpenAI Codex</strong> were used for ideation, planning, documentation and supervisory guidance, and Codex helped with dependency setup.</li>
       <li><strong>Kiro Crew</strong> helped with the initial Git and tool setup.</li>
     </ul><p>The full list is in the <a href="${esc(githubBlob(''))}#how-it-was-built-ai-disclosure">README</a>.</p></section>
-    <section id="deployment"><h2>Deployment</h2><p>The site is generated from <code>runs/</code> at build time. A new published run appears after the next deployment. It never runs a command or calls a model.</p>${cmd('npm run build:site')}${cmd('npm run preview:site')}<p>Vercel builds it with the settings in <code>vercel.json</code> and serves the <code>dist</code> folder. GitHub Pages serves the same build as a fallback.</p></section>
+    <section id="deployment"><h2>Deployment</h2><p>Vercel builds the site and the lab's function with <code>npm run build:vercel</code> (the Build Output API), the morning reports keep their own inline code under a policy that admits it by hash, and GitHub Pages serves the same pages without the lab's API.</p>${cmd('npm run build:vercel')}${cmd('npm run preview:vercel')}<p>GitHub Pages serves the static build alone:</p>${cmd('npm run build:site')}${cmd('npm run preview:site')}</section>
   </div>
 </div>`;
   return page({ title: 'Documentation', description: 'How Déjà Queue works, how to run it, and what its evidence files hold.', depth: 1, section: 'docs', body, data });
