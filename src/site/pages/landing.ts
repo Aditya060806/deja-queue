@@ -14,7 +14,7 @@ export function heroSection(data: SiteData): string {
   <div>
     <h1>One order. Two invoices.</h1>
     <p class="lede">Déjà Queue discovers dangerous retries, repairs the underlying worker and independently verifies the fix while you sleep.</p>
-    <div class="page-actions"><a class="btn btn-primary" href="dashboard/">Explore Dashboard</a> <a class="btn btn-ghost" href="demo/">View Demo</a></div>
+    <div class="page-actions"><a class="btn btn-primary" href="lab/">Run an experiment</a> <a class="btn btn-ghost" href="dashboard/">Explore dashboard</a></div>
   </div>`;
   
   if (K && L && I1 && D1 && I2 && D2) {

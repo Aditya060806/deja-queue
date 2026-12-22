@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSiteData } from './data.js';
+import { renderLab } from './pages/lab.js';
+import { loadCatalog } from '../lab/catalog.js';
 import { renderLanding } from './pages/landing.js';
 import { renderDashboard } from './pages/dashboard.js';
 import { renderWorkflowsIndex } from './pages/workflows.js';
@@ -49,7 +51,8 @@ export function buildSite(options: BuildOptions): { pages: string[]; data: Retur
   const assetFiles = [
     path.join(thisDir, 'styles', 'site.css'),
     path.join(thisDir, 'client', 'site.js'),
-    path.join(thisDir, 'client', 'player.js')
+    path.join(thisDir, 'client', 'player.js'),
+    path.join(thisDir, 'client', 'lab.js')
   ];
   for (const f of assetFiles) {
     if (fs.existsSync(f)) {
@@ -68,6 +71,7 @@ export function buildSite(options: BuildOptions): { pages: string[]; data: Retur
   };
 
   addPage('index.html', renderLanding(data));
+  addPage('lab/index.html', renderLab(data, loadCatalog(root)));
   addPage('dashboard/index.html', renderDashboard(data));
   addPage('workflows/index.html', renderWorkflowsIndex(data));
   addPage('runs/index.html', renderRunsIndex(data));

@@ -50,8 +50,8 @@ test('the landing page leads with the problem, a real ledger and two working act
   const html = renderLanding(data());
   assert.match(html, /<title>One order\. Two invoices\. · Déjà Queue<\/title>/);
   assert.deepStrictEqual([...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map(m => m[1].trim()), ['One order. Two invoices.']);
-  assert.match(html, /<a class="btn btn-primary" href="dashboard\/">Explore Dashboard<\/a>/);
-  assert.match(html, /<a class="btn btn-ghost" href="demo\/">View Demo<\/a>/);
+  assert.match(html, /<a class="btn btn-primary" href="lab\/">Run an experiment<\/a>/);
+  assert.match(html, /<a class="btn btn-ghost" href="dashboard\/">Explore dashboard<\/a>/);
   const lede = /<p class="lede">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
   assert.strictEqual(visibleText(lede).trim(), 'Déjà Queue discovers dangerous retries, repairs the underlying worker and independently verifies the fix while you sleep.', 'the line the participant asked for');
   const words = visibleText(lede).trim().split(' ').filter(Boolean).length;
