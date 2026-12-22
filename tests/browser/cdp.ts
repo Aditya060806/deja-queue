@@ -168,10 +168,11 @@ export const FOCUSED = `(() => {
     focusVisible: el.matches(':focus-visible'),
     outline: s.outlineStyle + ' ' + s.outlineWidth,
     // A focusable scroll region taller than the screen below the sticky header, or wider than the
-    // screen, cannot fit in it; its top-left corner must be on screen. Anything smaller must be wholly
-    // on screen.
+    // screen, cannot fit in it: it must cross the screen with its left edge on it (browsers centre a
+    // focused element, so a region taller than the screen starts above it). Anything smaller must be
+    // wholly on screen.
     inViewport: r.width > 0 && r.height > 0 && (r.height > innerHeight - 160 || r.width > innerWidth
-      ? r.top >= -1 && r.top < innerHeight && r.left >= -1 && r.left < innerWidth
+      ? r.top < innerHeight && r.bottom > 0 && r.left >= -1 && r.left < innerWidth
       : r.top >= -1 && r.bottom <= innerHeight + 2 && r.left >= -1 && r.right <= innerWidth + 2)
   };
 })()`;

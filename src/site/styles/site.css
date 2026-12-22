@@ -708,10 +708,63 @@ input::placeholder {
    margin: 6px 0 12px;
 }
 
+/* Table header cells: one line each, so that a wide table scrolls in its frame instead of wrapping. */
+th {
+   text-align: left;
+   color: var(--text-3);
+   font-weight: 600;
+   font-size: 13px;
+   padding: 10px 12px;
+   border-bottom: 1px solid var(--line);
+   background: var(--night-2);
+   white-space: nowrap;
+}
+
+/* The slot timeline: a row of small equal blocks, one per slot, each a link to its row. */
+.slots {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 4px;
+   list-style: none;
+   margin: 0;
+   padding: 0;
+}
+.slots li {
+   width: 18px;
+   height: 18px;
+   border-radius: 3px;
+   border: 1px solid var(--line-strong);
+}
+.slots li.ok {
+   background: var(--ok);
+}
+.slots li.bad {
+   background: var(--bad);
+}
+.slots li.wait {
+   background: var(--wait);
+}
+.slots li.none {
+   background: var(--night-2);
+}
 .slots li a {
    display: block;
    width: 100%;
    height: 100%;
+}
+.slots li a:focus-visible {
+   outline: 2px solid var(--text);
+   outline-offset: 2px;
+}
+
+/* Any preformatted block scrolls inside its column instead of widening the page. */
+pre {
+   max-width: 100%;
+   overflow-x: auto;
+}
+dd, dt, .timeline > li {
+   min-width: 0;
+   overflow-wrap: anywhere;
 }
 
 .slots li:focus-within {
@@ -1464,6 +1517,12 @@ ul.files {
    .filters {
       flex-direction: column;
       align-items: stretch;
+   }
+
+   /* On a phone a table keeps ids, times and badges on one line and scrolls sideways in its frame. */
+   .table-wrap td code, .table-wrap td time, .table-wrap .badge {
+      white-space: nowrap;
+      overflow-wrap: normal;
    }
 
    /* Text fields and lists fill the column; radio buttons keep their own size beside their labels. */
