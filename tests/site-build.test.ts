@@ -36,7 +36,7 @@ process.on('exit', () => {
 
 test('the build writes every route, asset and copied evidence file', () => {
   const { pages, data } = site();
-  for (const rel of ['index.html', 'lab/index.html', 'dashboard/index.html', 'workflows/index.html', 'runs/index.html', 'incidents/index.html', 'recovery/index.html', 'demo/index.html', 'docs/index.html', '404.html', 'assets/site.css', 'assets/site.js', 'assets/player.js', 'assets/lab.js', 'data/site.json', '.nojekyll']) {
+  for (const rel of ['index.html', 'lab/index.html', 'live/index.html', 'dashboard/index.html', 'workflows/index.html', 'runs/index.html', 'incidents/index.html', 'recovery/index.html', 'demo/index.html', 'docs/index.html', '404.html', 'assets/site.css', 'assets/site.js', 'assets/player.js', 'assets/lab.js', 'data/site.json', '.nojekyll']) {
     assert.ok(fs.existsSync(path.join(out, rel)), `writes ${rel}`);
   }
   for (const run of data.runs) {

@@ -33,7 +33,7 @@ test('the lab is a section of the site with its own heading, and says what it ru
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>|<style|\sstyle=|\son[a-z]+=/i, 'no inline code');
   assert.match(html, /child process/i, 'it says how each delivery runs');
   assert.match(html, /no (account|key)/i);
-  assert.ok(html.includes('href="../dashboard/"'), 'it links the published live campaigns');
+  assert.ok(html.includes('href="../live/"'), 'it links the live workflow');
   assert.match(html, /<noscript>[\s\S]*npm run lab[\s\S]*<\/noscript>/, 'without a script it gives the local command');
 });
 

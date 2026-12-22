@@ -3,10 +3,11 @@ import type { SiteData } from './data.js';
 export const REPO = 'https://github.com/Aditya060806/deja-queue';
 export const SONAR = 'https://sonarcloud.io/summary/new_code?id=Aditya060806_deja-queue';
 
-export type Section = 'home' | 'lab' | 'dashboard' | 'workflows' | 'runs' | 'incidents' | 'recovery' | 'demo' | 'docs' | 'none';
+export type Section = 'home' | 'lab' | 'live' | 'dashboard' | 'workflows' | 'runs' | 'incidents' | 'recovery' | 'demo' | 'docs' | 'none';
 
 export const NAV: ReadonlyArray<{ section: Section; label: string; path: string }> = [
   { section: 'lab', label: 'Lab', path: 'lab/' },
+  { section: 'live', label: 'Live', path: 'live/' },
   { section: 'dashboard', label: 'Dashboard', path: 'dashboard/' },
   { section: 'workflows', label: 'Workflows', path: 'workflows/' },
   { section: 'runs', label: 'Runs', path: 'runs/' },

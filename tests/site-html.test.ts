@@ -58,8 +58,8 @@ test('every page has the same shell: language, security policy, title, skip link
   assert.doesNotMatch(html, /\u2014/, 'no em dash in the shell');
 });
 
-test('the navigation lists the eight sections in order, the lab first, and the home page marks none of them', () => {
-  assert.deepStrictEqual(NAV.map(n => n.path), ['lab/', 'dashboard/', 'workflows/', 'runs/', 'incidents/', 'recovery/', 'demo/', 'docs/']);
+test('the navigation lists the nine sections in order, the lab and the live workflow first, and the home page marks none of them', () => {
+  assert.deepStrictEqual(NAV.map(n => n.path), ['lab/', 'live/', 'dashboard/', 'workflows/', 'runs/', 'incidents/', 'recovery/', 'demo/', 'docs/']);
   const home = page({ title: 'One order. Two invoices.', description: 'd', depth: 0, section: 'home', body: '<h1>x</h1>', data: DATA });
   assert.doesNotMatch(home, /aria-current/);
   assert.match(home, /<link rel="stylesheet" href="assets\/site\.css">/);

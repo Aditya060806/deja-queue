@@ -23,7 +23,7 @@ export function renderLab(data: SiteData, catalog: LabCatalog): string {
       </section>
       <section class="card">
         <h3>Live workflow</h3>
-        <p>Omega agents, Tirion, Gemini and SonarQube Cloud on the operator&#39;s machine; <a href="../dashboard/">published campaigns</a>.</p>
+        <p>Omega agents, Tirion, Gemini and SonarQube Cloud on the operator&#39;s machine; <a href="../live/">published campaigns</a>.</p>
       </section>
     </div>
 

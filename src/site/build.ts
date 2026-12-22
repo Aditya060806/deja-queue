@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildSiteData } from './data.js';
 import { renderLab } from './pages/lab.js';
 import { loadCatalog } from '../lab/catalog.js';
+import { renderLive } from './pages/live.js';
 import { renderLanding } from './pages/landing.js';
 import { renderDashboard } from './pages/dashboard.js';
 import { renderWorkflowsIndex } from './pages/workflows.js';
@@ -71,6 +72,7 @@ export function buildSite(options: BuildOptions): { pages: string[]; data: Retur
   };
 
   addPage('index.html', renderLanding(data));
+  addPage('live/index.html', renderLive(data));
   addPage('lab/index.html', renderLab(data, loadCatalog(root)));
   addPage('dashboard/index.html', renderDashboard(data));
   addPage('workflows/index.html', renderWorkflowsIndex(data));
