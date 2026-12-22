@@ -180,4 +180,6 @@ export const FOCUSED = `(() => {
 // or a hidden panel is not rendered, so it is not expected.
 export const EXPECTED = `[...document.querySelectorAll('a[href], button, select, summary, input, textarea, [tabindex]')]
   .filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length > 0)
+  // A radio group is one Tab stop, its checked button; the arrow keys move inside the group.
+  .filter(el => !(el.type === 'radio' && !el.checked && el.form && [...el.form.elements].some(o => o.type === 'radio' && o.name === el.name && o.checked)))
   .map(el => { const parts = []; let n = el; while (n && n !== document.body) { const p = n.parentElement; if (!p) break; parts.unshift([...p.children].indexOf(n)); n = p; } return parts.join('.'); })`;
