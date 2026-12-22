@@ -59,7 +59,7 @@ export function buildSite(options: BuildOptions): { pages: string[]; data: Retur
     path.join(thisDir, 'client', 'charts.js'),
     path.join(thisDir, 'client', 'player.js'),
     path.join(thisDir, 'client', 'lab.js'),
-    path.join(thisDir, 'media', 'night-viaduct.jpg')
+    path.join(thisDir, 'media', 'midnight-archive.jpg')
   ];
   for (const f of assetFiles) {
     if (fs.existsSync(f)) {

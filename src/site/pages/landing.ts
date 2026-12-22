@@ -8,7 +8,7 @@ export function heroSection(data: SiteData): string {
   const reg = K?.regression;
 
   let body = `<section class="hero grid-2 landing-hero">
-  <img class="hero-art" src="assets/night-viaduct.jpg" alt="" fetchpriority="high" width="1672" height="941">
+  <img class="hero-art" src="assets/midnight-archive.jpg" alt="" fetchpriority="high" width="1672" height="941">
   <div class="hero-copy">
     <h1>One order. Two invoices.</h1>
     <p class="lede">Déjà Queue discovers dangerous retries, repairs the underlying worker and independently verifies the fix while you sleep.</p>

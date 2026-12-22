@@ -1,18 +1,18 @@
 :root {
-   --night-0: #101113;
-   --night-1: #18191d;
-   --night-2: #202227;
-   --line: #303239;
-   --line-strong: #474a55;
-   --text: #f0f1f5;
-   --text-2: #c7cad5;
-   --text-3: #a1a6b2;
-   --lamp: #aebaff;
-   --lamp-ink: #181d37;
-   --ok: #72d8af;
-   --bad: #ff9f9c;
-   --wait: #eac283;
-   --none: #a3adbe;
+   --night-0: #151a17;
+   --night-1: #1b231e;
+   --night-2: #252d25;
+   --line: #35423a;
+   --line-strong: #4b5b4d;
+   --text: #f1eee5;
+   --text-2: #d0d2c6;
+   --text-3: #a9b3a4;
+   --lamp: #bdc99e;
+   --lamp-ink: #19231a;
+   --ok: #92d4ad;
+   --bad: #f2a59a;
+   --wait: #e4b57f;
+   --none: #aab8aa;
    --radius: 10px;
    --sans: "Geist Variable", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
@@ -1612,10 +1612,10 @@ body.app .nav a:hover {
    font-weight: 550;
 }
 
-.badge.ok { background: rgb(114 216 175 / .09); border-color: rgb(114 216 175 / .27); }
-.badge.bad { background: rgb(255 159 156 / .09); border-color: rgb(255 159 156 / .27); }
-.badge.wait { background: rgb(234 194 131 / .09); border-color: rgb(234 194 131 / .27); }
-.badge.none { background: rgb(163 173 190 / .09); border-color: rgb(163 173 190 / .27); }
+.badge.ok { background: rgb(146 212 173 / .09); border-color: rgb(146 212 173 / .27); }
+.badge.bad { background: rgb(242 165 154 / .09); border-color: rgb(242 165 154 / .27); }
+.badge.wait { background: rgb(228 181 127 / .09); border-color: rgb(228 181 127 / .27); }
+.badge.none { background: rgb(170 184 170 / .09); border-color: rgb(170 184 170 / .27); }
 
 .page-head {
    margin-bottom: 26px;
