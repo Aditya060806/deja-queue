@@ -87,8 +87,8 @@ Run in a private window with no account, first at desktop size (1440×900), then
 
 | ID | Step | Expected |
 |---|---|---|
-| J01 | Open https://deja-queue.vercel.app/ | "One order. Two invoices.", with "Run an experiment" and "Explore dashboard" |
-| J02 | Click "Run an experiment" | The lab, with T03 selected and seed 1; the scenarios and the run buttons are visible without scrolling at desktop size |
+| J01 | Open https://deja-queue.vercel.app/ | "One order. Two invoices.", with "Begin setup", "Explore dashboard" and "Run an experiment without setup", and the recorded ledgers: 2 invoices from the original worker, 1 from Tirion's repair |
+| J02 | Click "Run an experiment without setup" | The lab, with T03 selected and seed 1; the scenarios and the run buttons are visible without scrolling at desktop size |
 | J03 | Click "Run experiment" | FAIL: 2 invoices where 1 is expected, with the delivery timeline and the point where the worker process was killed |
 | J04 | Click "Run again" | The same request runs again: a new duration and new run time, the same verdict |
 | J05 | Click "Test repair" | Original 2 invoices (FAIL), repaired candidate 1 (PASS) |
@@ -104,8 +104,31 @@ Run in a private window with no account, first at desktop size (1440×900), then
 | J15 | Run that command in a fresh clone after `npm ci` | The same verdict and invoice counts |
 | J16 | Open the candidate's evidence links | The receipt, frozen case, patch, pull request and SonarQube Cloud analysis open signed out |
 | J17 | Click "Reset" | The form returns to T03 and seed 1, and the results clear |
-| J18 | Open Dashboard | The latest shift, its cases and its pull requests |
+| J18 | Open Dashboard | The latest shift with four headline numbers, its slot and verdict charts, its review queue and its pull requests; the campaign switch changes all of them |
 | J19 | Open Live | The crew's latest published run and the commands to run it; nothing on the page starts a run |
 | J20 | Open Docs | The lab API and the setup commands |
 | J21 | Use only the keyboard on the lab | Every control is reachable with visible focus; results are announced |
 | J22 | Repeat J02–J09 at phone width | No horizontal scrolling; buttons and tables stay usable |
+| J23 | Back on the landing page, click "Begin setup" | A full-screen guide on step 1 of 6, "Check your tools", with its progress, the step list and Back disabled |
+| J24 | Click Continue through the six steps, then Back once | Check your tools, Get the project, See the failure and the fix, Connect the coding agents, Let the crew investigate, Resume and review the evidence; each shows its commands with a copy button, and Back returns one step |
+| J25 | On step 6 click "Open dashboard"; then open `/#setup` and use Close, "Skip to dashboard" and "Try the no-key experiment lab" in turn | The dashboard opens; `/#setup` opens the guide directly; Close returns to the landing page, Skip opens the dashboard and the lab link opens the lab |
+
+### Release verification, 23 December 2026
+
+Recorded while preparing the submission, on the release commit, the last on main. 099c812 is the last commit that changed the website; af574bb and the release commit change only documents, the screenshots and their script, and two lab tests.
+
+| Check | Result |
+|---|---|
+| GitHub Actions | Runs that a newer push cancelled count as nothing: those of 0170b77, dae6d04, d359fd2, 1ccd37c and 099c812 were cancelled. On af574bb the Ubuntu unit tests passed (284 of 284), but on Windows one lab test failed: verifying a rejected candidate took 20.4 s against the lab's 20-second deadline. In the integration tests, where several candidate suites run at once, the same deadline failed the candidates' own test suites, so 8 of 19 failed. The release commit gives the lab's engine and API tests a two-minute deadline; the deployed lab keeps 20 seconds, and on Vercel a verification takes about 5 s. At the release commit, CI passed: typecheck, 284 unit tests and the labelled reproduction on Windows and Ubuntu, and 19 of 19 integration tests on Windows |
+| Local checks before the release push | `npm run typecheck` exits 0; the unit tests, one file at a time, 284 of 284 (run in parallel they ran out of memory on this machine); `npm run reproduce` exits 1 with 2 invoices |
+| SonarQube Cloud | Quality gate OK at the release commit, 0 open issues and 0 security hotspots to review. 56 findings on main closed as fixed since the first analysis on 19 December: Tirion fixed 54, the supervisor 1 in its Vercel build script, and OpenAI Codex 1 in its setup page (`typescript:S7727`, raised on dae6d04 and fixed in d359fd2). The gate changed four times: red on 2622f9a and green again on 60070ba, red on dae6d04 and green again on d359fd2 |
+| Production | https://deja-queue.vercel.app/ serves the release commit (its `data/site.json` names the revision). GitHub Pages serves 099c812, because its workflow runs only when the website or the evidence changes |
+| The lab on production, through its API | A fresh T03 experiment: FAIL, 2 invoices, the first delivery `crashed_post_commit`. Test repair with PR #21's candidate: 2 invoices, then 1. Its verification: PASS, matching the record, in about 5 s. The rejected candidate `night-20261219/T04-s1/a1`: still 2 invoices on T03, and its verification FAILs, matching the record |
+| Judge journey in a fresh browser profile | `node --import tsx tests/browser/site-browser.ts --origin https://deja-queue.vercel.app/`: every page at 360, 720 and 1440 px by keyboard (42 results), and all 20 interactions passed: the full-screen setup and its handoff to the dashboard, the campaign switch, the run and incident filters, the workflow tabs, the attempts, the demo player, the not-found page, the trailing-slash redirect, the morning report and the lab's ten steps |
+| Guided setup, at desktop and phone size | J23–J25: Begin setup opens step 1 of 6 with Back disabled; Continue and Back move through the six steps and their commands; "Open dashboard" hands over to the dashboard; `/#setup`, Close, "Skip to dashboard" and "Try the no-key experiment lab" work. On the phone, the dashboard's campaign switch redraws both charts, and the lab's experiment, repair, verification and rejected candidate fit the screen |
+| GitHub Pages fallback | The lab page says "The site has no lab server. Use the Vercel-hosted lab instead.", links https://deja-queue.vercel.app/lab/ and disables the run buttons |
+| Screenshots | `node --import tsx tests/browser/screenshots.ts --origin https://deja-queue.vercel.app/ --out docs/images`: eleven images, taken on the deployed 099c812 and each checked for what its caption says: `landing.jpg`, `setup-guide.png`, `dashboard.png`, `dashboard-mobile.png`, `workflow-explorer.png`, `incident-receipt.png`, `recovery-explorer.png`, `morning-report.png`, `tirion-session.png`, `lab-before.png` and `lab-repair-result.png`, which follows a fresh T03 experiment (2 invoices) and repair test (2, then 1) |
+| The video's pull-the-plug method, without a key | In an ASCII-path checkout of d359fd2 (the commits after it change only the website, tests and documents), `npm run investigate -- --run plug-close-20261223b --scenarios T06 --rehearsal` ran in its own window; when `verify` started, the window was closed. No process of the run survived, and `npm run resume` took over the lock (`owner reclaimed`) and finished the batch with no finished step repeated |
+| Labelled faulty sample | `npm run reproduce` exits 1 with 2 invoices; `src/worker/child-worker.ts` on main is still the reviewed original (blob `afcac579`) |
+| Draft pull requests | 21 open drafts, 0 merged; SonarQube Cloud's gate is OK on all 21 |
+| Links | Every link and image in README.md, SUBMISSION.md, TEST-PLAN.md and todo.md answered 200 without signing in |

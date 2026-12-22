@@ -40,7 +40,9 @@ test.after(async () => {
 async function serve(options: Partial<LabHandlerOptions> = {}): Promise<{ url: string; tmpRoot: string }> {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'dq-lab-http-runs-'));
   roots.push(tmpRoot);
-  const handler = createLabHandler({ catalog, workers, tmpRoot, ...options });
+  // The deployed lab gives a run 20 seconds; on a slow runner a verification can take longer, so the
+  // tests allow two minutes unless they set a deadline themselves.
+  const handler = createLabHandler({ catalog, workers, tmpRoot, deadlineMs: 120_000, ...options });
   const server = http.createServer((req, res) => { void handler(req, res); });
   servers.push(server);
   await new Promise<void>(r => server.listen(0, '127.0.0.1', () => r()));

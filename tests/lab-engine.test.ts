@@ -30,7 +30,10 @@ test.after(() => {
   fs.rmSync(workerDir, { recursive: true, force: true });
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 });
-const ctx = (extra: Record<string, unknown> = {}) => ({ catalog, workers, tmpRoot, ...extra });
+// The deployed lab gives a run 20 seconds. These tests check results, not speed: on a slow Windows
+// runner one verification took 20.4 s, so they allow two minutes. The deadline test sets its own.
+const TEST_DEADLINE_MS = 120_000;
+const ctx = (extra: Record<string, unknown> = {}) => ({ catalog, workers, tmpRoot, deadlineMs: TEST_DEADLINE_MS, ...extra });
 const run = (body: unknown) => runLab(parseLabRequest(body, catalog), ctx());
 const byKey = (r: LabResult, key: string): LabRun => {
   const found = r.runs.find(x => x.key === key);
@@ -199,7 +202,7 @@ test('a run that passes its deadline is reported as a timeout, and still cleans 
     assert.strictEqual(err.status, 504);
     return true;
   });
-  const until = Date.now() + 30000;
+  const until = Date.now() + TEST_DEADLINE_MS;
   while (fs.readdirSync(tmpRoot).length > 0 && Date.now() < until) await new Promise(r => setTimeout(r, 200));
   assert.deepStrictEqual(fs.readdirSync(tmpRoot), [], 'the folder goes once the runs it started have stopped');
 });
