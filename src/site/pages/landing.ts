@@ -1,16 +1,19 @@
 import { SiteData, LedgerInvoice } from '../data.js';
 import { page, esc, githubBlob, REPO, SONAR, formatInt, formatDuration, formatUtc } from '../html.js';
 import { WORKFLOW_NODES, metric, cmd, featuredCase, caseLedger, latestShift, qualifyingRun } from '../parts.js';
+import { setupSection } from './setup.js';
 
 export function heroSection(data: SiteData): string {
   const K = featuredCase(data);
   const reg = K?.regression;
 
-  let body = `<section class="hero grid-2">
-  <div>
+  let body = `<section class="hero grid-2 landing-hero">
+  <img class="hero-art" src="assets/night-viaduct.jpg" alt="" fetchpriority="high" width="1672" height="941">
+  <div class="hero-copy">
     <h1>One order. Two invoices.</h1>
     <p class="lede">Déjà Queue discovers dangerous retries, repairs the underlying worker and independently verifies the fix while you sleep.</p>
     <div class="page-actions"><a class="btn btn-primary" href="lab/">Run an experiment</a> <a class="btn btn-ghost" href="dashboard/">Explore dashboard</a></div>
+    <a class="setup-link" href="#setup">Set up Déjà Queue locally</a>
   </div>`;
 
   if (K && reg?.original && reg?.candidate) {
@@ -133,6 +136,7 @@ export function evidenceSection(data: SiteData): string {
 export function renderLanding(data: SiteData): string {
   const body = [
     heroSection(data),
+    setupSection(),
     problemSection(data),
     crewSection(),
     resultsSection(data),
@@ -140,5 +144,5 @@ export function renderLanding(data: SiteData): string {
     evidenceSection(data)
   ].join('');
 
-  return page({ title: 'One order. Two invoices.', description: 'Déjà Queue discovers dangerous retries, repairs the underlying worker and independently verifies the fix while you sleep.', depth: 0, section: 'home', body, data });
+  return page({ title: 'One order. Two invoices.', description: 'Déjà Queue discovers dangerous retries, repairs the underlying worker and independently verifies the fix while you sleep.', depth: 0, section: 'home', body, data, scripts: ['setup.js'], styles: ['landing.css'] });
 }

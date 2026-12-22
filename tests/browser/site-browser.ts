@@ -106,6 +106,25 @@ type Check = { name: string; run: (cdp: Cdp, origin: string) => Promise<string |
 
 // Each interaction returns null when it worked, or what went wrong.
 const CHECKS: Check[] = [
+  { name: 'the landing setup changes steps, terminal choices and progress without leaving the page', run: async (cdp, origin) => {
+    await open(cdp, origin);
+    const state = () => evaluate<Json>(cdp, "({step: document.querySelector('[data-setup-progress]').value, visible: document.querySelectorAll('[data-setup-panel]:not([hidden])').length, command: document.querySelector('[data-setup-panel]:not([hidden]) [data-setup-command]').textContent})");
+    const initial = await state();
+    if (initial.step !== 1 || initial.visible !== 1) return `bad initial setup state: ${JSON.stringify(initial)}`;
+    await evaluate(cdp, "document.querySelector('[data-setup-select=\"3\"]').click()");
+    await evaluate(cdp, "document.querySelector('[data-setup-panel]:not([hidden]) [data-setup-choice]:last-child').click()");
+    const credentials = await state();
+    if (credentials.step !== 4 || !credentials.command.includes('export GEMINI_API_KEY')) return 'the credential step did not select the macOS / Linux command';
+    await evaluate(cdp, "document.querySelector('[data-setup-next]').click(); document.querySelector('[data-setup-panel]:not([hidden]) [data-setup-choice]:last-child').click()");
+    const shift = await state();
+    if (shift.step !== 5 || !shift.command.includes('npm run shift') || shift.command.includes('npm run investigate')) return 'the setup did not select the overnight command independently';
+    await evaluate(cdp, "document.querySelector('[data-setup-next]').click(); document.querySelector('[data-setup-panel]:not([hidden]) [data-setup-choice]:last-child').click()");
+    const report = await state();
+    if (report.step !== 6 || !report.command.includes('npm run report')) return 'the report command was not available on the last step';
+    await evaluate(cdp, "document.querySelector('[data-setup-back]').click(); document.querySelector('[data-setup-next]').click(); document.querySelector('[data-setup-next]').click()");
+    const reset = await state();
+    return reset.step === 1 && reset.visible === 1 ? null : 'the setup did not restart correctly';
+  } },
   { name: 'the campaign switch shows one campaign and keeps it in the address', run: async (cdp, origin) => {
     await open(cdp, `${origin}dashboard/`);
     const ids = await evaluate<string[]>(cdp, "[...document.querySelectorAll('[data-switch-panel]')].map(p => p.dataset.switchPanel)");

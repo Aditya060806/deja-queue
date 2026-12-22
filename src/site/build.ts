@@ -53,10 +53,13 @@ export function buildSite(options: BuildOptions): { pages: string[]; data: Retur
   const assetFiles = [
     path.join(thisDir, 'styles', 'site.css'),
     path.join(thisDir, 'styles', 'fonts.css'),
+    path.join(thisDir, 'styles', 'landing.css'),
     path.join(thisDir, 'client', 'site.js'),
+    path.join(thisDir, 'client', 'setup.js'),
     path.join(thisDir, 'client', 'charts.js'),
     path.join(thisDir, 'client', 'player.js'),
-    path.join(thisDir, 'client', 'lab.js')
+    path.join(thisDir, 'client', 'lab.js'),
+    path.join(thisDir, 'media', 'night-viaduct.jpg')
   ];
   for (const f of assetFiles) {
     if (fs.existsSync(f)) {

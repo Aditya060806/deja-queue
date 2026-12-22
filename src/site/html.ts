@@ -40,6 +40,7 @@ export interface PageOptions {
   body: string;
   data: Pick<SiteData, 'generatedAt' | 'revision'>;
   scripts?: string[];
+  styles?: string[];
   base?: string;
 }
 
@@ -52,6 +53,7 @@ export function page(o: PageOptions): string {
   }).join('\n');
 
   const scripts = (o.scripts ?? []).map(s => `<script type="module" src="${P}assets/${esc(s)}"></script>`).join('\n');
+  const styles = (o.styles ?? []).map(s => `<link rel="stylesheet" href="${P}assets/${esc(s)}">`).join('\n');
   const revisionHtml = o.data.revision
     ? `, commit <a href="${esc(REPO)}/commit/${esc(o.data.revision)}"><code>${shortSha(o.data.revision)}</code></a>.`
     : '.';
@@ -67,6 +69,7 @@ export function page(o: PageOptions): string {
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="${P}assets/fonts.css">
 <link rel="stylesheet" href="${P}assets/site.css">
+${styles}
 <script type="module" src="${P}assets/site.js"></script>
 ${scripts}
 </head>

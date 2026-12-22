@@ -76,7 +76,7 @@ export function renderDocs(data: SiteData): string {
       <li><strong>Omega</strong> (Future AGI) runs the three agents, the workflows, the checkpoints and the controller lock.</li>
       <li><strong>Gemini</strong> (Google), on the free tier, is the model behind every Tirion session and every Omega agent.</li>
       <li><strong>Claude, through Kiro</strong>, supervised Tirion: it wrote the task prompts, the acceptance tests and the documents, reviewed every change and made the corrections the commit messages name.</li>
-      <li><strong>ChatGPT and OpenAI Codex</strong> were used for ideation, planning, documentation and supervisory guidance, and Codex helped with dependency setup.</li>
+      <li><strong>ChatGPT and OpenAI Codex</strong> were used for ideation, planning, documentation and supervisory guidance. Codex also refined the frontend, added the guided setup and generated the original landing imagery with the image generation tool.</li>
       <li><strong>Kiro Crew</strong> helped with the initial Git and tool setup.</li>
     </ul><p>The full list is in the <a href="${esc(githubBlob(''))}#how-it-was-built-ai-disclosure">README</a>.</p></section>
     <section id="deployment"><h2>Deployment</h2><p>Vercel builds the site and the lab's function with <code>npm run build:vercel</code> (the Build Output API), the morning reports keep their own inline code under a policy that admits it by hash, and GitHub Pages serves the same pages without the lab's API.</p>${cmd('npm run build:vercel')}${cmd('npm run preview:vercel')}<p>GitHub Pages serves the static build alone:</p>${cmd('npm run build:site')}${cmd('npm run preview:site')}</section>
