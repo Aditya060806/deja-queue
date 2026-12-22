@@ -54,21 +54,35 @@ test('the command center offers every shift, newest first, with one panel each',
   for (const id of options) assert.ok(html.includes(`data-switch-panel="${id}"`));
 });
 
-test('a campaign panel shows the run\'s own numbers, its source and when it was published', () => {
+function facts(html: string): Record<string, string> {
+  return Object.fromEntries([...html.matchAll(/data-fact="([a-zA-Z]+)">([^<]*)</g)].map(m => [m[1], m[2]]));
+}
+
+test('a campaign panel leads with four numbers, then the facts behind them, its source and when it was published', () => {
   const html = renderDashboard(data());
   const night = panel(html, 'night-20261219');
-  assert.deepStrictEqual(metrics(night), {
-    duration: '7 h 0 min', slots: '21 of 21', experiments: '6', failuresReproduced: '5', repairsVerified: '4',
-    rejectedAttempts: '4', rechecks: '15 of 15', analysesPassed: '4', needsYou: String(run('night-20261219').model?.needsYou.length)
-  });
+  const kpis = /<ul class="kpis">([\s\S]*?)<\/ul>/.exec(night)?.[1] ?? '';
+  assert.deepStrictEqual(metrics(kpis), { failuresReproduced: '5', repairsVerified: '4', needsYou: String(run('night-20261219').model?.needsYou.length), rechecks: '15 of 15' });
+  assert.deepStrictEqual(metrics(night), metrics(kpis), 'only four headline numbers');
+  assert.deepStrictEqual(facts(night), { duration: '7 h 0 min', slots: '21 of 21', experiments: '6', rejectedAttempts: '4', analysesPassed: '4' });
+  const third = panel(html, 'shift-20261221');
+  assert.deepStrictEqual(metrics(third), { failuresReproduced: '5', repairsVerified: '5', needsYou: String(run('shift-20261221').model?.needsYou.length), rechecks: '15 of 15' });
+  assert.strictEqual(facts(third).rejectedAttempts, '0');
   assert.ok(night.includes('bc9dd2f'), 'the source revision');
   assert.ok(night.includes('2026-12-20'), 'the publication time');
   assert.ok(night.includes('href="../runs/night-20261219/report.html"'), 'the morning report');
   assert.ok(night.includes('href="../runs/night-20261219/"'), 'the run details');
   assert.ok(night.includes(`${REPO}/blob/main/runs/night-20261219/events.jsonl`), 'the run log');
   assert.ok(night.includes('href="../incidents/night-20261219/T07-s1/"'), 'what needs a person links to the incident');
-  assert.strictEqual([...night.matchAll(/<li class="(ok|bad|wait|none)"[^>]*title="Slot /g)].length, 21, 'one mark per slot');
-  const second = metrics(panel(html, 'shift-20261220'));
+  const marks = [...night.matchAll(/<li class="(ok|bad|wait|none)"[^>]*title="Slot (\d+)[^"]*"><a href="#slot-night-20261219-(\d+)"/g)];
+  assert.strictEqual(marks.length, 21, 'one mark per slot, each a link to its row');
+  assert.ok(marks.every(m => m[2] === m[3]), 'each mark links its own slot');
+  for (const m of marks) assert.ok(night.includes(`id="slot-night-20261219-${m[2]}"`), `slot ${m[2]} has a row`);
+  assert.match(night, /<p class="slots-axis"><time datetime="2026-12-19T11:46:18[^"]*">[\s\S]*<time datetime="2026-12-19T18:46:19[^"]*">/, 'the timeline is drawn between the shift\'s start and end');
+  const queue = /<tbody id="queue-night-20261219">([\s\S]*?)<\/tbody>/.exec(night)?.[1] ?? '';
+  assert.strictEqual([...queue.matchAll(/<tr data-row data-search="[^"]*"/g)].length, run('night-20261219').model?.needsYou.length, 'the review queue holds what needs a person');
+  assert.match(night, /<div class="filters" data-filter="queue-night-20261219"[\s\S]*?data-filter-key="search"/, 'and can be searched');
+  const second = facts(panel(html, 'shift-20261220'));
   assert.strictEqual(second.slots, '12 of 21');
   assert.strictEqual(second.rejectedAttempts, '4');
 });

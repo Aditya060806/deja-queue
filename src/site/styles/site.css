@@ -382,6 +382,31 @@ button.btn {
    border-color: rgb(180 193 188 / 0.35);
 }
 
+.kpis {
+   display: flex;
+   border-top: 1px solid var(--line);
+   border-bottom: 1px solid var(--line);
+   margin: 16px 0;
+   padding: 0;
+   list-style: none;
+}
+
+.kpis .metric {
+   flex: 1;
+   padding: 16px;
+   border-bottom: none;
+   border-right: 1px solid var(--line);
+}
+
+.kpis .metric:last-child {
+   border-right: none;
+}
+
+.kpis .metric-value {
+   font-size: 28px;
+   font-variant-numeric: tabular-nums;
+}
+
 .metrics {
    display: grid;
    grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -427,6 +452,31 @@ button.btn {
    color: var(--text-3);
 }
 
+/* A compact list of labelled facts: each label, then its value, on one wrapping line. */
+.facts {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: baseline;
+   gap: 6px 8px;
+   font-size: 14px;
+   color: var(--text-3);
+   margin: 0 0 16px;
+}
+.facts dt::after {
+   content: ":";
+}
+.facts dd {
+   margin: 0 16px 0 0;
+   color: var(--text);
+   font-variant-numeric: tabular-nums;
+}
+.kpis {
+   flex-wrap: wrap;
+}
+.kpis .metric {
+   min-width: 150px;
+}
+
 .panel {
    background: var(--night-1);
    border: 1px solid var(--line);
@@ -461,15 +511,8 @@ button.btn {
    font-size: 14px;
 }
 
-th {
-   text-align: left;
-   color: var(--text-3);
-   font-weight: 600;
-   font-size: 13px;
-   padding: 10px 12px;
-   border-bottom: 1px solid var(--line);
-   background: var(--night-1);
-   white-space: nowrap;
+.table-wrap th {
+   background: var(--night-2);
 }
 
 td {
@@ -657,36 +700,23 @@ input::placeholder {
    color: var(--wait);
 }
 
-.slots {
+.slots-axis {
    display: flex;
-   flex-wrap: wrap;
-   gap: 4px;
-   list-style: none;
-   margin: 0;
-   padding: 0;
+   justify-content: space-between;
+   font-size: 12px;
+   color: var(--text-3);
+   margin: 6px 0 12px;
 }
 
-.slots li {
-   width: 18px;
-   height: 18px;
-   border-radius: 3px;
-   border: 1px solid var(--line-strong);
+.slots li a {
+   display: block;
+   width: 100%;
+   height: 100%;
 }
 
-.slots li.ok {
-   background: var(--ok);
-}
-
-.slots li.bad {
-   background: var(--bad);
-}
-
-.slots li.wait {
-   background: var(--wait);
-}
-
-.slots li.none {
-   background: var(--night-2);
+.slots li:focus-within {
+   outline: 2px solid var(--text);
+   outline-offset: 1px;
 }
 
 .legend {

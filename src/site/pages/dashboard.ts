@@ -71,6 +71,7 @@ export function renderDashboard(data: SiteData): string {
       }
 
       let metricsHtml = '';
+      let factsHtml = '';
       if (M) {
         const totalSlots = M.shift?.slots.total ?? 0;
         const succeededSlots = M.shift?.slots.succeeded ?? 0;
@@ -80,31 +81,31 @@ export function renderDashboard(data: SiteData): string {
         const analysesPassed = cases.filter(c => c.analysis?.status === 'passed').length;
         const needsYouCount = M.needsYou.length;
 
-        metricsHtml = `<ul class="metrics">` +
-          metric('duration', formatDuration(M.timeline.elapsedMinutes), 'unattended') +
-          metric('slots', `${succeededSlots} of ${totalSlots}`, 'slots succeeded') +
-          metric('experiments', formatInt(cases.length), 'experiments') +
-          metric('failuresReproduced', formatInt(M.measures.confirmedFailures), 'failures reproduced') +
-          metric('repairsVerified', formatInt(M.measures.repairsVerified), 'repairs verified') +
-          metric('rejectedAttempts', formatInt(rejectedAttempts), 'wrong repairs rejected') +
-          metric('rechecks', `${rechecksHeld} of ${totalRechecks}`, 'rechecks held') +
-          metric('analysesPassed', formatInt(analysesPassed), 'passed by SonarQube Cloud') +
+        metricsHtml = `<ul class="kpis">` +
+          metric('failuresReproduced', formatInt(M.measures.confirmedFailures), 'failures reproduced', `of ${esc(String(cases.length))} experiments`) +
+          metric('repairsVerified', formatInt(M.measures.repairsVerified), 'repairs verified', `of ${esc(String(M.measures.repairsAttempted))} attempted`) +
           metric('needsYou', formatInt(needsYouCount), 'cases that need a person') +
+          metric('rechecks', `${rechecksHeld} of ${totalRechecks}`, 'rechecks held') +
           `</ul>`;
+
+        factsHtml = `<dl class="facts"><dt>Duration</dt><dd data-fact="duration">${esc(formatDuration(M.timeline.elapsedMinutes))}</dd><dt>Slots</dt><dd data-fact="slots">${esc(String(succeededSlots))} of ${esc(String(totalSlots))}</dd><dt>Experiments</dt><dd data-fact="experiments">${esc(formatInt(cases.length))}</dd><dt>Rejected attempts</dt><dd data-fact="rejectedAttempts">${esc(formatInt(rejectedAttempts))}</dd><dt>Analyses passed</dt><dd data-fact="analysesPassed">${esc(formatInt(analysesPassed))}</dd></dl>`;
       }
 
       let needsYouHtml = '';
       if (!M || M.needsYou.length === 0) {
-        needsYouHtml = `<p class="muted">Nothing needs a person.</p>`;
+        needsYouHtml = `<div class="filters" data-filter="queue-${esc(shift.id)}"><div class="field"><label for="search-queue-${esc(shift.id)}">Search queue</label><input type="search" id="search-queue-${esc(shift.id)}" data-filter-key="search" placeholder="Search cases…"></div><p class="result-count" data-filter-count="queue-${esc(shift.id)}">Showing 0 of 0</p></div><div class="empty" data-filter-empty="queue-${esc(shift.id)}"><p>Nothing needs a person.</p></div><div class="table-wrap"><table hidden><thead><tr><th>Case</th><th>Scenario</th><th>Verdict</th><th>Pull request</th><th>SonarQube Cloud</th><th>Next action</th></tr></thead><tbody id="queue-${esc(shift.id)}"></tbody></table></div>`;
       } else {
         let rows = '';
         for (const item of M.needsYou) {
           const caseObj = cases.find(c => c.caseId === item.caseId);
           const verdictStr = caseObj?.verdict ?? 'unknown';
           const nextAct = caseObj?.nextAction ?? item.title ?? '';
-          rows += `<tr><td><a href="../incidents/${esc(shift.id)}/${esc(item.caseId)}/"><code>${esc(item.caseId)}</code></a></td><td>${esc(item.title)}</td><td>${badge(verdictStr)}</td><td>${esc(nextAct)}</td></tr>`;
+          const searchVal = `${item.caseId} ${item.title} ${verdictStr} ${nextAct}`.toLowerCase();
+          const prLink = caseObj?.pullRequest?.url ? `<a href="${esc(caseObj.pullRequest.url)}">PR #${esc(String(caseObj.pullRequest.number ?? ''))}</a>` : '';
+          const sqStatus = caseObj?.analysis?.status ? esc(caseObj.analysis.status) : '';
+          rows += `<tr data-row data-search="${esc(searchVal)}"><td><a href="../incidents/${esc(shift.id)}/${esc(item.caseId)}/"><code>${esc(item.caseId)}</code></a></td><td>${esc(item.title)}</td><td>${badge(verdictStr)}</td><td>${prLink}</td><td>${sqStatus}</td><td>${esc(nextAct)}</td></tr>`;
         }
-        needsYouHtml = `<div class="table-wrap"><table><thead><tr><th>Case</th><th>Scenario</th><th>Verdict</th><th>Next action</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        needsYouHtml = `<div class="filters" data-filter="queue-${esc(shift.id)}"><div class="field"><label for="search-queue-${esc(shift.id)}">Search queue</label><input type="search" id="search-queue-${esc(shift.id)}" data-filter-key="search" placeholder="Search cases…"></div><p class="result-count" data-filter-count="queue-${esc(shift.id)}">Showing ${esc(String(M.needsYou.length))} of ${esc(String(M.needsYou.length))}</p></div><div class="empty" data-filter-empty="queue-${esc(shift.id)}" hidden><p>No matching cases found.</p></div><div class="table-wrap"><table><thead><tr><th>Case</th><th>Scenario</th><th>Verdict</th><th>Pull request</th><th>SonarQube Cloud</th><th>Next action</th></tr></thead><tbody id="queue-${esc(shift.id)}">${rows}</tbody></table></div>`;
       }
 
       let verdictsHtml = '';
@@ -158,11 +159,13 @@ export function renderDashboard(data: SiteData): string {
           const tone = toneForStatus(s.status);
           const casePart = s.caseId ? ` ${s.caseId}` : '';
           const titleStr = `Slot ${i + 1}: ${s.kind}${casePart}, ${s.status}`;
-          liItems += `<li class="${tone}" title="${esc(titleStr)}"><span class="visually-hidden">Slot ${i + 1}: ${esc(s.kind)}, ${esc(s.status)}</span></li>`;
+          liItems += `<li class="${tone}" title="${esc(titleStr)}"><a href="#slot-${esc(shift.id)}-${i + 1}"><span class="visually-hidden">Slot ${i + 1}</span></a></li>`;
 
-          tableRows += `<tr><td>${i + 1}</td><td>${esc(s.kind)}</td><td>${s.caseId ? `<code>${esc(s.caseId)}</code>` : ''}</td><td>${badge(s.status)}</td><td>${esc(s.note)}</td><td>${esc(formatUtc(s.startedAt))}</td></tr>`;
+          tableRows += `<tr id="slot-${esc(shift.id)}-${i + 1}"><td>${i + 1}</td><td>${esc(s.kind)}</td><td>${s.caseId ? `<code>${esc(s.caseId)}</code>` : ''}</td><td>${badge(s.status)}</td><td>${esc(s.note)}</td><td>${esc(formatUtc(s.startedAt))}</td></tr>`;
         }
-        slotsHtml = `<ol class="slots" aria-label="${slotList.length} slots in order">${liItems}</ol><ul class="legend"><li><i class="ok"></i>succeeded</li><li><i class="bad"></i>failed</li><li><i class="wait"></i>other</li></ul><details><summary>Every slot</summary><div class="table-wrap"><table><thead><tr><th>Slot</th><th>Kind</th><th>Case</th><th>Status</th><th>Note</th><th>Started</th></tr></thead><tbody>${tableRows}</tbody></table></div></details>`;
+        const firstEvtTime = M.timeline.firstEventAt ? `<time datetime="${esc(M.timeline.firstEventAt)}">${esc(formatUtc(M.timeline.firstEventAt, true))}</time>` : '';
+        const lastEvtTime = M.timeline.lastEventAt ? `<time datetime="${esc(M.timeline.lastEventAt)}">${esc(formatUtc(M.timeline.lastEventAt, true))}</time>` : '';
+        slotsHtml = `<ol class="slots" aria-label="${slotList.length} slots in order">${liItems}</ol><p class="slots-axis">${firstEvtTime}<span>${slotList.length} slots</span>${lastEvtTime}</p><ul class="legend"><li><i class="ok"></i>succeeded</li><li><i class="bad"></i>failed</li><li><i class="wait"></i>other</li></ul><details><summary>Every slot</summary><div class="table-wrap"><table><thead><tr><th>Slot</th><th>Kind</th><th>Case</th><th>Status</th><th>Note</th><th>Started</th></tr></thead><tbody>${tableRows}</tbody></table></div></details>`;
       }
 
       let activityHtml = '';
@@ -254,6 +257,7 @@ export function renderDashboard(data: SiteData): string {
         `<dl class="meta"><dt>Run</dt><dd><code>${esc(shift.id)}</code></dd><dt>Revision</dt><dd>commit ${revLink}</dd><dt>Window</dt><dd>${esc(firstEvt)} to ${esc(lastEvt)}</dd><dt>Published</dt><dd>published ${esc(pubAt)}</dd></dl>` +
         problemsHtml +
         metricsHtml +
+        factsHtml +
         `<h3>Needs you</h3>` + needsYouHtml +
         `<h3>Verdicts</h3>` + verdictsHtml +
         `<h3>Slots</h3>` + slotsHtml +
