@@ -1519,12 +1519,6 @@ ul.files {
       align-items: stretch;
    }
 
-   /* On a phone a table keeps ids, times and badges on one line and scrolls sideways in its frame. */
-   .table-wrap td code, .table-wrap td time, .table-wrap .badge {
-      white-space: nowrap;
-      overflow-wrap: normal;
-   }
-
    /* Text fields and lists fill the column; radio buttons keep their own size beside their labels. */
    input:not([type="radio"]):not([type="checkbox"]), select {
       width: 100%;
