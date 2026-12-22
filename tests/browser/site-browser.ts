@@ -227,16 +227,26 @@ const RESULT = `(() => { const r = document.querySelector('[data-lab-result]'); 
 async function labRun(cdp: Cdp, trigger: string): Promise<Json> {
   const before = (await evaluate<Json>(cdp, RESULT)).id;
   await evaluate(cdp, `document.querySelector('${trigger}').click()`);
+  // The results section says it is busy while the server runs, whatever the outcome.
+  let sawBusy = (await evaluate<Json>(cdp, RESULT)).busy === 'true';
   const until = Date.now() + 90000;
   while (Date.now() < until) {
-    await sleep(250);
+    await sleep(100);
     const r = await evaluate<Json>(cdp, RESULT);
-    if (r.busy === 'false' && (r.error || (r.id && r.id !== before))) return r;
+    if (r.busy === 'true') sawBusy = true;
+    if (r.busy === 'false' && (r.error || (r.id && r.id !== before))) return { ...r, sawBusy };
   }
   throw new Error(`${trigger} did not finish within 90 s`);
 }
+const seedState = `(() => { const s = document.getElementById('lab-seed'); return { described: s.getAttribute('aria-describedby'), error: document.getElementById('lab-seed-error')?.textContent?.trim() ?? null }; })()`;
+const setSeed = (value: string) => `{ const s = document.getElementById('lab-seed'); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })) }`;
 const choose = (cdp: Cdp, js: string) => evaluate(cdp, js);
 const LAB_CHECKS: Check[] = [
+  { name: 'on a laptop screen the lab shows the scenarios and the first run button without scrolling', run: async (cdp, origin) => {
+    await open(cdp, `${origin}lab/`);
+    const r = await evaluate<Json>(cdp, "({ button: document.querySelector('[data-lab-action=\"experiment\"]').getBoundingClientRect().bottom, t03: document.getElementById('lab-scenario-T03').getBoundingClientRect().bottom, height: innerHeight, width: innerWidth })");
+    return r.button <= r.height && r.t03 <= r.height ? null : `at ${r.width}x${r.height} the first run button ends at ${Math.round(r.button)} px and T03 at ${Math.round(r.t03)} px`;
+  } },
   { name: 'the lab reproduces two invoices for one order on the original worker', run: async (cdp, origin) => {
     await open(cdp, `${origin}lab/`);
     const start = await evaluate<Json>(cdp, "({ scenario: document.querySelector('input[name=scenario]:checked')?.value, seed: document.getElementById('lab-seed').value })");
@@ -253,7 +263,10 @@ const LAB_CHECKS: Check[] = [
     if (r.error) return `error: ${r.error}`;
     if (r.id === first) return 'the execution id did not change';
     if (r.invOriginal !== '2' || r.invCandidate !== '1' || r.vCandidate !== 'PASS') return `got ${JSON.stringify(r)}`;
+    if (!r.sawBusy) return 'the results section never said it was busy';
     if (r.candidateLedger.join() !== 'inv_dlv-T03-1-1') return `candidate ledger ${r.candidateLedger.join()}`;
+    const summary = await evaluate<string>(cdp, "document.querySelector('[data-lab-result]').textContent.replace(/\\s+/g, ' ')");
+    if (!/Fixed: the candidate leaves 1 invoice where the original left 2 invoices/.test(summary)) return `the summary reads: ${summary.slice(0, 300)}`;
     return /^npm run lab -- --action repair --scenario T03 --seed 1 --candidate \S+$/.test(r.command ?? '') ? null : `the command reads ${r.command}`;
   } },
   { name: 'verification runs the frozen case and the seven controls and matches the record', run: async cdp => {
@@ -266,6 +279,11 @@ const LAB_CHECKS: Check[] = [
     await choose(cdp, "{ const s = document.getElementById('lab-candidate'); s.value = 'night-20261219/T04-s1/a1'; s.dispatchEvent(new Event('change', { bubbles: true })) }");
     const details = await evaluate<string>(cdp, "document.getElementById('lab-candidate-details').textContent");
     if (!details.includes('11d83af3')) return 'the details did not follow the selection';
+    if (!details.includes('Rejected by the verifier')) return 'the details do not say the verifier rejected it';
+    // File headers are part of the patch's frame, not removed or added lines.
+    const lines = await evaluate<Json>(cdp, "[...document.querySelectorAll('#lab-candidate-details pre.diff .line')].map(l => [l.className, l.textContent])");
+    const frame = lines.filter(([, t]: string[]) => /^(diff |index |--- |\+\+\+ )/.test(t));
+    if (!frame.length || frame.some(([c]: string[]) => !/\bmeta\b/.test(c))) return `patch header lines are classed ${JSON.stringify(frame)}`;
     const r = await labRun(cdp, '[data-lab-action="verify"]');
     if (r.error) return `error: ${r.error}`;
     const failed = r.controls.filter((c: string) => /FAIL/.test(c)).map((c: string) => c.split(' ')[0]);
@@ -280,21 +298,32 @@ const LAB_CHECKS: Check[] = [
     if (!search.includes('scenario=T06') || !search.includes('seed=42')) return `the address reads ${search}`;
     return r.command === 'npm run lab -- --action experiment --scenario T06 --seed 42' ? null : `the command reads ${r.command}`;
   } },
-  { name: 'a seed out of range is refused before anything is sent', run: async cdp => {
+  { name: 'a seed that is not a whole number from 1 to 999 is refused before anything is sent', run: async cdp => {
     const before = (await evaluate<Json>(cdp, RESULT)).id;
-    await choose(cdp, "{ const s = document.getElementById('lab-seed'); s.value = '1000'; s.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-lab-action=\"experiment\"]').click() }");
-    await sleep(800);
-    const r = await evaluate<Json>(cdp, `({ id: (${RESULT}).id, described: document.getElementById('lab-seed').getAttribute('aria-describedby'), msg: (document.getElementById(document.getElementById('lab-seed').getAttribute('aria-describedby')?.split(' ').pop() ?? '')?.textContent ?? '') })`);
-    return r.id === before && r.msg.length > 0 ? null : `got ${JSON.stringify(r)}`;
+    for (const bad of ['1000', '1.5', '0']) {
+      await choose(cdp, `${setSeed(bad)}; document.querySelector('[data-lab-action="experiment"]').click()`);
+      await sleep(500);
+      const r = await evaluate<Json>(cdp, `({ id: (${RESULT}).id, seed: ${seedState} })`);
+      if (r.id !== before) return `seed ${bad} was sent`;
+      if (r.seed.described !== 'lab-seed-hint lab-seed-error' || r.seed.error !== 'Use a whole number from 1 to 999.') return `seed ${bad}: ${JSON.stringify(r.seed)}`;
+    }
+    await choose(cdp, setSeed('42'));
+    await sleep(200);
+    const ok = await evaluate<Json>(cdp, seedState);
+    return ok.described === 'lab-seed-hint' && !ok.error ? null : `a valid seed leaves ${JSON.stringify(ok)}`;
   } },
-  { name: 'reset restores the defaults, and run again repeats the last run', run: async cdp => {
+  { name: 'reset restores the defaults, and run again repeats the last request even after the form changed', run: async cdp => {
+    await choose(cdp, setSeed('1.5'));
     await evaluate(cdp, "document.querySelector('[data-lab-reset]').click()");
     await sleep(300);
-    const reset = await evaluate<Json>(cdp, `({ scenario: document.querySelector('input[name=scenario]:checked')?.value, seed: document.getElementById('lab-seed').value, result: !!document.querySelector('[data-lab-result]'), again: document.querySelector('[data-lab-again]').disabled, download: document.querySelector('[data-lab-download]').disabled })`);
+    const reset = await evaluate<Json>(cdp, `({ scenario: document.querySelector('input[name=scenario]:checked')?.value, seed: document.getElementById('lab-seed').value, result: !!document.querySelector('[data-lab-result]'), again: document.querySelector('[data-lab-again]').disabled, download: document.querySelector('[data-lab-download]').disabled, seedState: ${seedState} })`);
     if (reset.scenario !== 'T03' || reset.seed !== '1' || reset.result || !reset.again || !reset.download) return `after reset: ${JSON.stringify(reset)}`;
+    if (reset.seedState.described !== 'lab-seed-hint' || reset.seedState.error) return `reset left the seed error: ${JSON.stringify(reset.seedState)}`;
     const a = await labRun(cdp, '[data-lab-action="experiment"]');
+    await choose(cdp, `document.getElementById('lab-scenario-T05').click(); ${setSeed('9')}`);
     const b = await labRun(cdp, '[data-lab-again]');
-    return a.id && b.id && a.id !== b.id && b.invOriginal === '2' ? null : `run again gave ${JSON.stringify({ a: a.id, b: b.id, inv: b.invOriginal })}`;
+    if (!a.id || !b.id || a.id === b.id) return `run again gave ${JSON.stringify({ a: a.id, b: b.id })}`;
+    return b.invOriginal === '2' && b.deliveries.join() === 'dlv-T03-1-1,dlv-T03-2-1' ? null : `run again did not repeat T03 seed 1: ${JSON.stringify({ inv: b.invOriginal, deliveries: b.deliveries })}`;
   } },
   { name: 'the result downloads as the JSON the server returned', run: async cdp => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dq-download-'));
@@ -311,6 +340,18 @@ const LAB_CHECKS: Check[] = [
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  } },
+  { name: 'the address chooses the scenario, seed and candidate only when they are valid', run: async (cdp, origin) => {
+    const state = "({ scenario: document.querySelector('input[name=scenario]:checked')?.value, seed: document.getElementById('lab-seed').value, candidate: document.getElementById('lab-candidate').value })";
+    await open(cdp, `${origin}lab/?scenario=T05&seed=12&candidate=${encodeURIComponent('night-20261219/T04-s1/a1')}`);
+    await sleep(500);
+    const good = await evaluate<Json>(cdp, state);
+    if (good.scenario !== 'T05' || good.seed !== '12' || good.candidate !== 'night-20261219/T04-s1/a1') return `a valid address gave ${JSON.stringify(good)}`;
+    await open(cdp, `${origin}lab/?scenario=T99&seed=12abc&candidate=nope`);
+    await sleep(500);
+    const bad = await evaluate<Json>(cdp, state);
+    const fallback = await evaluate<string>(cdp, "document.querySelector('#lab-candidate option[selected]')?.value ?? ''");
+    return bad.scenario === 'T03' && bad.seed === '1' && bad.candidate === fallback ? null : `an invalid address gave ${JSON.stringify(bad)}`;
   } }
 ];
 const STATIC_LAB_CHECK: Check = { name: 'without a lab server the lab says where to run it, and runs nothing', run: async (cdp, origin) => {

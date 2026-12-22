@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
 import { buildSiteData, SiteData } from '../src/site/data.js';
 import { esc } from '../src/site/html.js';
 import { loadCatalog, LabCatalog } from '../src/lab/catalog.js';
@@ -68,8 +70,8 @@ test('the seed is a bounded number, and the candidate list holds every reviewed 
   assert.deepStrictEqual(selected.map(o => o[1]), [catalog.defaultCandidate]);
   for (const o of groups.flatMap(options)) {
     const c = catalog.candidates.find(x => x.id === o[1])!;
-    assert.ok(o[3].includes(c.scenario) && o[3].includes(c.runId), `${c.id} is named by scenario and run`);
-    if (c.pullRequest) assert.ok(o[3].includes(`#${c.pullRequest.number}`), `${c.id} names its pull request`);
+    const name = `${c.scenario}, ${c.runId}, attempt ${c.attempt}${c.pullRequest ? `, PR #${c.pullRequest.number}` : ''}`;
+    assert.strictEqual(o[3], esc(name), `${c.id} is named by scenario, run, attempt and pull request`);
   }
 });
 
@@ -100,4 +102,77 @@ test('the selected candidate shows its provenance before anything runs', () => {
   if (c.pullRequest) assert.ok(details.includes(`href="${c.pullRequest.url}"`));
   if (c.analysis?.url) assert.ok(details.includes(`href="${esc(c.analysis.url)}"`), 'its SonarQube analysis');
   assert.ok(details.includes(esc(c.review)), 'the supervisor\'s review note');
+});
+
+// The page and script after review: what a judge reads first, plain words for each scenario, valid
+// markup, and a script whose every failure says what happened.
+const source = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+const textOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+
+test('the lab opens with what it runs, and one sentence on the live workflow', () => {
+  const { html } = page();
+  const head = /<h1[^>]*>Experiment lab<\/h1>([\s\S]*?)<form/.exec(html)?.[1] ?? '';
+  const text = textOf(head);
+  assert.ok(text.startsWith("Run the crash experiments yourself. Each delivery starts the worker in a new child process on this site's server, against a new receiver ledger. No account, key or model is involved."), text);
+  assert.match(head, /<a href="\.\.\/live\/">the live workflow<\/a>/);
+  for (const name of ['Omega', 'Tirion', 'Gemini', 'SonarQube Cloud']) assert.ok(text.includes(name), `the sentence names ${name}`);
+  assert.doesNotMatch(html, /<h3>(Public lab|Live workflow)<\/h3>/, 'the two blocks are gone');
+});
+
+test('each scenario says in plain words what its deliveries do', () => {
+  const { html } = page();
+  const fieldset = /<fieldset[^>]*>\s*<legend>Scenario<\/legend>([\s\S]*?)<\/fieldset>/.exec(html)?.[1] ?? '';
+  const label = (id: string) => textOf(new RegExp(`<label[^>]*for="lab-scenario-${id}"[^>]*>([\\s\\S]*?)</label>`).exec(fieldset)?.[1] ?? '');
+  const expected: Record<string, string[]> = {
+    T01: ['1 delivery'],
+    T02: ['2 deliveries'],
+    T03: ['2 deliveries', 'the worker stops after the receiver commits'],
+    T04: ['2 deliveries', 'the receiver commits but the reply is lost'],
+    T05: ['2 deliveries', 'the worker stops before it writes'],
+    T06: ['3 deliveries', 'a second order between'],
+    T07: ['2 deliveries', 'the retry changes the amount']
+  };
+  for (const [id, phrases] of Object.entries(expected)) {
+    for (const p of phrases) assert.ok(label(id).includes(p), `${id}: "${label(id)}" says "${p}"`);
+  }
+  assert.ok(!label('T01').includes('deliveries'), label('T01'));
+  assert.doesNotMatch(fieldset, /deliveryies|post_commit|lost_reply|pre_write|\bfault\b/, 'no code words or misspellings');
+});
+
+test('the selected candidate is described after the results, in valid markup, with its outcome', () => {
+  const { html, catalog } = page();
+  const c = catalog.candidates.find(x => x.id === catalog.defaultCandidate)!;
+  assert.match(html, /<section class="lab-candidate[^"]*" id="lab-candidate-details" aria-live="polite">\s*<h2>Selected candidate<\/h2>/);
+  assert.ok(html.indexOf('id="lab-candidate-details"') > html.indexOf('id="lab-results"'), 'the details come after the results');
+  const details = /<section[^>]*id="lab-candidate-details"[^>]*>([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+  assert.doesNotMatch(details.replace(/<dl[\s\S]*?<\/dl>/g, ''), /<d[dt][\s>]/, 'every dt and dd is inside a dl');
+  assert.ok(textOf(details).includes(c.outcome === 'verified' ? 'Verified by the crew' : 'Rejected by the verifier'), textOf(details).slice(0, 200));
+  assert.doesNotMatch(source('src/site/pages/lab.ts'), /:\s*any\b|\bas any\b/, 'the page code has no any');
+});
+
+test('the seed has a place for its error, and the script checks it without parseInt or isNaN', () => {
+  const { html } = page();
+  const seed = attrs(/<input[^>]*id="lab-seed"[^>]*>/.exec(html)?.[0] ?? '<input>');
+  assert.strictEqual(seed['aria-describedby'], 'lab-seed-hint');
+  assert.match(html, /<(p|span|div)[^>]*id="lab-seed-error"[^>]*>\s*<\/\1>/, 'an empty error line by the field');
+  const js = source('src/site/client/lab.js');
+  assert.doesNotMatch(js, /\bparseInt\(|\bisNaN\(/);
+  assert.match(js, /Number\.isInteger\(/);
+  assert.ok(js.includes('Use a whole number from 1 to 999.'));
+  assert.ok(js.includes('lab-seed-hint lab-seed-error'));
+});
+
+test('every promise in the script is awaited or handles its rejection, and each failure says what happened', () => {
+  const js = source('src/site/client/lab.js');
+  assert.match(js, /async function init\(\)/);
+  assert.match(js, /function showNoServer\(/);
+  assert.match(js, /init\(\)\.catch\(showNoServer\)/);
+  const copies = [...js.matchAll(/clipboard\.writeText\(/g)];
+  assert.ok(copies.length > 0);
+  for (const m of copies) assert.match(js.slice(m.index, m.index + 500), /\.catch\(/, 'the copy button handles a refused clipboard');
+  for (const text of ['Press Ctrl+C', 'The lab answered with HTTP ', 'The lab could not be reached. Check your connection and try again.', 'Retry-After', 'aria-busy', 'Fixed: the candidate leaves', 'Not fixed: the candidate leaves']) {
+    assert.ok(js.includes(text), `the script says "${text}"`);
+  }
+  assert.ok(!js.includes('The repair is fixed'), 'the old summary is gone');
 });

@@ -5,7 +5,6 @@ const results = document.querySelector('[data-lab-results]');
 const candidateDetails = document.getElementById('lab-candidate-details');
 const commandBox = document.querySelector('[data-lab-command]');
 const seedInput = document.getElementById('lab-seed');
-const seedHint = document.getElementById('lab-seed-hint');
 
 const experimentBtn = form.querySelector('[data-lab-action="experiment"]');
 const repairBtn = form.querySelector('[data-lab-action="repair"]');
@@ -73,17 +72,17 @@ function drawBadge(status) {
 /** Renders candidate provenance in the details section. */
 function renderCandidateDetails(c) {
   candidateDetails.textContent = '';
-  candidateDetails.appendChild(h('h3', {}, 'Candidate provenance'));
-  const meta = h('div', { className: 'meta' });
-  meta.appendChild(drawBadge(c.outcome));
+  candidateDetails.appendChild(h('h2', {}, 'Selected candidate'));
+  const meta = h('p', { className: 'meta' });
+  meta.appendChild(document.createTextNode(c.outcome === 'verified' ? 'Verified by the crew ' : 'Rejected by the verifier '));
   meta.appendChild(drawBadge(c.verdict));
   candidateDetails.appendChild(meta);
 
   const dl = h('dl', { className: 'lab-meta' });
   const fields = [
     ['Run', c.runId], ['Case', c.caseId], ['Attempt', c.attempt],
-    ['Base', c.baseRevision.slice(0, 8)], ['Candidate', c.candidateRevision.slice(0, 8)],
-    ['Tirion', c.tirionSessionId], ['SHA-256', c.diffSha256], ['Blob', c.worker.blob]
+    ['Original revision', c.baseRevision.slice(0, 8)], ['Candidate revision', c.candidateRevision.slice(0, 8)],
+    ['Tirion session', c.tirionSessionId], ['Patch SHA-256', c.diffSha256], ['Worker blob', c.worker.blob]
   ];
   fields.forEach(([label, val]) => {
     if (val) {
@@ -121,11 +120,12 @@ function renderCandidateDetails(c) {
   const pre = h('pre', { className: 'diff', tabIndex: 0 });
   const code = h('code');
   c.diff.split('\n').forEach((line) => {
+    // The file header lines come first: "--- a/..." and "+++ b/..." are not removed or added lines.
     let kind = 'ctx';
-    if (line.startsWith('+')) kind = 'add';
-    else if (line.startsWith('-')) kind = 'del';
+    if (/^(diff |index |--- |\+\+\+ )/.test(line)) kind = 'meta';
     else if (line.startsWith('@@')) kind = 'hunk';
-    else if (line.startsWith('diff ') || line.startsWith('index ') || line.startsWith('--- ') || line.startsWith('+++ ')) kind = 'meta';
+    else if (line.startsWith('+')) kind = 'add';
+    else if (line.startsWith('-')) kind = 'del';
     code.appendChild(h('span', { className: `line ${kind}` }, line + '\n'));
   });
   pre.appendChild(code);
@@ -151,6 +151,15 @@ function updateCommand() {
       const old = copyBtn.textContent;
       copyBtn.textContent = 'Copied';
       setTimeout(() => copyBtn.textContent = old, 2000);
+    }).catch(() => {
+      // No clipboard access: select the command so that the visitor can copy it.
+      const range = document.createRange();
+      range.selectNodeContents(cmdDiv.querySelector('code'));
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      copyBtn.textContent = 'Press Ctrl+C';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 3000);
     });
   });
   cmdDiv.appendChild(copyBtn);
@@ -234,7 +243,11 @@ function renderResult(res) {
       ['Original', h('span', { 'data-lab-invoices': 'original' }, String(sum.original.invoices)), h('span', { 'data-lab-verdict': 'original' }, [drawBadge(sum.original.verdict)])],
       ['Candidate', h('span', { 'data-lab-invoices': 'candidate' }, String(sum.candidate.invoices)), h('span', { 'data-lab-verdict': 'candidate' }, [drawBadge(sum.candidate.verdict)])]
     ]));
-    sumDiv.appendChild(h('p', {}, sum.fixed ? '✓ The repair is fixed.' : '✗ The repair is not fixed.'));
+    const invoiceLabel = sum.original.invoices === 1 ? 'invoice' : 'invoices';
+    const candidateInvoiceLabel = sum.candidate.invoices === 1 ? 'invoice' : 'invoices';
+    sumDiv.appendChild(h('p', {}, sum.fixed 
+      ? `Fixed: the candidate leaves ${sum.candidate.invoices} ${candidateInvoiceLabel} where the original left ${sum.original.invoices} ${invoiceLabel}.` 
+      : `Not fixed: the candidate leaves ${sum.candidate.invoices} ${candidateInvoiceLabel} where the original left ${sum.original.invoices} ${invoiceLabel}.`));
   } else if (sum.kind === 'verify') {
     const p = h('p');
     p.textContent = 'Verification verdict: ';
@@ -294,29 +307,43 @@ function renderResult(res) {
   againBtn.disabled = false;
 }
 
-/** Executes a run. */
-async function run(action) {
-  const seed = parseInt(seedInput.value, 10);
-  if (isNaN(seed) || seed < 1 || seed > 999) {
-    seedInput.setAttribute('aria-describedby', 'lab-seed-hint');
-    seedHint.classList.add('bad');
-    return;
-  }
-  seedHint.classList.remove('bad');
+/** A seed is a whole number from 1 to 999, written as digits only ("12abc" and "1.5" are refused). */
+function validSeed(value) {
+  const seed = Number(value);
+  return /^\d+$/.test(String(value).trim()) && Number.isInteger(seed) && seed >= 1 && seed <= 999;
+}
 
-  const scenario = form.scenario.value;
-  const candidate = form.candidate.value;
-  const body = { action, scenario, seed };
-  if (action !== 'experiment') body.candidate = candidate;
+/** Shows or clears the seed's error next to the field, and says whether the seed is valid. */
+function checkSeed() {
+  const ok = validSeed(seedInput.value);
+  document.getElementById('lab-seed-error').textContent = ok ? '' : 'Use a whole number from 1 to 999.';
+  seedInput.setAttribute('aria-describedby', ok ? 'lab-seed-hint' : 'lab-seed-hint lab-seed-error');
+  return ok;
+}
+
+/** The request body for an action, from the form as it is now. */
+function requestFor(action) {
+  const body = { action, scenario: form.scenario.value, seed: Number(seedInput.value) };
+  if (action !== 'experiment') body.candidate = form.candidate.value;
   if (action === 'verify') delete body.scenario;
+  return body;
+}
 
+/** Runs an action with the form's current choices. */
+function run(action) {
+  if (!checkSeed()) return Promise.resolve();
+  return send(requestFor(action));
+}
+
+/** Sends one request body to the lab and draws the answer. */
+async function send(body) {
   lastRequest = body;
   updateCommand();
 
   results.textContent = '';
+  results.setAttribute('aria-busy', 'true');
   const loading = h('div', { className: 'empty' });
-  loading.setAttribute('aria-busy', 'true');
-  loading.appendChild(h('p', {}, `Running ${action}${body.scenario ? ' ' + body.scenario : ''}...`));
+  loading.appendChild(h('p', {}, `Running ${body.action}${body.scenario ? ' ' + body.scenario : ''}...`));
   results.appendChild(loading);
 
   runButtons.forEach(b => b.disabled = true);
@@ -329,61 +356,79 @@ async function run(action) {
       body: JSON.stringify(body)
     });
     if (!res.ok) {
-      const err = await res.json();
-      throw { message: err.error?.message || 'Server error', code: err.error?.code || res.status, status: res.status, retryAfter: res.headers.get('Retry-After') };
+      let message;
+      try {
+        const err = await res.json();
+        message = err.error?.message || `The lab answered with HTTP ${res.status}.`;
+        if (res.status === 429) {
+          const retry = res.headers.get('Retry-After');
+          message += retry ? ` Try again in ${retry} seconds.` : '';
+        }
+      } catch {
+        message = `The lab answered with HTTP ${res.status}.`;
+      }
+      throw new Error(message);
     }
     renderResult(await res.json());
   } catch (e) {
     results.textContent = '';
     const errDiv = h('div', { className: 'callout bad', 'data-lab-error': '' });
-    errDiv.appendChild(h('p', {}, e.message || 'The server could not be reached.'));
-    if (e.code) errDiv.appendChild(h('p', { className: 'muted' }, `Error code: ${e.code}`));
-    if (e.status === 429 || e.status >= 500) {
-      const retryBtn = h('button', { type: 'button', className: 'btn' }, 'Try again');
-      retryBtn.addEventListener('click', () => run(action));
-      errDiv.appendChild(retryBtn);
-    }
+    // fetch rejects with a TypeError when no answer arrives at all; its wording differs by browser.
+    const msg = e instanceof TypeError ? 'The lab could not be reached. Check your connection and try again.' : e.message;
+    errDiv.appendChild(h('p', {}, msg));
     results.appendChild(errDiv);
   } finally {
+    results.setAttribute('aria-busy', 'false');
     runButtons.forEach(b => b.disabled = false);
   }
 }
 
-// Init
-(async () => {
+function showNoServer() {
+  results.textContent = '';
+  const err = h('div', { className: 'empty' });
+  const p = h('p', {}, 'The site has no lab server. ');
+  p.appendChild(h('a', { href: form.dataset.fallback }, 'Use the Vercel-hosted lab instead.'));
+  err.appendChild(p);
+  results.appendChild(err);
+  runButtons.forEach(b => b.disabled = true);
+}
+
+async function init() {
   const api = new URL(form.dataset.api, document.baseURI);
-  try {
-    const res = await fetch(new URL('candidates', api));
-    if (!res.ok) throw new Error();
-    const data = await res.json();
-    candidates = data.candidates;
+  const res = await fetch(new URL('candidates', api));
+  if (!res.ok) throw new Error();
+  const data = await res.json();
+  candidates = data.candidates;
 
-    const params = new URLSearchParams(location.search);
-    if (params.has('scenario')) form.scenario.value = params.get('scenario');
-    if (params.has('seed')) form.seed.value = params.get('seed');
-    if (params.has('candidate')) form.candidate.value = params.get('candidate');
+  const params = new URLSearchParams(location.search);
+  const scenario = params.get('scenario');
+  const seed = params.get('seed');
+  const candidate = params.get('candidate');
 
-    syncState();
-  } catch (e) {
-    results.textContent = '';
-    const err = h('div', { className: 'empty' });
-    const p = h('p', {}, 'The site has no lab server. ');
-    p.appendChild(h('a', { href: form.dataset.fallback }, 'Use the Vercel-hosted lab instead.'));
-    err.appendChild(p);
-    results.appendChild(err);
-    runButtons.forEach(b => b.disabled = true);
-  }
-})();
+  // form.scenario is a radio group, which has no options list: compare with the radios themselves.
+  const radios = [...form.querySelectorAll('input[name="scenario"]')];
+  if (scenario && radios.some(r => r.value === scenario)) form.scenario.value = scenario;
+  if (seed && validSeed(seed)) form.seed.value = seed;
+  if (candidate && [...form.candidate.options].some(o => o.value === candidate)) form.candidate.value = candidate;
+
+  syncState();
+}
+
+init().catch(showNoServer);
 
 form.addEventListener('change', syncState);
 experimentBtn.addEventListener('click', () => run('experiment'));
 repairBtn.addEventListener('click', () => run('repair'));
 verifyBtn.addEventListener('click', () => run('verify'));
-againBtn.addEventListener('click', () => run(lastRequest.action));
+// Run again sends the last request body exactly as it was sent, even if the form changed since.
+againBtn.addEventListener('click', () => (lastRequest ? send({ ...lastRequest }) : null));
+seedInput.addEventListener('input', checkSeed);
+seedInput.addEventListener('change', checkSeed);
 
 resetBtn.addEventListener('click', () => {
   form.scenario.value = 'T03';
   form.seed.value = '1';
+  checkSeed();
   const t03 = candidates.find(c => c.outcome === 'verified' && c.scenario === 'T03');
   if (t03) form.candidate.value = t03.id;
   
