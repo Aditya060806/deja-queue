@@ -226,3 +226,11 @@ initFilters();
 initTabs();
 initSwitches();
 initWrap();
+
+// A focused link in a table that scrolls sideways is brought fully into view, not left half under its edge.
+document.addEventListener('focusin', (event) => {
+  const target = event.target;
+  if (target instanceof Element && target !== target.closest('.table-wrap') && target.closest('.table-wrap')) {
+    target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+});
