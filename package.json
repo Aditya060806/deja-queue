@@ -22,6 +22,7 @@
     "report": "node --import tsx src/cli/report.ts",
     "replay": "node --import tsx src/cli/replay.ts",
     "analyze": "node --import tsx src/cli/analyze.ts",
+    "lab": "node --import tsx src/lab/cli.ts",
     "build:site": "node --import tsx src/site/build.ts --out dist",
     "preview:site": "node scripts/serve-site.mjs dist"
   },
