@@ -123,7 +123,7 @@ test('the published manifest is the data the pages were built from', () => {
   assert.deepStrictEqual(manifest, JSON.parse(JSON.stringify(data)));
   assert.strictEqual(manifest.generatedAt, AT);
   assert.strictEqual(manifest.revision, REV);
-  assert.match(read('index.html'), new RegExp(`data-metric="rejectedAttempts">${data.totals.rejectedAttempts}<`));
+  assert.match(read('index.html'), new RegExp(`data-fact="rejectedAttempts">${data.totals.rejectedAttempts}<`));
 });
 
 test('the not-found page can use the address the site is served from', () => {

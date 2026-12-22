@@ -1,14 +1,10 @@
-import { SiteData } from '../data.js';
+import { SiteData, LedgerInvoice } from '../data.js';
 import { page, esc, githubBlob, REPO, SONAR, formatInt, formatDuration, formatUtc } from '../html.js';
 import { WORKFLOW_NODES, metric, cmd, featuredCase, caseLedger, latestShift, qualifyingRun } from '../parts.js';
 
 export function heroSection(data: SiteData): string {
   const K = featuredCase(data);
-  const L = K ? caseLedger(K) : null;
-  const D1 = K?.original?.deliveries?.[0];
-  const D2 = K?.original?.deliveries?.[1];
-  const I1 = L?.invoices?.[0];
-  const I2 = L?.invoices?.[1];
+  const reg = K?.regression;
 
   let body = `<section class="hero grid-2">
   <div>
@@ -16,21 +12,25 @@ export function heroSection(data: SiteData): string {
     <p class="lede">Déjà Queue discovers dangerous retries, repairs the underlying worker and independently verifies the fix while you sleep.</p>
     <div class="page-actions"><a class="btn btn-primary" href="lab/">Run an experiment</a> <a class="btn btn-ghost" href="dashboard/">Explore dashboard</a></div>
   </div>`;
-  
-  if (K && L && I1 && D1 && I2 && D2) {
-    body += `<figure class="paper hero-receipt">
-      <p class="receipt-head">Receiver ledger</p>
-      <p class="muted">Original worker, operation <code>${esc(I1.operationId)}</code></p>
-      <table class="ledger">
-        <thead><tr><th>Invoice</th><th>Operation</th><th>Amount</th></tr></thead>
-        <tbody>
-          ${L.invoices.map(i => `<tr><td><code>${esc(i.id)}</code></td><td><code>${esc(i.operationId)}</code></td><td class="num">${esc(formatInt(i.amount))}</td></tr>`).join('')}
-        </tbody>
-      </table>
-      <hr>
-      <p class="receipt-total">One order, <strong>${L.invoices.length} invoices</strong></p>
-      <figcaption>Recorded in <a href="runs/${esc(K.runId)}/">${esc(K.runId)}</a>, case ${esc(K.caseId)}. ${K.regression?.candidate ? `After Tirion&#39;s repair the same experiment leaves ${esc(K.regression.candidate.invoices.length)} invoice. ` : ''}<a href="incidents/${esc(K.runId)}/${esc(K.caseId)}/">Open the receipt</a></figcaption>
-    </figure>`;
+
+  if (K && reg?.original && reg?.candidate) {
+    const oInvs = reg.original.invoices;
+    const cInvs = reg.candidate.invoices;
+    const renderTable = (invs: LedgerInvoice[]) => `<table class="ledger"><thead><tr><th>Invoice</th><th>Operation</th><th>Amount</th></tr></thead><tbody>${invs.map(i => `<tr><td><code>${esc(i.id)}</code></td><td><code>${esc(i.operationId)}</code></td><td class="num">${esc(formatInt(i.amount))}</td></tr>`).join('')}</tbody></table>`;
+
+    body += `<figure class="ledger-card hero-compare">
+  <section class="ledger-side bad">
+    <h2>Original worker</h2>
+    <p><span data-count="original">${oInvs.length}</span> ${oInvs.length === 1 ? 'invoice' : 'invoices'}</p>
+    ${renderTable(oInvs)}
+  </section>
+  <section class="ledger-side ok">
+    <h2>Tirion&#39;s repair</h2>
+    <p><span data-count="candidate">${cInvs.length}</span> ${cInvs.length === 1 ? 'invoice' : 'invoices'}</p>
+    ${renderTable(cInvs)}
+  </section>
+  <figcaption>Recorded in <a href="runs/${esc(K.runId)}/">${esc(K.runId)}</a>, case ${esc(K.caseId)}. <a href="incidents/${esc(K.runId)}/${esc(K.caseId)}/">Open the receipt</a> · <a href="lab/">Run it yourself</a></figcaption>
+</figure>`;
   } else {
     body += `<div class="empty"><p>No run has been published yet.</p>${cmd('npm run shift -- --run my-night --hours 7')}</div>`;
   }
@@ -78,16 +78,18 @@ export function resultsSection(data: SiteData): string {
   } else {
     const T = data.totals;
     body += `<ul class="metrics">
-      ${metric('longShifts', formatInt(T.longShifts), 'unattended shifts of six hours or more')}
-      ${metric('unattendedMinutes', formatDuration(T.unattendedMinutes), 'unattended time in those shifts')}
-      ${metric('experiments', formatInt(T.experiments), 'crash experiments run')}
-      ${metric('failuresReproduced', formatInt(T.failuresReproduced), 'duplicates or stuck jobs reproduced')}
-      ${metric('repairsVerified', formatInt(T.repairsVerified), 'Tirion repairs verified independently')}
-      ${metric('rejectedAttempts', formatInt(T.rejectedAttempts), 'wrong repairs rejected by the verifier')}
-      ${metric('rechecks', `${formatInt(T.rechecksHeld)} of ${formatInt(T.rechecks)}`, 'rechecks with new seeds held')}
+      ${metric('unattendedMinutes', formatDuration(T.unattendedMinutes), 'unattended, in seven-hour shifts')}
+      ${metric('failuresReproduced', formatInt(T.failuresReproduced), 'failures reproduced')}
+      ${metric('repairsVerified', formatInt(T.repairsVerified), 'Tirion repairs verified')}
       ${metric('pullRequests', formatInt(T.pullRequests), 'draft pull requests, none merged')}
-      ${metric('drills', formatInt(T.drills), 'pull-the-plug drills with the real agents')}
     </ul>
+    <dl class="facts">
+      <dt>Seven-hour shifts</dt><dd data-fact="longShifts">${formatInt(T.longShifts)}</dd>
+      <dt>Crash experiments</dt><dd data-fact="experiments">${formatInt(T.experiments)}</dd>
+      <dt>Wrong repairs rejected</dt><dd data-fact="rejectedAttempts">${formatInt(T.rejectedAttempts)}</dd>
+      <dt>Rechecks held</dt><dd data-fact="rechecks">${formatInt(T.rechecksHeld)} of ${formatInt(T.rechecks)}</dd>
+      <dt>Pull-the-plug drills</dt><dd data-fact="drills">${formatInt(T.drills)}</dd>
+    </dl>
     <p class="muted">Counted from ${formatInt(T.runs)} published runs in the <a href="runs/">run history</a>. Built ${formatUtc(data.generatedAt)}.</p>`;
   }
   body += `</section>`;

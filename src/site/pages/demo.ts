@@ -23,7 +23,7 @@ function amount(l: Ledger | null): string {
 
 function ledgerVisual(ledger: Ledger | null, invoicesCount: number): string {
   const invs = ledger?.invoices ?? [];
-  return `<div class="paper"><p class="receipt-head">Receiver ledger</p><table class="ledger"><thead><tr><th>Invoice</th><th>Operation</th><th>Amount</th></tr></thead><tbody>${invs.map(i => `<tr><td><code>${esc(i.id)}</code></td><td><code>${esc(i.operationId)}</code></td><td class="num">${formatInt(i.amount)}</td></tr>`).join('')}</tbody></table><hr><p class="receipt-total">${invoicesCount === 1 ? '1 invoice' : invoicesCount + ' invoices'} for one order</p></div>`;
+  return `<div class="ledger-card"><p class="receipt-head">Receiver ledger</p><table class="ledger"><thead><tr><th>Invoice</th><th>Operation</th><th>Amount</th></tr></thead><tbody>${invs.map(i => `<tr><td><code>${esc(i.id)}</code></td><td><code>${esc(i.operationId)}</code></td><td class="num">${formatInt(i.amount)}</td></tr>`).join('')}</tbody></table><hr><p class="receipt-total">${invoicesCount === 1 ? '1 invoice' : invoicesCount + ' invoices'} for one order</p></div>`;
 }
 
 function renderStep1(d1: any, original: Ledger | null): { text: string; source: string; visual: string; time: string | null } {
@@ -125,7 +125,7 @@ function renderStep10(K: SiteCase, B: any): { text: string; source: string; visu
   return {
     text: `${badge(K.verdict)} ${esc(K.nextAction)}. Nothing is merged until a person approves it.`,
     source: 'receipt.json',
-    visual: `<div class="paper"><p class="receipt-head">Receipt</p><p>${oCount} invoices before, ${cCount} after.</p><p><a href="../incidents/${esc(K.runId)}/${esc(K.caseId)}/">Open the full receipt</a></p></div>`,
+    visual: `<div class="ledger-card"><p class="receipt-head">Receipt</p><p>${oCount} invoices before, ${cCount} after.</p><p><a href="../incidents/${esc(K.runId)}/${esc(K.caseId)}/">Open the full receipt</a></p></div>`,
     time: B.finishedAt ?? null
   };
 }

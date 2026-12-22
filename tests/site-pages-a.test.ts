@@ -58,11 +58,19 @@ test('the landing page leads with the problem, a real ledger and two working act
   assert.ok(words > 8 && words <= 22, `the hero's supporting line is short (${words} words)`);
   const kase = featuredCase(data());
   assert.ok(kase);
-  const receipt = /<figure class="paper[^"]*"[\s\S]*?<\/figure>/.exec(html)?.[0] ?? '';
-  const invoices = (kase.regression?.original ?? kase.original)?.invoices ?? [];
-  assert.strictEqual(invoices.length, 2);
-  for (const inv of invoices) assert.ok(receipt.includes(inv.id), `the hero receipt lists ${inv.id}`);
+  const receipt = /<figure class="ledger-card hero-compare"[\s\S]*?<\/figure>/.exec(html)?.[0] ?? '';
+  assert.ok(receipt, 'the hero compares two ledgers');
+  const before = kase.regression?.original?.invoices ?? [];
+  const after = kase.regression?.candidate?.invoices ?? [];
+  assert.deepStrictEqual([before.length, after.length], [2, 1], 'the recorded verification: 2 invoices on the original, 1 on the repair');
+  for (const inv of before) assert.ok(receipt.includes(inv.id), `the hero lists ${inv.id}`);
+  const sides = [...receipt.matchAll(/<section class="ledger-side ([a-z]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  assert.deepStrictEqual(sides.map(s => s[1]), ['bad', 'ok'], 'the original first, then the repair');
+  assert.match(sides[0][2], /Original worker[\s\S]*data-count="original">2</);
+  assert.match(sides[1][2], /Tirion&#39;s repair[\s\S]*data-count="candidate">1</);
+  assert.strictEqual([...sides[1][2].matchAll(/<tr><td><code>/g)].length, 1, 'one row on the repaired side');
   assert.ok(receipt.includes(`incidents/${kase.runId}/${kase.caseId}/`), 'the receipt links to its incident');
+  assert.ok(receipt.includes('href="lab/"'), 'and to the lab, to run it again');
   assert.ok(receipt.includes('<td class="num">12,500</td>'), 'amounts are grouped');
   assert.match(html, /<a href="https:\/\/github\.com\/Aditya060806\/deja-queue">Source on GitHub<\/a>/);
   assert.strictEqual(qualifyingRun(data())?.id, 'night-20261219', 'the qualifying run is the first long shift');
@@ -70,18 +78,21 @@ test('the landing page leads with the problem, a real ledger and two working act
   for (const d of kase.original?.deliveries ?? []) assert.ok(html.includes(d.deliveryId), `the problem section names ${d.deliveryId}`);
 });
 
-test('the landing page numbers are the manifest totals', () => {
+test('the landing page leads with four numbers and lists the rest, all from the manifest totals', () => {
   const t = data().totals;
-  const m = metrics(renderLanding(data()));
-  assert.deepStrictEqual(m, {
-    longShifts: formatInt(t.longShifts),
+  const html = renderLanding(data());
+  assert.deepStrictEqual(metrics(html), {
     unattendedMinutes: formatDuration(t.unattendedMinutes),
-    experiments: formatInt(t.experiments),
     failuresReproduced: formatInt(t.failuresReproduced),
     repairsVerified: formatInt(t.repairsVerified),
+    pullRequests: formatInt(t.pullRequests)
+  });
+  const facts = Object.fromEntries([...html.matchAll(/data-fact="([a-zA-Z]+)">([^<]*)</g)].map(m => [m[1], m[2]]));
+  assert.deepStrictEqual(facts, {
+    longShifts: formatInt(t.longShifts),
+    experiments: formatInt(t.experiments),
     rejectedAttempts: formatInt(t.rejectedAttempts),
     rechecks: `${formatInt(t.rechecksHeld)} of ${formatInt(t.rechecks)}`,
-    pullRequests: formatInt(t.pullRequests),
     drills: formatInt(t.drills)
   });
 });

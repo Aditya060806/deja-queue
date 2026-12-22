@@ -69,7 +69,7 @@ export function page(o: PageOptions): string {
 <script type="module" src="${P}assets/site.js"></script>
 ${scripts}
 </head>
-<body>
+<body${o.section !== 'home' ? ' class="app"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="wrap header-row">

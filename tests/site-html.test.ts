@@ -42,6 +42,7 @@ test('every page has the same shell: language, security policy, title, skip link
   assert.match(html, /<link rel="icon" href="data:,">/, 'no favicon request that would 404');
   assert.match(html, /<link rel="stylesheet" href="\.\.\/assets\/site\.css">/);
   assert.match(html, /<script type="module" src="\.\.\/assets\/site\.js"><\/script>/);
+  assert.match(html, /<body class="app">/, 'a product page uses the workspace layout');
   assert.match(html, /<a class="skip" href="#main">Skip to content<\/a>/);
   assert.match(html, /<main id="main" tabindex="-1">\s*<h1>Incidents<\/h1>\s*<\/main>/);
   assert.match(html, /<a class="brand" href="\.\.\/">/);
@@ -62,6 +63,8 @@ test('the navigation lists the nine sections in order, the lab and the live work
   assert.deepStrictEqual(NAV.map(n => n.path), ['lab/', 'live/', 'dashboard/', 'workflows/', 'runs/', 'incidents/', 'recovery/', 'demo/', 'docs/']);
   const home = page({ title: 'One order. Two invoices.', description: 'd', depth: 0, section: 'home', body: '<h1>x</h1>', data: DATA });
   assert.doesNotMatch(home, /aria-current/);
+  assert.match(home, /<body>/, 'the home page keeps the site layout');
+  assert.doesNotMatch(home, /class="app"/);
   assert.match(home, /<link rel="stylesheet" href="assets\/site\.css">/);
   assert.match(home, /<title>One order. Two invoices. · Déjà Queue<\/title>/);
   const extra = page({ title: 'Demo', description: 'd', depth: 1, section: 'demo', body: '<h1>x</h1>', data: DATA, scripts: ['player.js'] });
@@ -113,8 +116,8 @@ test('numbers, times, durations, revisions and evidence links are formatted one 
 
 test('the stylesheet and the browser script exist and hold what every page relies on', () => {
   const css = fs.readFileSync(path.resolve('src/site/styles/site.css'), 'utf8');
-  for (const token of ['--night-0', '--night-1', '--line', '--text', '--text-2', '--lamp', '--paper', '--ok', '--bad', '--wait']) assert.ok(css.includes(`${token}:`), `defines ${token}`);
-  for (const selector of ['.skip', '.site-header', '.nav', '.brand', '.wrap', '.page-head', '.btn', '.btn-primary', '.badge.ok', '.badge.bad', '.badge.wait', '.badge.none', '.metrics', '.metric', '.panel', '.paper', '.table-wrap', '.filters', '.callout', '.empty', '.timeline', '.flow', '.diff', '.cmd', '.site-footer', '[hidden]']) {
+  for (const token of ['--night-0', '--night-1', '--line', '--text', '--text-2', '--lamp', '--ok', '--bad', '--wait']) assert.ok(css.includes(`${token}:`), `defines ${token}`);
+  for (const selector of ['.skip', '.site-header', '.nav', '.brand', '.wrap', '.page-head', '.btn', '.btn-primary', '.badge.ok', '.badge.bad', '.badge.wait', '.badge.none', '.metrics', '.metric', '.panel', '.ledger-card', '.table-wrap', '.filters', '.callout', '.empty', '.timeline', '.flow', '.diff', '.cmd', '.site-footer', '[hidden]']) {
     assert.ok(css.includes(selector), `styles ${selector}`);
   }
   assert.match(css, /:focus-visible\s*{[^}]*outline:[^}]*var\(--lamp\)/);
