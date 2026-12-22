@@ -106,11 +106,18 @@ type Check = { name: string; run: (cdp: Cdp, origin: string) => Promise<string |
 
 // Each interaction returns null when it worked, or what went wrong.
 const CHECKS: Check[] = [
-  { name: 'the landing setup changes steps, terminal choices and progress without leaving the page', run: async (cdp, origin) => {
+  { name: 'the landing opens a full-screen setup and continues to the dashboard', run: async (cdp, origin) => {
     await open(cdp, origin);
-    const state = () => evaluate<Json>(cdp, "({step: document.querySelector('[data-setup-progress]').value, visible: document.querySelectorAll('[data-setup-panel]:not([hidden])').length, command: document.querySelector('[data-setup-panel]:not([hidden]) [data-setup-command]').textContent})");
+    const state = () => evaluate<Json>(cdp, "({open: document.querySelector('.setup-dialog').open, step: document.querySelector('[data-setup-progress]').value, visible: document.querySelectorAll('[data-setup-panel]:not([hidden])').length, command: document.querySelector('[data-setup-panel]:not([hidden]) [data-setup-command]').textContent})");
+    if ((await state()).open) return 'the welcome screen opened setup without a visitor action';
+    await evaluate(cdp, "document.querySelector('[data-open-setup]').click()");
     const initial = await state();
-    if (initial.step !== 1 || initial.visible !== 1) return `bad initial setup state: ${JSON.stringify(initial)}`;
+    if (!initial.open || initial.step !== 1 || initial.visible !== 1) return `bad initial setup state: ${JSON.stringify(initial)}`;
+    await key(cdp, 'Escape');
+    await sleep(100);
+    if ((await state()).open) return 'Escape did not close the setup guide';
+    await open(cdp, `${origin}#setup`);
+    if (!(await state()).open) return 'the direct setup link did not open the guide';
     await evaluate(cdp, "document.querySelector('[data-setup-select=\"3\"]').click()");
     await evaluate(cdp, "document.querySelector('[data-setup-panel]:not([hidden]) [data-setup-choice]:last-child').click()");
     const credentials = await state();
@@ -121,9 +128,12 @@ const CHECKS: Check[] = [
     await evaluate(cdp, "document.querySelector('[data-setup-next]').click(); document.querySelector('[data-setup-panel]:not([hidden]) [data-setup-choice]:last-child').click()");
     const report = await state();
     if (report.step !== 6 || !report.command.includes('npm run report')) return 'the report command was not available on the last step';
-    await evaluate(cdp, "document.querySelector('[data-setup-back]').click(); document.querySelector('[data-setup-next]').click(); document.querySelector('[data-setup-next]').click()");
-    const reset = await state();
-    return reset.step === 1 && reset.visible === 1 ? null : 'the setup did not restart correctly';
+    await evaluate(cdp, "document.querySelector('[data-setup-back]').click(); document.querySelector('[data-setup-next]').click()");
+    if ((await state()).step !== 6) return 'Back and Continue did not restore the final step';
+    const loaded = cdp.once('Page.loadEventFired');
+    await evaluate(cdp, "document.querySelector('[data-setup-next]').click()");
+    await loaded;
+    return await evaluate(cdp, 'location.pathname') === new URL(`${origin}dashboard/`).pathname ? null : 'the final setup action did not open the dashboard';
   } },
   { name: 'the campaign switch shows one campaign and keeps it in the address', run: async (cdp, origin) => {
     await open(cdp, `${origin}dashboard/`);

@@ -74,6 +74,7 @@ body:not(.app) .site-header {
 .landing-hero .btn-ghost { background: rgb(21 26 23 / .46); border-color: rgb(194 203 184 / .43); }
 .landing-hero .btn-ghost:hover { background: var(--night-2); }
 .setup-link { display: inline-block; margin-top: 24px; color: var(--lamp); font-size: 14px; }
+.welcome-actions .btn { padding-inline: 22px; min-height: 48px; transition: background-color 180ms ease, border-color 180ms ease; }
 
 .landing-hero .hero-compare {
   align-self: end;
@@ -102,32 +103,57 @@ body:not(.app) main > .section h2 {
   letter-spacing: -.035em;
 }
 
-.setup-intro { margin-bottom: 26px; }
-.setup-intro h2 { font-size: clamp(30px, 4vw, 47px); }
-.setup-intro p { color: var(--text-2); margin-bottom: 10px; }
-.setup-intro a { font-size: 14px; color: var(--lamp); }
+.setup-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  background: #151a17;
+  color: var(--text);
+}
+.setup-dialog::backdrop { background: #151a17; }
+body:has(.setup-dialog[open]) { overflow: hidden; }
+.setup-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: 26px clamp(24px, 6vw, 92px);
+  background: linear-gradient(90deg, rgb(21 26 23 / .88), rgb(21 26 23 / .50) 62%, rgb(21 26 23 / .35)), url('./midnight-archive.jpg') 60% center / cover fixed;
+}
+.setup-topbar, .setup-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.setup-topbar { margin-bottom: clamp(32px, 6vh, 74px); }
+.setup-brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 15px; font-size: 20px; font-weight: 650; letter-spacing: -.04em; }
+.setup-brand span { color: var(--text-2); font-size: 12px; letter-spacing: 0; font-weight: 450; }
+.setup-close { display: inline-flex; align-items: center; gap: 12px; padding: 9px 12px; background: #202920; border: 1px solid #596854; border-radius: 6px; color: var(--text); cursor: pointer; font: inherit; font-size: 13px; }
+.setup-close span { font-size: 20px; line-height: 1; }
+.setup-close:hover { background: #35423a; }
+.setup-intro { width: min(100%, 1060px); margin: 0 auto 24px; }
+.setup-intro h2 { font-size: clamp(30px, 4vw, 50px); font-weight: 590; letter-spacing: -.04em; margin: 0 0 7px; }
+.setup-intro p { color: var(--text-2); margin: 0; max-width: 60ch; }
+.setup-footer { width: min(100%, 1060px); margin: 24px auto 0; padding-bottom: 12px; color: var(--text-2); font-size: 14px; }
+.setup-footer a { color: var(--lamp); }
+.setup-fallback { max-width: 1200px; padding: 0 24px; margin: 22px auto; }
 
 .setup-workspace {
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(200px, .8fr) minmax(0, 2fr);
-  min-height: 480px;
-  padding: 34px;
-  gap: 44px;
-  border: 1px solid #414d40;
+  min-height: 450px;
+  width: min(100%, 1060px);
+  margin: 0 auto;
+  padding: clamp(26px, 4vw, 48px);
+  gap: clamp(32px, 5vw, 64px);
+  border: 1px solid #586353;
   border-radius: 14px;
-  background: #1b231e;
+  background: rgb(27 35 30 / .94);
   overflow: hidden;
-}
-
-.setup-workspace::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(90deg, rgb(21 26 23 / .97), rgb(21 26 23 / .91) 58%, rgb(21 26 23 / .79)), url('./midnight-archive.jpg') center 60% / cover;
-  pointer-events: none;
 }
 
 .setup-sidebar { min-width: 0; }
@@ -198,6 +224,12 @@ body:not(.app) main > .section h2 {
   .landing-hero .hero-compare .ledger-side + .ledger-side { padding-top: 12px; border-top: 1px solid var(--line); }
   body:not(.app) main > .section { margin-top: 50px; padding: 0 18px; }
   .setup-workspace { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; gap: 28px; }
+  .setup-screen { padding: 16px 16px 10px; background-attachment: scroll; }
+  .setup-topbar { margin-bottom: 32px; }
+  .setup-brand { display: block; font-size: 18px; }
+  .setup-brand span { display: block; margin-top: 4px; }
+  .setup-intro { margin-bottom: 18px; }
+  .setup-footer { flex-wrap: wrap; gap: 12px; }
   .setup-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .setup-list button { padding: 9px 6px; grid-template-columns: 24px minmax(0, 1fr); gap: 5px; font-size: 12px; }
   .setup-progress-text { margin-bottom: 12px; }
@@ -208,5 +240,5 @@ body:not(.app) main > .section h2 {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-art { animation: none; }
-  .setup-list button, .setup-sidebar progress::-webkit-progress-value { transition: none; }
+  .welcome-actions .btn, .setup-list button, .setup-sidebar progress::-webkit-progress-value { transition: none; }
 }

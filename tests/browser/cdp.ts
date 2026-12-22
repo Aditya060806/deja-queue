@@ -130,8 +130,8 @@ export async function firstPage(browser: Browser): Promise<{ cdp: Cdp; version: 
   return { cdp: await Cdp.connect(page.webSocketDebuggerUrl), version: String(version.Browser) };
 }
 
-export type KeyName = 'Tab' | 'Enter' | 'ArrowDown' | 'ArrowUp' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End' | 'Space';
-const CODES: Record<KeyName, number> = { Tab: 9, Enter: 13, ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Home: 36, End: 35, Space: 32 };
+export type KeyName = 'Tab' | 'Enter' | 'Escape' | 'ArrowDown' | 'ArrowUp' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End' | 'Space';
+const CODES: Record<KeyName, number> = { Tab: 9, Enter: 13, Escape: 27, ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Home: 36, End: 35, Space: 32 };
 
 export async function key(cdp: Cdp, name: KeyName, shift = false): Promise<void> {
   const keyName = name === 'Space' ? ' ' : name;

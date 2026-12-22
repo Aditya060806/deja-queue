@@ -1,6 +1,8 @@
 const setup = document.querySelector('[data-setup]');
 
 if (setup) {
+  const dialog = setup.closest('dialog');
+  const opener = document.querySelector('[data-open-setup]');
   const panels = [...setup.querySelectorAll('[data-setup-panel]')];
   const steps = [...setup.querySelectorAll('[data-setup-select]')];
   const back = setup.querySelector('[data-setup-back]');
@@ -22,7 +24,7 @@ if (setup) {
       steps[i].classList.toggle('setup-completed', i < index);
     }
     back.disabled = index === 0;
-    next.textContent = index === panels.length - 1 ? 'Start again' : 'Continue';
+    next.textContent = index === panels.length - 1 ? 'Open dashboard' : 'Continue';
     progress.value = index + 1;
     progressText.textContent = `${index + 1} of ${panels.length} steps`;
     const heading = panels[index].querySelector('h3');
@@ -40,11 +42,35 @@ if (setup) {
     }
   }
 
+  function openGuide() {
+    if (dialog.open) return;
+    dialog.showModal();
+    if (location.hash !== '#setup') history.replaceState(null, '', '#setup');
+    panels[current].querySelector('h3').focus({ preventScroll: true });
+    if (!reduceMotion) dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+  }
+
+  opener.addEventListener('click', event => {
+    event.preventDefault();
+    openGuide();
+  });
+  dialog.querySelector('[data-close-setup]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    if (location.hash === '#setup') history.replaceState(null, '', location.pathname + location.search);
+    opener.focus({ preventScroll: true });
+  });
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#setup') openGuide();
+  });
+
   for (const button of steps) {
     button.addEventListener('click', () => showStep(Number(button.dataset.setupSelect)));
   }
   back.addEventListener('click', () => showStep(current - 1));
-  next.addEventListener('click', () => showStep((current + 1) % panels.length));
+  next.addEventListener('click', () => {
+    if (current === panels.length - 1) location.assign('dashboard/');
+    else showStep(current + 1);
+  });
 
   for (const button of setup.querySelectorAll('[data-setup-choice]')) {
     button.addEventListener('click', () => {
@@ -73,4 +99,5 @@ if (setup) {
     });
   }
   showStep(0, false);
+  if (location.hash === '#setup') openGuide();
 }

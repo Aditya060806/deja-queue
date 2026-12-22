@@ -69,14 +69,18 @@ function panel(stage: SetupStage, index: number): string {
 }
 
 export function setupSection(): string {
-  return `<section class="section setup-section" id="setup" aria-labelledby="setup-title">
-    <div class="setup-intro"><h2 id="setup-title">From first run to overnight recovery.</h2><p>Follow a guided setup on your machine, or jump straight into the public lab.</p><a href="lab/">Try the lab without installing anything</a></div>
+  return `<dialog class="setup-dialog" id="setup" aria-labelledby="setup-title">
+    <div class="setup-screen">
+    <header class="setup-topbar"><div class="setup-brand">Déjà Queue <span>Setup guide</span></div><button type="button" class="setup-close" data-close-setup>Close guide <span aria-hidden="true">×</span></button></header>
+    <div class="setup-intro"><h2 id="setup-title">Set up your first investigation.</h2><p>Follow the guide at your own pace. You can explore the published evidence at any time.</p></div>
     <div class="setup-workspace" data-setup>
       <aside class="setup-sidebar" aria-label="Setup steps"><progress max="${stages.length}" value="1" data-setup-progress aria-label="Setup progress"></progress><p class="setup-progress-text" data-setup-progress-text>1 of ${stages.length} steps</p><ol class="setup-list">${stages.map((stage, i) => `<li><button type="button" data-setup-select="${i}"${i === 0 ? ' aria-current="step"' : ''}><span class="setup-index">${String(i + 1).padStart(2, '0')}</span><span>${esc(stage.label)}</span></button></li>`).join('')}</ol></aside>
       <div class="setup-content">${stages.map((stage, index) => panel(stage, index)).join('')}
         <div class="setup-controls"><button class="btn btn-ghost" type="button" data-setup-back disabled>Back</button><button class="btn btn-primary" type="button" data-setup-next>Continue</button><a href="docs/" class="setup-docs">Read full documentation</a><p class="visually-hidden" data-setup-announcement aria-live="polite"></p></div>
       </div>
     </div>
-    <noscript><p>Open the <a href="docs/">setup documentation</a> for every command.</p></noscript>
-  </section>`;
+    <footer class="setup-footer"><a href="lab/">Try the no-key experiment lab</a><a href="dashboard/">Skip to dashboard</a></footer>
+    </div>
+  </dialog>
+  <noscript><p class="setup-fallback">Open the <a href="docs/">setup documentation</a> for every command.</p></noscript>`;
 }

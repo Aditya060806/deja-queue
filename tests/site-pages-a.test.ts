@@ -46,11 +46,12 @@ test('the nine workflow nodes are the crew in order, each with its Omega steps',
   }
 });
 
-test('the landing page leads with the problem, a real ledger and two working actions', () => {
+test('the landing page leads with the problem, a real ledger and three working actions', () => {
   const html = renderLanding(data());
   assert.match(html, /<title>One order\. Two invoices\. · Déjà Queue<\/title>/);
   assert.deepStrictEqual([...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map(m => m[1].trim()), ['One order. Two invoices.']);
-  assert.match(html, /<a class="btn btn-primary" href="lab\/">Run an experiment<\/a>/);
+  assert.match(html, /<a class="btn btn-primary" href="#setup" data-open-setup>Begin setup<\/a>/);
+  assert.match(html, /<a class="setup-link" href="lab\/">Run an experiment without setup<\/a>/);
   assert.match(html, /<a class="btn btn-ghost" href="dashboard\/">Explore dashboard<\/a>/);
   const lede = /<p class="lede">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
   assert.strictEqual(visibleText(lede).trim(), 'Déjà Queue discovers dangerous retries, repairs the underlying worker and independently verifies the fix while you sleep.', 'the line the participant asked for');

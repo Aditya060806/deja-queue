@@ -12,8 +12,8 @@ export function heroSection(data: SiteData): string {
   <div class="hero-copy">
     <h1>One order. Two invoices.</h1>
     <p class="lede">Déjà Queue discovers dangerous retries, repairs the underlying worker and independently verifies the fix while you sleep.</p>
-    <div class="page-actions"><a class="btn btn-primary" href="lab/">Run an experiment</a> <a class="btn btn-ghost" href="dashboard/">Explore dashboard</a></div>
-    <a class="setup-link" href="#setup">Set up Déjà Queue locally</a>
+    <div class="page-actions welcome-actions"><a class="btn btn-primary" href="#setup" data-open-setup>Begin setup</a> <a class="btn btn-ghost" href="dashboard/">Explore dashboard</a></div>
+    <a class="setup-link" href="lab/">Run an experiment without setup</a>
   </div>`;
 
   if (K && reg?.original && reg?.candidate) {
