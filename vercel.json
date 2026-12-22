@@ -2,17 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npm run build:site",
-  "outputDirectory": "dist",
-  "trailingSlash": true,
-  "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'" }
-    ] },
-    { "source": "/runs/(.*)\\.(jsonl|md|diff|sha256|log)", "headers": [
-      { "key": "Content-Type", "value": "text/plain; charset=utf-8" }
-    ] }
-  ]
+  "buildCommand": "npm run build:vercel"
 }

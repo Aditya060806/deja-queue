@@ -24,7 +24,9 @@
     "analyze": "node --import tsx src/cli/analyze.ts",
     "lab": "node --import tsx src/lab/cli.ts",
     "build:site": "node --import tsx src/site/build.ts --out dist",
-    "preview:site": "node scripts/serve-site.mjs dist"
+    "preview:site": "node scripts/serve-site.mjs dist",
+    "build:vercel": "node --import tsx src/deploy/vercel.ts --out .vercel/output",
+    "preview:vercel": "node scripts/serve-vercel.mjs .vercel/output"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

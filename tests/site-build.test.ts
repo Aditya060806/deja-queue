@@ -36,7 +36,7 @@ process.on('exit', () => {
 
 test('the build writes every route, asset and copied evidence file', () => {
   const { pages, data } = site();
-  for (const rel of ['index.html', 'dashboard/index.html', 'workflows/index.html', 'runs/index.html', 'incidents/index.html', 'recovery/index.html', 'demo/index.html', 'docs/index.html', '404.html', 'assets/site.css', 'assets/site.js', 'assets/player.js', 'data/site.json', '.nojekyll']) {
+  for (const rel of ['index.html', 'lab/index.html', 'dashboard/index.html', 'workflows/index.html', 'runs/index.html', 'incidents/index.html', 'recovery/index.html', 'demo/index.html', 'docs/index.html', '404.html', 'assets/site.css', 'assets/site.js', 'assets/player.js', 'assets/lab.js', 'data/site.json', '.nojekyll']) {
     assert.ok(fs.existsSync(path.join(out, rel)), `writes ${rel}`);
   }
   for (const run of data.runs) {
@@ -155,19 +155,15 @@ test('the command line refuses to publish evidence with problems', () => {
   }
 });
 
-test('Vercel and GitHub Pages serve the same build', () => {
+test('Vercel and GitHub Pages serve the same site; Vercel adds the lab\'s API', () => {
+  // Since 22 December Vercel builds with the Build Output API (src/deploy/vercel.ts): the same
+  // site in static/, the lab function, and the routes and headers in config.json, which
+  // tests/lab-vercel.test.ts checks. vercel.json only names the commands.
   const vercel = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
-  assert.strictEqual(vercel.buildCommand, 'npm run build:site');
-  assert.strictEqual(vercel.installCommand, 'npm ci');
-  assert.strictEqual(vercel.outputDirectory, 'dist');
-  assert.strictEqual(vercel.framework, null);
-  assert.strictEqual(vercel.trailingSlash, true);
-  const headers = JSON.stringify(vercel.headers);
-  assert.match(headers, /Content-Security-Policy/);
-  assert.match(headers, /frame-ancestors 'none'/);
-  assert.match(headers, /X-Content-Type-Options/);
-  assert.match(headers, /text\/plain; charset=utf-8/);
+  assert.deepStrictEqual(vercel, { $schema: 'https://openapi.vercel.sh/vercel.json', framework: null, installCommand: 'npm ci', buildCommand: 'npm run build:vercel' });
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+  assert.strictEqual(pkg.scripts['build:vercel'], 'node --import tsx src/deploy/vercel.ts --out .vercel/output');
+  assert.strictEqual(pkg.scripts['preview:vercel'], 'node scripts/serve-vercel.mjs .vercel/output');
   assert.strictEqual(pkg.scripts['build:site'], 'node --import tsx src/site/build.ts --out dist');
   assert.strictEqual(pkg.scripts['preview:site'], 'node scripts/serve-site.mjs dist');
   assert.strictEqual(pkg.engines?.node, '24.x');

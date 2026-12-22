@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "declaration": false,
+    "sourceMap": false
+  },
+  "files": ["src/lab/http.ts"],
+  "include": []
+}
