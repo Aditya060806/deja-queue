@@ -90,6 +90,8 @@ SonarQube Cloud, inside the workflow:
 
 **Optional: Best Morning Report**
 
+The Morning Edition is the public editorial digest of the qualifying shifts, with their actual outcomes, blocked cases and direct links to the original agent reports: https://deja-queue.vercel.app/morning-report/. OpenAI Codex designed this presentation from the existing run artifacts.
+
 ```
 Every run ends with a morning report generated only from its exported files, as one offline HTML page:
 https://deja-queue.vercel.app/runs/night-20261219/report.html (the first seven-hour shift)

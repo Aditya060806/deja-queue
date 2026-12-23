@@ -126,6 +126,17 @@ test('the published manifest is the data the pages were built from', () => {
   assert.match(read('index.html'), new RegExp(`data-fact="rejectedAttempts">${data.totals.rejectedAttempts}<`));
 });
 
+test('the Morning Edition includes every qualifying shift and genuine slot verdict', () => {
+  const { data } = site();
+  const html = read('morning-report/index.html');
+  const qualifying = data.runs.filter(run => run.kind === 'shift' && run.model?.shift && (run.model.timeline.elapsedMinutes ?? 0) >= 360);
+  const slots = qualifying.flatMap(run => run.model!.shift!.slotList);
+  assert.equal([...html.matchAll(/class="mr-edition"/g)].length, qualifying.length);
+  assert.equal([...html.matchAll(/class="mr-slot /g)].length, slots.length);
+  assert.equal([...html.matchAll(/class="mr-slot bad"/g)].length, slots.filter(slot => slot.status === 'failed').length);
+  for (const run of qualifying) assert.ok(html.includes(`../runs/${run.id}/report.html`));
+});
+
 test('the not-found page can use the address the site is served from', () => {
   const other = fs.mkdtempSync(path.join(os.tmpdir(), 'dq-dist-'));
   try {

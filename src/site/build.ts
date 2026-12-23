@@ -8,6 +8,7 @@ import { loadCatalog } from '../lab/catalog.js';
 import { renderLive } from './pages/live.js';
 import { renderLanding } from './pages/landing.js';
 import { renderDashboard } from './pages/dashboard.js';
+import { renderMorningReport } from './pages/morning.js';
 import { renderWorkflowsIndex } from './pages/workflows.js';
 import { renderRunsIndex, renderRun } from './pages/runs.js';
 import { renderIncidentsIndex, renderIncident } from './pages/incidents.js';
@@ -54,6 +55,7 @@ export function buildSite(options: BuildOptions): { pages: string[]; data: Retur
     path.join(thisDir, 'styles', 'site.css'),
     path.join(thisDir, 'styles', 'fonts.css'),
     path.join(thisDir, 'styles', 'landing.css'),
+    path.join(thisDir, 'styles', 'morning.css'),
     path.join(thisDir, 'client', 'site.js'),
     path.join(thisDir, 'client', 'setup.js'),
     path.join(thisDir, 'client', 'charts.js'),
@@ -93,6 +95,7 @@ export function buildSite(options: BuildOptions): { pages: string[]; data: Retur
   addPage('live/index.html', renderLive(data));
   addPage('lab/index.html', renderLab(data, loadCatalog(root)));
   addPage('dashboard/index.html', renderDashboard(data));
+  addPage('morning-report/index.html', renderMorningReport(data));
   addPage('workflows/index.html', renderWorkflowsIndex(data));
   addPage('runs/index.html', renderRunsIndex(data));
   addPage('incidents/index.html', renderIncidentsIndex(data));

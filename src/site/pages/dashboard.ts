@@ -36,7 +36,7 @@ function verdictLabel(verdict: string): string {
 export function renderDashboard(data: SiteData): string {
   const shifts = data.runs.filter(r => r.kind === 'shift');
 
-  let body = `<div class="page-head"><h1>Command center</h1><p class="lede">Every published campaign of the crew: what ran, what was fixed, and what needs a person.</p></div>`;
+  let body = `<div class="page-head"><h1>Command center</h1><p class="lede">Every published campaign of the crew: what ran, what was fixed, and what needs a person.</p><p><a href="../morning-report/">Read the Morning Edition</a></p></div>`;
 
   if (shifts.length === 0) {
     body += `<div class="empty"><p>No campaign has been published yet.</p>${cmd('npm run shift -- --run my-night --hours 7')}<p>Then publish it with <code>npm run report -- --run my-night</code>.</p></div>`;

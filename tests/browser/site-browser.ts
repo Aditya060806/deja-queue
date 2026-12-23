@@ -393,7 +393,7 @@ const STATIC_LAB_CHECK: Check = { name: 'without a lab server the lab says where
 // Every kind of page, as published: a route that the build does not have yet is left out.
 async function routesOf(origin: string, data: Json): Promise<string[]> {
   const featured = data.featured ? `${data.featured.runId}/${data.featured.caseId}/` : '';
-  const routes = ['', 'lab/', 'live/', 'dashboard/', 'workflows/', 'runs/', 'incidents/', 'recovery/', 'demo/', 'docs/', 'runs/night-20261219/', 'incidents/night-20261219/T04-s1/'];
+  const routes = ['', 'lab/', 'live/', 'dashboard/', 'morning-report/', 'workflows/', 'runs/', 'incidents/', 'recovery/', 'demo/', 'docs/', 'runs/night-20261219/', 'incidents/night-20261219/T04-s1/'];
   if (featured) routes.push(`incidents/${featured}`, `workflows/${featured}`);
   const found: string[] = [];
   for (const route of routes) if ((await fetch(origin + route)).status === 200) found.push(route);
